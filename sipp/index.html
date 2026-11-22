@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan SIPP</title>
+<meta name="description" content="Panduan SIPP bergambar untuk pengurus perusahaan: rekap data dan iuran bulanan, tambah dan nonaktifkan karyawan, finalisasi, bayar QRIS, laporan.">
+<meta name="theme-color" content="#0E8A86">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/sipp.css">
+</head>
+<body>
+<button type="button" class="lompat" data-act="lompat">Lewati ke isi</button>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#beranda" aria-label="JagaPekerja, Panduan SIPP">
+      <img class="brand-logo" src="assets/img/logo-mark.png" width="36" height="36" alt="">
+      <span class="brand-teks"><b><i>Jaga</i>Pekerja</b><small>Panduan SIPP</small></span>
+    </a>
+    <nav class="nav" aria-label="Menu utama">
+      <a href="#beranda" data-nav="beranda">Beranda</a>
+      <a href="#siklus" data-nav="siklus">Rekap Bulanan</a>
+      <a href="#panduan" data-nav="panduan">Panduan</a>
+      <a href="#masalah" data-nav="masalah">Pemecah Masalah</a>
+      <a href="#latihan" data-nav="latihan">Latihan</a>
+      <a href="#alat" data-nav="alat">Alat</a>
+    </nav>
+  </div>
+</header>
+<div class="draf-strip" role="note"><div class="wrap">Panduan bantu dari staf KC Pamekasan, bukan situs resmi. Data di gambar sudah disamarkan.</div></div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="kaki">
+  <div class="wrap kaki-in">
+    <div>
+      <b class="kaki-brand"><i>Jaga</i>Pekerja · Panduan SIPP</b>
+      <p>Panduan ini membantu perusahaan memakai SIPP. Transaksi resmi tetap dilakukan di <a href="https://sipp.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener">sipp.bpjsketenagakerjaan.go.id</a>. Ketentuan resmi: <a href="https://www.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener">bpjsketenagakerjaan.go.id</a>.</p>
+    </div>
+    <p class="kaki-kecil"><a href="https://hibahtiar.github.io/jaga-pekerja/">Kembali ke situs JagaPekerja</a><br>Nama perusahaan, NIK, NPP, KPJ, nominal, dan kontak pada gambar sudah disamarkan. Diperbarui 22 November 2026.</p>
+  </div>
+</footer>
+
+<nav class="bawah" aria-label="Menu cepat">
+  <a href="#beranda" data-nav="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
+  <a href="#siklus" data-nav="siklus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1M18.5 3v4.5H14M5.5 21v-4.5H10"/></svg>Rekap</a>
+  <a href="#masalah" data-nav="masalah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/></svg>Masalah</a>
+  <a href="#latihan" data-nav="latihan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg>Latihan</a>
+  <a href="#alat" data-nav="alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Alat</a>
+</nav>
+
+<script src="data/sipp-data.js"></script>
+<script src="data/sipp-foto.js"></script>
+<script src="assets/sipp-app.js"></script>
+</body>
+</html>
