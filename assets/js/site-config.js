@@ -116,7 +116,7 @@ window.SITE_CONFIG = {
     daftar: 'daftar.html',
     klaim: 'klaim.html',
     administrasi: 'administrasi-pekerja.html',
-    sipp: 'sipp.html',
+    sipp: 'sipp/index.html',
     jmo: 'jmo.html',
     formulir: 'formulir.html',
     peraturan: 'peraturan.html',
