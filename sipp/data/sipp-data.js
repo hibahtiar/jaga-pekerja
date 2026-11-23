@@ -90,13 +90,13 @@ SIPP.tutorial = [
     kata: ['daftar akun', 'buat akun', 'registrasi', 'akun baru', 'npp', 'password', 'kpj pengurus'],
     sebelum: ['NPP perusahaan (divisi biasanya 000)', 'Email aktif yang dipegang perusahaan', 'Nomor KPJ pengurus (nomor peserta Anda sendiri)', 'Tanggal lahir pengurus', 'HP aktif untuk menerima kode OTP'],
     langkah: [
-      { judul: 'Klik Buat Akun Baru', teks: 'Buka sipp.bpjsketenagakerjaan.go.id, lalu klik Buat Akun Baru.', foto: 's67', sorot: ['buat'] },
-      { judul: 'Isi NPP perusahaan', teks: 'Isi captcha, NPP, dan divisi (000). Tekan Tab atau klik di luar kotak sampai nama perusahaan muncul di kotak abu-abu. Setelah itu baru klik Next.', foto: 's70', sorot: ['putih', 'abu', 'next'], trik: 'kotakAbu' },
-      { judul: 'Buat email dan password login', teks: 'Pakai email aktif milik perusahaan. Password 8–50 karakter dan wajib berisi huruf besar, huruf kecil, angka, dan simbol (misalnya ! @ #). Klik Next.', foto: 's71', sorot: ['isian', 'next'] },
-      { judul: 'Isi data pengurus', teks: 'Isi captcha, nomor KPJ pengurus, tanggal lahir, dan nomor HP. Tekan Tab atau klik di luar kotak KPJ sampai nama lengkap muncul di kotak abu-abu, lalu klik Daftar.', foto: 's73', sorot: ['putih', 'abu', 'daftar'], trik: 'kotakAbu' },
-      { judul: 'Masukkan kode OTP dari HP', teks: 'Setelah klik Daftar, kode OTP dikirim ke nomor HP yang tadi diisi. Masukkan kodenya.', tanpaGambar: true },
-      { judul: 'Klik link aktivasi di email', teks: 'Buka email yang didaftarkan, lalu klik link aktivasi akun SIPP. Periksa juga folder Spam atau Promosi.', tanpaGambar: true },
-      { judul: 'Minta persetujuan pembina', teks: 'Setelah klik link aktivasi, Anda diarahkan untuk meminta persetujuan (approval) pengajuan akun SIPP. Hubungi pembina BPJSTK perusahaan Anda agar pengajuan segera disetujui.', tanpaGambar: true, pembina: true }
+      { judul: 'Klik Buat Akun Baru', teks: 'Buka sipp.bpjsketenagakerjaan.go.id, lalu klik [[Buat Akun Baru]] di bawah kotak login.', lihat: 'Formulir pendaftaran yang meminta captcha, NPP, dan divisi.', foto: 's67', sorot: ['buat'] },
+      { judul: 'Isi NPP perusahaan', teks: 'Isi captcha, NPP, dan divisi (000). Tekan Tab, tunggu nama perusahaan muncul di kotak abu-abu, lalu klik [[Next]].', lihat: 'Nama perusahaan Anda muncul sendiri di kotak abu-abu.', awas: 'Jangan klik [[Next]] sebelum kotak abu-abu terisi. Kalau kosong, SIPP menganggap masih ada langkah yang belum selesai.', foto: 's70', sorot: ['putih', 'abu', 'next'], trik: 'kotakAbu' },
+      { judul: 'Buat email dan password login', teks: 'Isi email aktif milik perusahaan dan buat password, lalu klik [[Next]].', lihat: 'Formulir data pengurus.', awas: 'Password 8–50 karakter dan wajib ada huruf besar, huruf kecil, angka, dan simbol (misalnya ! @ #).', foto: 's71', sorot: ['isian', 'next'] },
+      { judul: 'Isi data pengurus', teks: 'Isi captcha, nomor KPJ pengurus, tanggal lahir, dan nomor HP. Tekan Tab sampai nama muncul di kotak abu-abu, lalu klik [[Daftar]].', lihat: 'Kode OTP dikirim ke nomor HP yang Anda isi.', awas: 'Kotak abu-abu harus sudah terisi nama lengkap sebelum klik [[Daftar]].', foto: 's73', sorot: ['putih', 'abu', 'daftar'], trik: 'kotakAbu' },
+      { judul: 'Masukkan kode OTP dari HP', teks: 'Masukkan kode OTP yang dikirim ke nomor HP tadi.', lihat: 'Email berisi link aktivasi akun SIPP dikirim ke email yang didaftarkan.', tanpaGambar: true },
+      { judul: 'Klik link aktivasi di email', teks: 'Buka email yang didaftarkan, lalu klik link aktivasi akun SIPP.', lihat: 'Anda diarahkan untuk meminta persetujuan (approval) pengajuan akun.', awas: 'Email tidak ada di Kotak Masuk? Periksa folder Spam atau Promosi.', tanpaGambar: true },
+      { judul: 'Minta persetujuan pembina', teks: 'Hubungi pembina BPJSTK perusahaan Anda agar pengajuan akun segera disetujui.', tanpaGambar: true, pembina: true }
     ],
     hasil: 'Setelah disetujui pembina, akun SIPP aktif dan bisa dipakai login.',
     gagal: [
@@ -115,11 +115,11 @@ SIPP.tutorial = [
     kata: ['login', 'masuk', 'otp', 'captcha', 'pilih perusahaan', 'perusahaan binaan', 'ganti perusahaan'],
     sebelum: ['Email dan password akun SIPP', 'Akses ke kotak masuk email tersebut (untuk kode OTP)'],
     langkah: [
-      { judul: 'Isi username, password, dan captcha', teks: 'Username adalah email yang didaftarkan. Ketik angka captcha persis seperti gambar, lalu klik Login.', foto: 's03', sorot: ['isian', 'login'] },
-      { judul: 'Masukkan kode OTP', teks: 'Kode OTP dikirim ke email terdaftar dan berlaku 300 detik (5 menit). Buka email, salin kodenya, lalu klik Submit.', foto: 's04', sorot: ['otp', 'submit'] },
-      { judul: 'Pilih perusahaan', teks: 'Muncul bila akun Anda memegang lebih dari satu perusahaan. Pilih NPP yang mau diurus, lalu klik Ok.', foto: 's07', sorot: ['pilih', 'ok'] },
-      { judul: 'Halaman pertama', teks: 'Setelah masuk, tampil FAQ Perubahan SIPP berisi info terbaru. Menu kerja ada di sebelah kiri.', foto: 's09', sorot: ['menu'] },
-      { judul: 'Pindah ke perusahaan lain', teks: 'Klik nama perusahaan di kanan atas, lalu pilih Pilih Perusahaan.', foto: 's65', sorot: ['pilih'] }
+      { judul: 'Isi username, password, dan captcha', teks: 'Isi username (email terdaftar), password, dan angka captcha persis seperti gambar. Klik [[Login]].', lihat: 'Kotak kode OTP dengan hitung mundur 300 detik.', foto: 's03', sorot: ['isian', 'login'] },
+      { judul: 'Masukkan kode OTP', teks: 'Buka email terdaftar, salin kode OTP, tempel di kotak, lalu klik [[Submit]].', lihat: 'Jendela Pilih Perusahaan Binaan, atau langsung halaman utama SIPP.', awas: 'Kode OTP berlaku 300 detik (5 menit). Bila habis, login ulang untuk mendapat kode baru.', foto: 's04', sorot: ['otp', 'submit'] },
+      { judul: 'Pilih perusahaan', teks: 'Muncul bila akun memegang lebih dari satu perusahaan. Pilih NPP yang mau diurus, lalu klik [[Ok]].', lihat: 'Halaman utama SIPP dengan menu di sebelah kiri.', foto: 's07', sorot: ['pilih', 'ok'] },
+      { judul: 'Halaman pertama', teks: 'Baca info terbaru di halaman FAQ Perubahan SIPP. Semua menu kerja ada di sebelah kiri.', foto: 's09', sorot: ['menu'] },
+      { judul: 'Pindah ke perusahaan lain', teks: 'Untuk mengurus perusahaan lain, klik nama perusahaan di kanan atas, lalu pilih [[Pilih Perusahaan]].', lihat: 'Jendela Pilih Perusahaan Binaan muncul lagi.', foto: 's65', sorot: ['pilih'] }
     ],
     hasil: 'Anda masuk ke SIPP atas nama perusahaan yang dipilih.',
     gagal: [
@@ -135,9 +135,9 @@ SIPP.tutorial = [
     kata: ['menu', 'dashboard', 'mutasi data', 'tampilan', 'kode paket', 'status'],
     sebelum: ['Sudah bisa login'],
     langkah: [
-      { judul: 'Menu di sebelah kiri', teks: 'Yang paling sering dipakai: Mutasi Data (rekap bulanan), Monitoring (status bayar), Laporan, Cetak Dokumen (kartu peserta), dan Pengaturan (data perusahaan).', foto: 's09', sorot: ['menu'] },
-      { judul: 'Halaman Mutasi Data', teks: 'Kotak atas menampilkan kode tagihan dan total yang harus dibayar. Tabel di bawahnya berisi daftar bulan beserta statusnya: Draft, Finalisasi, atau Posting.', foto: 's10', sorot: ['kode', 'tambah'] },
-      { judul: 'Dashboard periode', teks: 'Setelah membuka satu bulan, tampil jumlah karyawan, total upah, iuran per program (JKK, JKM, JHT, JP), dan 6 tombol kerja.', foto: 's16', sorot: ['kartu', 'tombol'] }
+      { judul: 'Menu di sebelah kiri', teks: 'Yang paling sering dipakai: [[Mutasi Data]] (rekap bulanan), [[Monitoring]] (status bayar), [[Laporan]], [[Cetak Dokumen]] (kartu peserta), dan [[Pengaturan]] (data perusahaan).', foto: 's09', sorot: ['menu'] },
+      { judul: 'Halaman Mutasi Data', teks: 'Kotak atas berisi kode tagihan dan total yang harus dibayar. Tabel di bawahnya berisi daftar bulan dengan status Draft, Finalisasi, atau Posting.', foto: 's10', sorot: ['kode', 'tambah'] },
+      { judul: 'Dashboard periode', teks: 'Setelah membuka satu bulan, tampil jumlah karyawan, total upah, iuran per program, dan 6 tombol kerja: [[Tambah TK]], [[Upload TK NA]], [[Upload Upah]], [[Koreksi Data TK Masal]], [[Hitung Iuran]], [[Finalisasi]].', foto: 's16', sorot: ['kartu', 'tombol'] }
     ],
     hasil: 'Anda tahu letak menu dan tombol yang dipakai setiap bulan.',
     tips: [
@@ -154,15 +154,15 @@ SIPP.tutorial = [
     kata: ['tambah periode', 'periode pelaporan', 'bulan baru', 'awal bulan', 'copy upah', 'edit periode', 'perubahan data', 'tidak ada perubahan', 'jalur cepat'],
     sebelum: ['Catatan perubahan bulan ini: karyawan masuk, karyawan keluar, dan perubahan gaji'],
     langkah: [
-      { judul: 'Klik Tambah Periode Pelaporan', teks: 'Di menu Mutasi Data, klik Tambah Periode Pelaporan. SIPP menyalin data karyawan dan upah dari bulan sebelumnya.', foto: 's10', sorot: ['tambah'] },
-      { judul: 'Tunggu hitung mundur', teks: 'Muncul pemberitahuan proses sedang berjalan dan hitung mundur. Setelah selesai, klik ulang tombolnya untuk melihat pembaruan.', foto: 's12', sorot: ['tunggu'] },
-      { judul: 'Klik Edit pada bulan baru', teks: 'Bulan baru muncul paling atas dengan status Draft. Klik Edit.', foto: 's13', sorot: ['draft', 'edit'] },
-      { judul: 'Baca pengingat', teks: 'SIPP mengingatkan: karyawan yang belum berhenti bekerja harus tetap terlindungi. Klik OK.', foto: 's14', sorot: ['ok'] },
+      { judul: 'Klik Tambah Periode Pelaporan', teks: 'Di menu [[Mutasi Data]], klik [[Tambah Periode Pelaporan]]. SIPP otomatis menyalin data karyawan dan upah bulan lalu.', lihat: 'Pesan proses sedang berjalan, lengkap dengan hitung mundur.', foto: 's10', sorot: ['tambah'] },
+      { judul: 'Tunggu hitung mundur', teks: 'Tunggu hitung mundur selesai, lalu klik [[Tambah Periode Pelaporan]] lagi untuk memuat pembaruan.', lihat: 'Bulan baru muncul paling atas dengan status Draft.', foto: 's12', sorot: ['tunggu'] },
+      { judul: 'Klik Edit pada bulan baru', teks: 'Pada bulan baru (paling atas, status Draft), klik ikon [[Edit]].', lihat: 'Pengingat agar karyawan yang masih bekerja tetap terlindungi.', foto: 's13', sorot: ['draft', 'edit'] },
+      { judul: 'Baca pengingat', teks: 'Baca pengingatnya, lalu klik [[OK]].', lihat: 'Pertanyaan "Apakah PK/BU ada perubahan data?"', foto: 's14', sorot: ['ok'] },
       {
-        judul: 'Jawab: apakah ada perubahan data?', teks: 'Pertanyaan ini menentukan jalur Anda bulan ini.', foto: 's15', sorot: ['ya', 'tidak'],
+        judul: 'Jawab: apakah ada perubahan data?', teks: 'Jawab sesuai keadaan bulan ini. Jawaban ini menentukan langkah Anda berikutnya.', foto: 's15', sorot: ['ya', 'tidak'],
         cabang: [
-          { judul: 'Tidak ada perubahan', isi: 'Klik Tidak. Hitung iuran langsung berjalan satu kali. Tunggu hitung mundur selesai, klik Hitung Iuran sekali lagi, lalu Finalisasi.', ke: [['Lanjut: Hitung iuran', 'hitung-iuran']] },
-          { judul: 'Ada perubahan', isi: 'Klik Ya, lalu catat perubahannya. Setelah semua dicatat, Hitung Iuran.', ke: [['Karyawan masuk', 'karyawan-masuk'], ['Karyawan keluar', 'karyawan-keluar'], ['Gaji berubah', 'ubah-upah']] }
+          { judul: 'Tidak ada perubahan', isi: 'Klik [[Tidak]]. Hitung iuran langsung berjalan satu kali. Tunggu hitung mundur selesai, klik [[Hitung Iuran]] sekali lagi, lalu [[Finalisasi]].', ke: [['Lanjut: Hitung iuran', 'hitung-iuran']] },
+          { judul: 'Ada perubahan', isi: 'Klik [[Ya]], lalu catat perubahannya. Setelah semua dicatat, klik [[Hitung Iuran]].', ke: [['Karyawan masuk', 'karyawan-masuk'], ['Karyawan keluar', 'karyawan-keluar'], ['Gaji berubah', 'ubah-upah']] }
         ]
       }
     ],
@@ -181,14 +181,14 @@ SIPP.tutorial = [
     kata: ['tambah tk', 'karyawan baru', 'pegawai baru', 'pekerja baru', 'daftar karyawan', 'individu', 'kpj', 'nik', 'rekrut'],
     sebelum: ['NIK, nama, dan tanggal lahir sesuai KTP', 'Status pegawai (tetap/kontrak), tanggal mulai kerja, dan tanggal akhir kontrak bila kontrak', 'Upah sebulan dan lokasi kerja', 'Status kawin, nomor HP, dan email karyawan bila ada'],
     langkah: [
-      { judul: 'Klik Tambah TK', teks: 'Di dashboard periode, klik Tambah TK.', foto: 's16', sorot: ['tambah'] },
-      { judul: 'Centang Saya setuju dan pilih Tambah Individu', teks: 'Pernyataan ini mengingatkan: karyawan yang baru didaftarkan setelah mengalami kecelakaan kerja atau meninggal, biayanya menjadi tanggungan pemberi kerja. Jadi daftarkan sejak hari pertama bekerja. Centang Saya setuju, pilih TAMBAH INDIVIDU, lalu klik Pilih.', foto: 's25', sorot: ['setuju', 'individu', 'pilih'] },
-      { judul: 'Isi NIK, nama, dan tanggal lahir', teks: 'Pilih WNI. Kotak "Tenaga kerja sudah pernah menjadi peserta" boleh dibiarkan kosong: SIPP akan membuat nomor KPJ baru. Kalau dicentang, Anda wajib mengisi nomor KPJ lama. Isi captcha, lalu klik Daftar.', foto: 's26', sorot: ['centang', 'isian', 'daftar'] },
-      { judul: 'Klik Setuju', teks: 'Pernyataan bahwa data yang disampaikan benar.', foto: 's27', sorot: ['setuju'] },
-      { judul: 'Lengkapi profil karyawan', teks: 'Kotak abu-abu terisi otomatis dari data kependudukan. Isi kotak putih: status pegawai, tanggal awal bekerja, tanggal akhir kontrak (bila kontrak), lokasi pekerjaan, dan upah.', foto: 's28', sorot: ['isi'] },
-      { judul: 'Isi status kawin, lalu Lanjut', teks: 'Lengkapi status kawin, kode pos, nomor HP, dan email bila ada, lalu klik Lanjut.', foto: 's29', sorot: ['kawin', 'lanjut'] },
-      { judul: 'Klik Setuju sekali lagi', teks: '', foto: 's30', sorot: ['setuju'] },
-      { judul: 'Cek di daftar Peserta Baru', teks: 'Ubah pilihan daftar menjadi Peserta Baru. Karyawan tadi muncul tanpa nomor KPJ. Nomor KPJ terbit setelah iuran bulan ini berstatus Posting.', foto: 's32', sorot: ['filter', 'baris'] }
+      { judul: 'Klik Tambah TK', teks: 'Di dashboard periode, klik [[Tambah TK]].', lihat: 'Pernyataan pendaftaran dan pilihan cara menambah karyawan.', foto: 's16', sorot: ['tambah'] },
+      { judul: 'Centang Saya setuju dan pilih Tambah Individu', teks: 'Centang [[Saya setuju]], pilih [[TAMBAH INDIVIDU]], lalu klik [[Pilih]].', lihat: 'Formulir NIK, nama, dan tanggal lahir.', awas: 'Daftarkan karyawan sejak hari pertama bekerja. Bila terjadi kecelakaan kerja atau meninggal sebelum didaftarkan, biayanya ditanggung pemberi kerja.', foto: 's25', sorot: ['setuju', 'individu', 'pilih'] },
+      { judul: 'Isi NIK, nama, dan tanggal lahir', teks: 'Pilih WNI, isi NIK, nama, tanggal lahir, dan captcha, lalu klik [[Daftar]].', lihat: 'Pernyataan bahwa data yang disampaikan benar.', awas: 'Kotak "Tenaga kerja sudah pernah menjadi peserta" boleh dibiarkan kosong, SIPP akan membuat KPJ baru. Kalau dicentang, KPJ lama wajib diisi.', foto: 's26', sorot: ['centang', 'isian', 'daftar'] },
+      { judul: 'Klik Setuju', teks: 'Baca pernyataannya, lalu klik [[Setuju]].', lihat: 'Formulir profil karyawan. Kotak abu-abu sudah terisi otomatis.', foto: 's27', sorot: ['setuju'] },
+      { judul: 'Lengkapi profil karyawan', teks: 'Kotak abu-abu sudah terisi otomatis. Cukup isi kotak putih: status pegawai, tanggal mulai kerja, akhir kontrak (bila kontrak), lokasi kerja, dan upah.', foto: 's28', sorot: ['isi'] },
+      { judul: 'Isi status kawin, lalu Lanjut', teks: 'Isi status kawin, kode pos, nomor HP, dan email bila ada, lalu klik [[Lanjut]].', lihat: 'Pernyataan persetujuan sekali lagi.', foto: 's29', sorot: ['kawin', 'lanjut'] },
+      { judul: 'Klik Setuju sekali lagi', teks: 'Klik [[Setuju]] untuk menyimpan data karyawan.', foto: 's30', sorot: ['setuju'] },
+      { judul: 'Cek di daftar Peserta Baru', teks: 'Ubah pilihan daftar menjadi [[Peserta Baru]] untuk memastikan karyawan tadi sudah masuk.', lihat: 'Karyawan tadi muncul tanpa nomor KPJ. Nomor KPJ terbit setelah iuran bulan ini berstatus Posting.', foto: 's32', sorot: ['filter', 'baris'] }
     ],
     hasil: 'Karyawan baru tercatat di bulan ini dan ikut dihitung saat Hitung Iuran.',
     tips: [
@@ -207,12 +207,12 @@ SIPP.tutorial = [
     kata: ['nonaktif', 'non aktif', 'resign', 'keluar', 'berhenti', 'phk', 'pensiun', 'meninggal', 'habis kontrak', 'mengundurkan diri', 'tk na'],
     sebelum: ['Nama karyawan dan alasan keluar'],
     langkah: [
-      { judul: 'Buka menu aksi karyawan', teks: 'Cari nama karyawan (pakai kotak PENCARIAN bila daftarnya panjang), lalu klik ikon aksi merah di ujung barisnya.', foto: 's17', sorot: ['aksi'] },
-      { judul: 'Pilih Nonaktif', teks: '', foto: 's18', sorot: ['nonaktif'] },
-      { judul: 'Konfirmasi', teks: 'SIPP meminta Anda memastikan karyawan ini tidak meninggal dunia pada bulan pelaporan. Klik Ya!', foto: 's19', sorot: ['ya'] },
-      { judul: 'Pilih sebab nonaktif', teks: 'Pilih alasan yang sesuai, misalnya Mengundurkan Diri, PHK, Berakhir Kontrak, Usia Pensiun, atau Meninggal Dunia.', foto: 's20', sorot: ['sebab'] },
-      { judul: 'Klik OK', teks: '', foto: 's21', sorot: ['ok'] },
-      { judul: 'Cek di daftar Peserta Nonaktif', teks: 'Ubah pilihan daftar menjadi Peserta Nonaktif untuk memastikan.', foto: 's23', sorot: ['filter'] }
+      { judul: 'Buka menu aksi karyawan', teks: 'Cari nama karyawan (pakai kotak [[PENCARIAN]] bila daftarnya panjang), lalu klik ikon aksi merah di ujung barisnya.', lihat: 'Menu kecil berisi Detil Tenaga Kerja, Edit Upah, Edit Profil, dan Nonaktif.', foto: 's17', sorot: ['aksi'] },
+      { judul: 'Pilih Nonaktif', teks: 'Klik [[Nonaktif]].', lihat: 'Pertanyaan "Apakah anda yakin?"', foto: 's18', sorot: ['nonaktif'] },
+      { judul: 'Konfirmasi', teks: 'Pastikan karyawan ini tidak dalam status meninggal dunia di bulan pelaporan, lalu klik [[Ya!]].', lihat: 'Daftar pilihan Sebab Non Aktif.', foto: 's19', sorot: ['ya'] },
+      { judul: 'Pilih sebab nonaktif', teks: 'Pilih sebab yang sesuai, misalnya Mengundurkan Diri, PHK, Berakhir Kontrak, Usia Pensiun, atau Meninggal Dunia.', lihat: 'Pesan Sukses beserta sebab nonaktif yang dipilih.', foto: 's20', sorot: ['sebab'] },
+      { judul: 'Klik OK', teks: 'Klik [[OK]].', foto: 's21', sorot: ['ok'] },
+      { judul: 'Cek di daftar Peserta Nonaktif', teks: 'Ubah pilihan daftar menjadi [[Peserta Nonaktif]] untuk memastikan.', lihat: 'Karyawan tadi ada di daftar Peserta Nonaktif.', foto: 's23', sorot: ['filter'] }
     ],
     hasil: 'Karyawan tidak lagi dihitung iurannya mulai bulan ini.',
     tips: [
@@ -231,8 +231,8 @@ SIPP.tutorial = [
     kata: ['upah', 'gaji', 'gaji naik', 'kenaikan gaji', 'edit upah', 'ubah upah', 'rapel', 'umk'],
     sebelum: ['Upah baru karyawan', 'Rapel (selisih upah bulan sebelumnya) bila ada'],
     langkah: [
-      { judul: 'Pilih Edit Upah', teks: 'Klik ikon aksi merah pada karyawan yang gajinya berubah, lalu pilih Edit Upah.', foto: 's84', sorot: ['edit'] },
-      { judul: 'Isi upah baru, lalu Simpan', teks: 'Isi upah baru. Kolom Rapel diisi tambahan upah yang dibayarkan belakangan (misalnya kenaikan gaji yang berlaku surut); bila tidak ada, isi 0. Klik Simpan.', foto: 's85', sorot: ['isian', 'simpan'] }
+      { judul: 'Pilih Edit Upah', teks: 'Klik ikon aksi merah pada karyawan yang gajinya berubah, lalu pilih [[Edit Upah]].', lihat: 'Kotak isian upah dan rapel.', foto: 's84', sorot: ['edit'] },
+      { judul: 'Isi upah baru, lalu Simpan', teks: 'Isi upah baru. Kolom Rapel diisi kekurangan upah yang dibayar belakangan, atau 0 bila tidak ada. Klik [[Simpan]].', foto: 's85', sorot: ['isian', 'simpan'] }
     ],
     hasil: 'Upah baru dipakai saat Hitung Iuran.',
     gagal: [
@@ -247,9 +247,9 @@ SIPP.tutorial = [
     kata: ['hitung iuran', 'hitung', 'total iuran', 'tagihan', 'premi', 'hitung mundur', 'finalisasi tidak aktif'],
     sebelum: ['Semua perubahan bulan ini sudah dicatat'],
     langkah: [
-      { judul: 'Klik Hitung Iuran', teks: 'Setelah semua perubahan dicatat, klik Hitung Iuran. Bila tadi Anda menjawab "Tidak ada perubahan", langkah ini sudah berjalan otomatis.', foto: 's16', sorot: ['hitung'] },
-      { judul: 'Tunggu hitung mundur', teks: 'Klik OK, lalu tunggu hitung mundur di atas tombol sampai selesai.', foto: 's31', sorot: ['tunggu', 'ok'] },
-      { judul: 'Klik Hitung Iuran sekali lagi', teks: 'Setelah hitung mundur habis, klik Hitung Iuran lagi. Muncul "Berhasil" dan tombol Finalisasi menjadi aktif.', foto: 's33', sorot: ['ok', 'hitung'] }
+      { judul: 'Klik Hitung Iuran', teks: 'Setelah semua perubahan dicatat, klik [[Hitung Iuran]].', lihat: 'Pesan bahwa proses hitung sedang berjalan.', awas: 'Tadi menjawab [[Tidak]] (tidak ada perubahan)? Langkah ini sudah berjalan otomatis, langsung ke langkah 2.', foto: 's16', sorot: ['hitung'] },
+      { judul: 'Tunggu hitung mundur', teks: 'Klik [[OK]], lalu tunggu hitung mundur di atas tombol sampai selesai.', foto: 's31', sorot: ['tunggu', 'ok'] },
+      { judul: 'Klik Hitung Iuran sekali lagi', teks: 'Setelah hitung mundur habis, klik [[Hitung Iuran]] sekali lagi.', lihat: 'Pesan Berhasil, dan tombol [[Finalisasi]] menjadi aktif.', foto: 's33', sorot: ['ok', 'hitung'] }
     ],
     hasil: 'Ringkasan iuran di bagian atas halaman sudah sesuai data terbaru.',
     gagal: [
@@ -264,11 +264,11 @@ SIPP.tutorial = [
     kata: ['finalisasi', 'kode iuran', 'kode bayar', 'kode tagihan', 'kode pembayaran', 'billing', 'periode bulan bayar'],
     sebelum: ['Hitung Iuran sudah berhasil'],
     langkah: [
-      { judul: 'Klik Finalisasi', teks: '', foto: 's33', sorot: ['final'] },
-      { judul: 'Periksa ringkasan', teks: 'A: karyawan aktif. B: penambahan. C: pengurangan. D: perubahan upah. Kolom Periode Bulan Bayar biarkan 1. Bila sudah sesuai, klik Finalisasi.', foto: 's34', sorot: ['periode', 'ringkas', 'final'] },
-      { judul: 'Konfirmasi', teks: 'Klik Ya.', foto: 's35', sorot: ['ya'] },
-      { judul: 'Klik OK', teks: '', foto: 's36', sorot: ['ok'] },
-      { judul: 'Catat kode pembayaran', teks: 'Kode pembayaran dan total iuran tampil. Kode ini dipakai untuk membayar.', foto: 's37', sorot: ['kode'] }
+      { judul: 'Klik Finalisasi', teks: 'Di dashboard periode, klik [[Finalisasi]].', lihat: 'Ringkasan perubahan bulan ini.', foto: 's33', sorot: ['final'] },
+      { judul: 'Periksa ringkasan', teks: 'Cocokkan ringkasan: A karyawan aktif, B penambahan, C pengurangan, D perubahan upah. Bila sesuai, klik [[Finalisasi]].', lihat: 'Pertanyaan konfirmasi.', awas: 'Kolom Periode Bulan Bayar biarkan 1.', foto: 's34', sorot: ['periode', 'ringkas', 'final'] },
+      { judul: 'Konfirmasi', teks: 'Klik [[Ya]].', foto: 's35', sorot: ['ya'] },
+      { judul: 'Klik OK', teks: 'Klik [[OK]].', lihat: 'Kode pembayaran dan total iuran.', foto: 's36', sorot: ['ok'] },
+      { judul: 'Catat kode pembayaran', teks: 'Catat kode pembayaran yang tampil. Kode inilah yang dimasukkan saat membayar.', foto: 's37', sorot: ['kode'] }
     ],
     hasil: 'Status bulan ini berubah menjadi Finalisasi.',
     tips: [
@@ -287,12 +287,12 @@ SIPP.tutorial = [
     kata: ['bayar', 'pembayaran', 'qris', 'transfer', 'metode pembayaran', 'bank', 'e-wallet', 'detil tagihan', 'jatuh tempo', 'denda'],
     sebelum: ['Bulan ini sudah difinalisasi', 'Aplikasi bank atau e-wallet yang mendukung QRIS'],
     langkah: [
-      { judul: 'Klik Pembayaran', teks: 'Di halaman Mutasi Data, kotak tagihan kini berisi total. Klik Pembayaran. (Detil Tagihan untuk mengunduh rinciannya.)', foto: 's74', sorot: ['bayar', 'detil'] },
-      { judul: 'Periksa, lalu pilih metode', teks: 'Halaman Konfirmasi Pembayaran di situs BPJS Ketenagakerjaan terbuka. Cocokkan nama perusahaan, bulan, dan total, lalu klik Pilih Metode Pembayaran.', foto: 's78', sorot: ['rincian', 'metode'] },
-      { judul: 'Pilih QRIS', teks: 'QRIS bisa dibayar dari aplikasi bank atau e-wallet mana pun. Tersedia juga internet banking, mobile banking, dan bank kerjasama.', foto: 's79', sorot: ['qris'] },
-      { judul: 'Klik Bayar', teks: '', foto: 's80', sorot: ['bayar'] },
-      { judul: 'Pindai QR, lalu cek status', teks: 'Pindai kode QR dengan aplikasi bank atau e-wallet, selesaikan pembayaran, lalu klik Check Status Bayar.', foto: 's83', sorot: ['cek'] },
-      { judul: 'Bayar dari HP yang sama?', teks: 'Simpan tangkapan layar QR, lalu unggah dari galeri di aplikasi bank/e-wallet. Panduan bergambarnya ada di JagaPekerja.', tautan: { label: 'Panduan bayar iuran dengan QRIS', url: 'BAYAR' } }
+      { judul: 'Klik Pembayaran', teks: 'Di halaman [[Mutasi Data]], kotak tagihan kini berisi total. Klik [[Pembayaran]]. Tombol [[Detil Tagihan]] untuk mengunduh rinciannya.', lihat: 'Halaman Konfirmasi Pembayaran di situs BPJS Ketenagakerjaan.', foto: 's74', sorot: ['bayar', 'detil'] },
+      { judul: 'Periksa, lalu pilih metode', teks: 'Cocokkan nama perusahaan, bulan, dan total, lalu klik [[Pilih Metode Pembayaran]].', lihat: 'Daftar metode bayar: QRIS, internet banking, mobile banking, dan bank kerjasama.', foto: 's78', sorot: ['rincian', 'metode'] },
+      { judul: 'Pilih QRIS', teks: 'Pilih [[QRIS]]. QRIS bisa dibayar dari aplikasi bank atau e-wallet mana pun.', foto: 's79', sorot: ['qris'] },
+      { judul: 'Klik Bayar', teks: 'Klik [[Bayar]].', lihat: 'Kode QR untuk dipindai.', foto: 's80', sorot: ['bayar'] },
+      { judul: 'Pindai QR, lalu cek status', teks: 'Pindai QR dengan aplikasi bank atau e-wallet dan selesaikan pembayaran, lalu klik [[Check Status Bayar]].', foto: 's83', sorot: ['cek'] },
+      { judul: 'Bayar dari HP yang sama?', teks: 'Simpan tangkapan layar QR, lalu unggah dari galeri di aplikasi bank atau e-wallet. Panduan bergambarnya ada di JagaPekerja.', tautan: { label: 'Panduan bayar iuran dengan QRIS', url: 'BAYAR' } }
     ],
     hasil: 'Pembayaran diterima. Status bulan ini akan berubah menjadi Posting.',
     tips: [
@@ -314,9 +314,9 @@ SIPP.tutorial = [
     kata: ['batal finalisasi', 'batalkan', 'salah finalisasi', 'buka lagi', 'koreksi'],
     sebelum: ['Iuran bulan ini belum dibayar'],
     langkah: [
-      { judul: 'Klik Batal', teks: 'Di halaman Mutasi Data, cari bulan berstatus Finalisasi, lalu klik Batal.', foto: 's38', sorot: ['status', 'batal'] },
-      { judul: 'Konfirmasi', teks: 'Klik Ya.', foto: 's39', sorot: ['ya'] },
-      { judul: 'Status kembali Draft', teks: 'Kode tagihan dikosongkan. Perbaiki datanya lewat Edit, lalu Hitung Iuran dan Finalisasi lagi.', foto: 's40', sorot: ['draft'] }
+      { judul: 'Klik Batal', teks: 'Di [[Mutasi Data]], cari bulan berstatus Finalisasi, lalu klik [[Batal]].', lihat: 'Pertanyaan konfirmasi.', awas: 'Finalisasi hanya bisa dibatalkan sebelum iuran dibayar.', foto: 's38', sorot: ['status', 'batal'] },
+      { judul: 'Konfirmasi', teks: 'Klik [[Ya]].', foto: 's39', sorot: ['ya'] },
+      { judul: 'Status kembali Draft', teks: 'Status kembali Draft dan kode tagihan dikosongkan. Perbaiki data lewat [[Edit]], lalu [[Hitung Iuran]] dan [[Finalisasi]] lagi.', foto: 's40', sorot: ['draft'] }
     ],
     hasil: 'Data bulan ini bisa diubah lagi.',
     gagal: [['Sudah telanjur dibayar', 'Finalisasi tidak bisa dibatalkan setelah dibayar. Hubungi pembina.', true]],
@@ -328,9 +328,9 @@ SIPP.tutorial = [
     kata: ['hapus', 'salah input', 'salah daftar', 'hapus karyawan', 'peserta baru'],
     sebelum: ['Bulan ini masih berstatus Draft'],
     langkah: [
-      { judul: 'Pilih Peserta Baru, klik ikon hapus', teks: '', foto: 's32', sorot: ['filter', 'hapus'] },
-      { judul: 'Konfirmasi', teks: 'Klik Ya!', foto: 's41', sorot: ['ya'] },
-      { judul: 'Klik OK', teks: '', foto: 's42', sorot: ['ok'] }
+      { judul: 'Pilih Peserta Baru, klik ikon hapus', teks: 'Ubah pilihan daftar menjadi [[Peserta Baru]], lalu klik ikon hapus pada karyawan yang salah input.', lihat: 'Pertanyaan konfirmasi.', foto: 's32', sorot: ['filter', 'hapus'] },
+      { judul: 'Konfirmasi', teks: 'Klik [[Ya!]].', foto: 's41', sorot: ['ya'] },
+      { judul: 'Klik OK', teks: 'Klik [[OK]]. Setelah itu daftarkan ulang karyawan dengan data yang benar bila perlu.', foto: 's42', sorot: ['ok'] }
     ],
     hasil: 'Data karyawan baru tadi terhapus. Daftarkan ulang dengan data yang benar bila perlu.',
     gagal: [], lanjut: 'karyawan-masuk'
@@ -341,9 +341,9 @@ SIPP.tutorial = [
     kata: ['batal nonaktif', 'salah nonaktif', 'aktifkan lagi', 'peserta nonaktif'],
     sebelum: ['Bulan ini masih berstatus Draft'],
     langkah: [
-      { judul: 'Pilih Peserta Nonaktif, klik ikon hapus', teks: '', foto: 's43', sorot: ['filter', 'hapus'] },
-      { judul: 'Konfirmasi', teks: 'Klik Ya!', foto: 's44', sorot: ['ya'] },
-      { judul: 'Klik OK', teks: '', foto: 's45', sorot: ['ok'] }
+      { judul: 'Pilih Peserta Nonaktif, klik ikon hapus', teks: 'Ubah pilihan daftar menjadi [[Peserta Nonaktif]], lalu klik ikon hapus pada karyawan yang salah dinonaktifkan.', lihat: 'Pertanyaan konfirmasi.', foto: 's43', sorot: ['filter', 'hapus'] },
+      { judul: 'Konfirmasi', teks: 'Klik [[Ya!]].', foto: 's44', sorot: ['ya'] },
+      { judul: 'Klik OK', teks: 'Klik [[OK]].', foto: 's45', sorot: ['ok'] }
     ],
     hasil: 'Karyawan kembali aktif dan ikut dihitung iurannya.',
     gagal: [], lanjut: 'hitung-iuran'
@@ -356,9 +356,9 @@ SIPP.tutorial = [
     kata: ['monitoring', 'status bayar', 'paid', 'unpaid', 'lunas', 'bukti bayar', 'posting', 'channel'],
     sebelum: ['Sudah membayar'],
     langkah: [
-      { judul: 'Buka Monitoring', teks: 'Status PAID berarti pembayaran sudah diterima. Kolom Channel menunjukkan cara bayarnya.', foto: 's50', sorot: ['menu', 'status'] },
-      { judul: 'Klik tanda +, lalu Cetak', teks: '', foto: 's51', sorot: ['plus', 'cetak'] },
-      { judul: 'Bukti bayar terbuka', teks: 'Simpan atau cetak untuk arsip perusahaan.', foto: 's52', sorot: ['paid'] }
+      { judul: 'Buka Monitoring', teks: 'Buka menu [[Monitoring]]. Status PAID berarti pembayaran sudah diterima. Kolom Channel menunjukkan cara bayarnya.', foto: 's50', sorot: ['menu', 'status'] },
+      { judul: 'Klik tanda +, lalu Cetak', teks: 'Klik tanda [[+]] pada bulan yang dibayar, lalu klik [[Cetak]].', lihat: 'Bukti bayar berstatus PAID.', foto: 's51', sorot: ['plus', 'cetak'] },
+      { judul: 'Bukti bayar terbuka', teks: 'Simpan atau cetak bukti bayar untuk arsip perusahaan.', foto: 's52', sorot: ['paid'] }
     ],
     hasil: 'Status bulan itu di Mutasi Data menjadi Posting, dan nomor KPJ karyawan baru terbit.',
     gagal: [['Sudah bayar tetapi belum PAID', 'Simpan bukti bayar. Bila tetap belum berubah, hubungi pembina.', true]],
@@ -370,9 +370,9 @@ SIPP.tutorial = [
     kata: ['laporan', 'f1a', 'f1b', 'f2', 'rincian iuran', 'jkp', 'usia pensiun', 'arsip'],
     sebelum: ['Bulan laporan yang dibutuhkan'],
     langkah: [
-      { judul: 'Pilih jenis laporan', teks: 'F1A: tenaga kerja baru. F1B: tenaga kerja keluar. F2: rincian iuran. Ada juga daftar TK eligible JKP, status hubungan kerja, dan pemberitahuan usia pensiun.', foto: 's54', sorot: ['jenis'] },
-      { judul: 'Pilih bulan', teks: '', foto: 's55', sorot: ['bulan'] },
-      { judul: 'Klik Download', teks: '', foto: 's56', sorot: ['download'] }
+      { judul: 'Pilih jenis laporan', teks: 'Di menu [[Laporan]], pilih jenis laporan: F1A (TK baru), F1B (TK keluar), atau F2 (rincian iuran). Ada juga daftar TK eligible JKP, status hubungan kerja, dan pemberitahuan usia pensiun.', foto: 's54', sorot: ['jenis'] },
+      { judul: 'Pilih bulan', teks: 'Pilih bulan laporan.', foto: 's55', sorot: ['bulan'] },
+      { judul: 'Klik Download', teks: 'Klik [[Download]].', foto: 's56', sorot: ['download'] }
     ],
     hasil: 'File laporan tersimpan di perangkat Anda.',
     gagal: [], lanjut: 'kartu'
@@ -383,9 +383,9 @@ SIPP.tutorial = [
     kata: ['kartu', 'kartu peserta', 'kartu digital', 'cetak kartu', 'kpj karyawan', 'cetak dokumen'],
     sebelum: ['Karyawan sudah punya nomor KPJ (status Posting)'],
     langkah: [
-      { judul: 'Buka Cetak Dokumen, pilih karyawan', teks: 'Di tab Cetak Kartu, klik Pilih pada karyawan yang kartunya mau dicetak, atau Cetak Semua.', foto: 's57', sorot: ['tab', 'pilih'] },
-      { judul: 'Klik Lanjut', teks: 'Karyawan terpilih ditandai centang hijau.', foto: 's58', sorot: ['terpilih', 'lanjut'] },
-      { judul: 'Download atau kirim email', teks: '', foto: 's59', sorot: ['unduh'] }
+      { judul: 'Buka Cetak Dokumen, pilih karyawan', teks: 'Di menu [[Cetak Dokumen]] tab [[Cetak Kartu]], klik [[Pilih]] pada karyawan, atau [[Cetak Semua]].', lihat: 'Karyawan terpilih ditandai centang hijau.', foto: 's57', sorot: ['tab', 'pilih'] },
+      { judul: 'Klik Lanjut', teks: 'Klik [[Lanjut]].', foto: 's58', sorot: ['terpilih', 'lanjut'] },
+      { judul: 'Download atau kirim email', teks: 'Pilih unduh kartu atau kirim lewat email.', foto: 's59', sorot: ['unduh'] }
     ],
     hasil: 'Kartu peserta digital siap dibagikan ke karyawan.',
     gagal: [], lanjut: null
@@ -398,8 +398,8 @@ SIPP.tutorial = [
     kata: ['profil', 'alamat', 'kontak', 'telepon', 'email perusahaan', 'pengurus', 'pk/bu'],
     sebelum: ['Data alamat dan kontak terbaru'],
     langkah: [
-      { judul: 'Buka Pengaturan → Profil PK/BU', teks: 'Ada tiga tab: Profil PK/BU (alamat, telepon, email), Kontak PK/BU (pengurus yang bisa dihubungi), dan Koreksi Data PK/BU & Program.', foto: 's61', sorot: ['tab'] },
-      { judul: 'Ubah data, lalu Simpan', teks: 'Contoh di tab Kontak PK/BU: perbarui nama, jabatan, HP, dan email pengurus, lalu klik Simpan.', foto: 's62', sorot: ['simpan'] }
+      { judul: 'Buka Pengaturan → Profil PK/BU', teks: 'Buka [[Pengaturan]], lalu [[Profil PK/BU]]. Ada tiga tab: Profil PK/BU (alamat, telepon, email), Kontak PK/BU (pengurus), dan Koreksi Data PK/BU & Program.', foto: 's61', sorot: ['tab'] },
+      { judul: 'Ubah data, lalu Simpan', teks: 'Ubah data yang perlu, lalu klik [[Simpan]]. Contoh di tab Kontak PK/BU: perbarui nama, jabatan, HP, dan email pengurus.', foto: 's62', sorot: ['simpan'] }
     ],
     hasil: 'Data profil dan kontak perusahaan diperbarui.',
     gagal: [], lanjut: 'koreksi-aset'
@@ -410,7 +410,7 @@ SIPP.tutorial = [
     kata: ['aset', 'omset', 'skala usaha', 'program', 'mikro', 'kecil', 'menengah', 'koreksi data perusahaan'],
     sebelum: ['Nilai aset bersih dan omset tahunan per 31 Desember tahun lalu'],
     langkah: [
-      { judul: 'Isi aset, omset, dan program, lalu Simpan', teks: 'Di tab Koreksi Data PK/BU & Program. Skala usaha menyesuaikan otomatis setelah disetujui pembina.', foto: 's64', sorot: ['catatan', 'simpan'] }
+      { judul: 'Isi aset, omset, dan program, lalu Simpan', teks: 'Di tab [[Koreksi Data PK/BU & Program]], isi aset, omset, dan program, lalu klik [[Simpan]].', lihat: 'Skala usaha menyesuaikan otomatis setelah disetujui pembina.', foto: 's64', sorot: ['catatan', 'simpan'] }
     ],
     hasil: 'Perubahan diterapkan setelah disetujui pembina.',
     gagal: [['Perubahan belum diterapkan', 'Perubahan di tab ini menunggu persetujuan pembina.', true]],
@@ -422,9 +422,9 @@ SIPP.tutorial = [
     kata: ['tambah perusahaan', 'tambah npp', 'pk/bu binaan', 'perusahaan binaan', 'banyak npp', 'cabang'],
     sebelum: ['NPP perusahaan yang mau ditambahkan (divisi 000)'],
     langkah: [
-      { judul: 'Buka Pengaturan → Tambah PK/BU', teks: '', foto: 's46', sorot: ['menu'] },
-      { judul: 'Isi captcha, NPP, dan divisi', teks: 'Tekan Tab atau klik di luar kotak sampai nama perusahaan muncul di kotak abu-abu, lalu klik Simpan.', foto: 's48', sorot: ['isian', 'abu', 'simpan'], trik: 'kotakAbu' },
-      { judul: 'Minta persetujuan pembina', teks: 'Penambahan NPP tidak memerlukan OTP maupun link aktivasi. Cukup hubungi pembina agar penambahan disetujui.', foto: 's49', sorot: ['pesan'], pembina: true }
+      { judul: 'Buka Pengaturan → Tambah PK/BU', teks: 'Buka [[Pengaturan]], lalu [[Tambah PK/BU]].', foto: 's46', sorot: ['menu'] },
+      { judul: 'Isi captcha, NPP, dan divisi', teks: 'Isi captcha, NPP, dan divisi. Tekan Tab sampai nama perusahaan muncul di kotak abu-abu, lalu klik [[Simpan]].', awas: 'Jangan klik [[Simpan]] sebelum kotak abu-abu terisi.', foto: 's48', sorot: ['isian', 'abu', 'simpan'], trik: 'kotakAbu' },
+      { judul: 'Minta persetujuan pembina', teks: 'Tanpa OTP dan tanpa link aktivasi. Cukup hubungi pembina agar penambahan NPP disetujui.', foto: 's49', sorot: ['pesan'], pembina: true }
     ],
     hasil: 'Setelah disetujui, perusahaan muncul di daftar Pilih Perusahaan.',
     gagal: [['Belum muncul di Pilih Perusahaan', 'Penambahan menunggu persetujuan pembina.', true]],
