@@ -34,6 +34,13 @@
     mata: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     layar: 'M4 5h16v11H4zM9 20h6M12 16v4',
     plus: 'M12 5v14M5 12h14',
+    play: 'M7 5v14l12-7z',
+    jeda: 'M8 5v14M16 5v14',
+    maju: 'M6 5v14l9-7zM18 5v14',
+    mundur: 'M18 5v14L9 12zM6 5v14',
+    henti: 'M6 6h12v12H6z',
+    suara: 'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+    dampingi: 'M3 5h18v14H3zM12 11h7v6h-7z',
     minus: 'M5 12h14',
     check: 'M5 12.5l4.5 4.5L19 7.5', chev: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6', x: 'M6 6l12 12M18 6 6 18',
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
@@ -326,7 +333,7 @@
     var b = BAG[t.bagian];
     var steps = t.langkah.map(function (s, i) {
       return '<section class="step' + (done[i] ? ' is-done' : '') + '" id="langkah-' + (i + 1) + '"><div class="step-no">' + (i + 1) + '</div><div class="step-isi">' +
-        '<h2>' + esc(polos(s.judul)) + '</h2>' + (s.teks ? '<p class="step-teks">' + rich(s.teks) + '</p>' : '') + ilustrasi(s) +
+        '<div class="step-kepala"><h2>' + esc(polos(s.judul)) + '</h2>' + tombolSuara(i) + '</div>' + (s.teks ? '<p class="step-teks">' + rich(s.teks) + '</p>' : '') + ilustrasi(s) +
         (s.lihat ? '<p class="s-lihat">' + ic('mata') + '<span><b>Yang akan Anda lihat:</b> ' + rich(s.lihat) + '</span></p>' : '') +
         (s.awas ? '<p class="s-awas">' + ic('alert') + '<span>' + rich(s.awas) + '</span></p>' : '') +
         (s.trik ? trikHtml(s.trik) : '') + (s.pembina ? pembinaHtml(true) : '') +
@@ -341,7 +348,9 @@
       '<nav class="crumb" aria-label="Lokasi"><a href="#beranda">Beranda</a>' + ic('chev') + '<a href="#panduan">' + esc(b ? b.id + '. ' + b.judul : 'Panduan') + '</a></nav>' +
       '<header class="hal-head"><div class="chips">' + chipStatus(t.id) + '<span class="chip">' + ic('clock') + '±' + t.menit + ' menit</span><span class="chip">' + n + ' langkah</span></div>' +
       '<h1>' + esc(t.judul) + '</h1><p class="lead">' + esc(t.ringkas) + '</p>' +
-      '<div class="aksi">' + (t.latihan ? '<a class="btn btn-utama" href="#l-' + t.latihan + '">' + ic('target') + 'Coba Mode Latihan</a>' : '') +
+      '<div class="aksi"><button type="button" class="btn btn-utama" data-act="putar">' + ic('play') + 'Putar panduan</button>' +
+      '<button type="button" class="btn btn-ghost hanya-laptop" data-act="dampingi">' + ic('dampingi') + 'Dampingi saya</button>' +
+      (t.latihan ? '<a class="btn btn-ghost" href="#l-' + t.latihan + '">' + ic('target') + 'Coba Mode Latihan</a>' : '') +
       (canPrint ? '<button type="button" class="btn btn-ghost" data-act="cetak">' + ic('print') + 'Cetak</button>' : '') + '</div></header>' +
       '<div class="tut-grid"><aside class="tut-side">' +
       '<div class="kotak"><h3>Sebelum mulai, siapkan</h3><ul class="siap">' + t.sebelum.map(function (x) { return '<li>' + ic('check') + esc(x) + '</li>'; }).join('') + '</ul></div>' +
@@ -503,10 +512,169 @@
   function v404() { return '<div class="wrap halaman sempit"><header class="hal-head"><h1>Halaman tidak ditemukan</h1><p class="lead">Tautan ini mungkin sudah berubah.</p></header><a class="btn btn-utama" href="#beranda">Kembali ke beranda</a></div>'; }
 
   /* =====================================================================
+     SUARA (Bacakan) — memakai suara bahasa Indonesia bawaan perangkat
+     ===================================================================== */
+  var SUARA = { ok: false, voice: null, token: 0 };
+  function cariSuara() {
+    if (!('speechSynthesis' in window)) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^id([-_]|$)/i.test(v.lang); });
+    if (!vs.length) return;
+    vs.sort(function (a, b) { return skor(b) - skor(a); });
+    function skor(v) { return (/google|online|natural|damayanti|gadis|ardi/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1); }
+    SUARA.ok = true; SUARA.voice = vs[0];
+    document.documentElement.classList.add('ada-suara');
+  }
+  try { cariSuara(); if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', cariSuara); } catch (e) { /* abaikan */ }
+  var LAFAL = [[/sipp\.bpjsketenagakerjaan\.go\.id/g, 'sipp titik b p j s ketenagakerjaan titik go titik i d'], [/\b000\b/g, 'nol nol nol'], [/\bSIPP\b/g, 'S I P P'], [/\bNPP\b/g, 'N P P'], [/\bKPJ\b/g, 'K P J'], [/\bOTP\b/g, 'O T P'], [/\bNIK\b/g, 'nik'], [/\bPK\/BU\b/g, 'P K, B U'],
+    [/\bTK\b/g, 'T K'], [/\bNA\b/g, 'N A'], [/\bPHK\b/g, 'P H K'], [/\bQRIS\b/g, 'kris'], [/\bJKK\b/g, 'J K K'], [/\bJKM\b/g, 'J K M'], [/\bJHT\b/g, 'J H T'], [/\bJKP\b/g, 'J K P'],
+    [/\bJP\b/g, 'J P'], [/\bBPJSTK\b/g, 'B P J S T K'], [/\bF1A\b/g, 'F satu A'], [/\bF1B\b/g, 'F satu B'], [/\bF2\b/g, 'F dua'], [/e-wallet/g, 'e wallet'], [/\(([^)]*)\)/g, ', $1,'], [/±/g, 'sekitar ']];
+  function lafal(t) { t = polos(t); LAFAL.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
+  function teksLangkah(t, i) {
+    var s = t.langkah[i];
+    return 'Langkah ' + (i + 1) + '. ' + polos(s.judul) + '. ' + (s.teks || '') + (s.lihat ? ' Yang akan Anda lihat: ' + s.lihat : '') + (s.awas ? ' Perhatian. ' + s.awas : '');
+  }
+  function bicara(teks, selesai) {
+    var tok = ++SUARA.token;
+    function akhir() { if (tok === SUARA.token && selesai) selesai(); }
+    if (!SUARA.ok) { SUARA.timer = setTimeout(akhir, Math.max(4500, polos(teks).length * 50)); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(lafal(teks));
+      u.voice = SUARA.voice; u.lang = SUARA.voice.lang; u.rate = 0.95;
+      u.onend = akhir; u.onerror = function (ev) { if (ev.error !== 'interrupted' && ev.error !== 'canceled') akhir(); };
+      speechSynthesis.speak(u);
+    } catch (e) { SUARA.timer = setTimeout(akhir, 4500); }
+  }
+  function diam() {
+    SUARA.token++; clearTimeout(SUARA.timer);
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* abaikan */ }
+    document.querySelectorAll('.membaca').forEach(function (el) { el.classList.remove('membaca'); });
+  }
+  function bacakan(btn) {
+    var wadah = btn.closest('[data-tid]'), t = T[wadah.getAttribute('data-tid')], i = +btn.getAttribute('data-i');
+    var step = btn.closest('.step, .dmp-step');
+    if (step.classList.contains('membaca')) { diam(); return; }
+    putarBerhenti(); diam();
+    step.classList.add('membaca');
+    bicara(teksLangkah(t, i), function () { step.classList.remove('membaca'); });
+  }
+  function tombolSuara(i) {
+    return '<button type="button" class="suara-btn butuh-suara" data-act="bacakan" data-i="' + i + '" aria-label="Bacakan langkah ' + (i + 1) + '">' + ic('suara') + '<span class="sb-baca">Bacakan</span><span class="sb-henti">Berhenti</span></button>';
+  }
+
+  /* =====================================================================
+     PUTAR PANDUAN — langkah berjalan sendiri dengan kamera dan narasi
+     ===================================================================== */
+  var PUTAR = null;
+  function putarBar() {
+    var t = T[PUTAR.tid], n = t.langkah.length;
+    var bar = document.querySelector('.putar-bar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'putar-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Kontrol putar panduan'); document.body.appendChild(bar); document.body.classList.add('putar-on'); }
+    bar.innerHTML = '<div class="pt-info"><b>Langkah ' + (PUTAR.i + 1) + ' dari ' + n + '</b><small>' + (PUTAR.jeda ? 'Dijeda' : SUARA.ok ? 'Sedang dibacakan' : 'Tanpa suara, berganti otomatis') + '</small><div class="pt-prog"><i style="width:' + ((PUTAR.i + 1) / n * 100) + '%"></i></div></div>' +
+      '<div class="pt-tombol"><button type="button" data-act="putar-mundur" aria-label="Langkah sebelumnya"' + (PUTAR.i === 0 ? ' disabled' : '') + '>' + ic('mundur') + '</button>' +
+      '<button type="button" class="pt-utama" data-act="putar-jeda" aria-label="' + (PUTAR.jeda ? 'Lanjutkan' : 'Jeda') + '">' + ic(PUTAR.jeda ? 'play' : 'jeda') + '</button>' +
+      '<button type="button" data-act="putar-maju" aria-label="Langkah berikutnya">' + ic('maju') + '</button>' +
+      '<button type="button" data-act="putar-henti" aria-label="Berhenti">' + ic('henti') + '</button></div>';
+  }
+  function putarMulai(tid) {
+    diam();
+    var t = T[tid], done = store.get('sipp-done-' + tid, []), i = 0;
+    while (i < t.langkah.length - 1 && done[i]) i++;
+    PUTAR = { tid: tid, i: i, jeda: false };
+    putarKe(i);
+  }
+  function putarKe(i) {
+    if (!PUTAR) return;
+    var t = T[PUTAR.tid];
+    if (i >= t.langkah.length) { putarBerhenti(); var h = app.querySelector('.hasil'); if (h) h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return; }
+    PUTAR.i = Math.max(0, i); clearTimeout(PUTAR.timer);
+    putarBar();
+    document.querySelectorAll('.step.diputar').forEach(function (el) { el.classList.remove('diputar'); });
+    var sec = document.getElementById('langkah-' + (PUTAR.i + 1)); if (!sec) { putarBerhenti(); return; }
+    sec.classList.add('diputar');
+    sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    var fg = sec.querySelector('.foto[data-kam]');
+    if (fg) { fg.setAttribute('data-sentuh', '1'); kamSet(fg, false, true); var im = fg.querySelector('.kam-dasar'); if (im) im.loading = 'eager'; setTimeout(function () { if (PUTAR && PUTAR.i === i) kamSet(fg, true); }, reduce ? 0 : 900); }
+    if (PUTAR.jeda) return;
+    var mulai = PUTAR.i;
+    bicara(teksLangkah(t, mulai), function () {
+      if (!PUTAR || PUTAR.jeda || PUTAR.i !== mulai) return;
+      PUTAR.timer = setTimeout(function () { if (PUTAR && !PUTAR.jeda && PUTAR.i === mulai) putarKe(mulai + 1); }, 1400);
+    });
+  }
+  function putarJeda() {
+    if (!PUTAR) return;
+    PUTAR.jeda = !PUTAR.jeda;
+    if (PUTAR.jeda) { clearTimeout(PUTAR.timer); diam(); putarBar(); } else putarKe(PUTAR.i);
+  }
+  function putarBerhenti() {
+    if (!PUTAR) return;
+    clearTimeout(PUTAR.timer); PUTAR = null; diam();
+    var bar = document.querySelector('.putar-bar'); if (bar) bar.remove();
+    document.body.classList.remove('putar-on');
+    document.querySelectorAll('.step.diputar').forEach(function (el) { el.classList.remove('diputar'); });
+  }
+
+  /* =====================================================================
+     MODE DAMPINGI — panduan satu langkah per layar, melayang di atas SIPP
+     ===================================================================== */
+  function dmpUrl(tid) { return location.href.split('#')[0] + '#d-' + tid; }
+  function bukaDampingi(tid) {
+    putarBerhenti();
+    var url = dmpUrl(tid);
+    function jendela() {
+      var w = null;
+      try { w = window.open(url, 'sipp-dampingi', 'popup=yes,width=420,height=720'); } catch (e) { w = null; }
+      if (!w) location.hash = 'd-' + tid;
+    }
+    if (window.documentPictureInPicture && window.self === window.top) {
+      documentPictureInPicture.requestWindow({ width: 400, height: 680 }).then(function (pw) {
+        pw.document.title = 'Dampingi: ' + T[tid].judul;
+        pw.document.body.style.margin = '0';
+        var f = pw.document.createElement('iframe');
+        f.src = url; f.title = 'Panduan SIPP'; f.style.cssText = 'border:0;width:100%;height:100vh;display:block';
+        pw.document.body.appendChild(f);
+      }).catch(jendela);
+    } else jendela();
+  }
+  function vDampingi(arg) {
+    var bag = arg.split('/'), tid = bag[0], t = T[tid];
+    if (!t) return v404();
+    var n = t.langkah.length, k = parseInt(bag[1], 10);
+    if (!(k >= 1)) k = store.get('sipp-dmp-' + tid, 1);
+    k = Math.min(Math.max(1, k), n + 1); store.set('sipp-dmp-' + tid, k);
+    var done = store.get('sipp-done-' + tid, []);
+    var dots = t.langkah.map(function (_, i) { return '<a href="#d-' + tid + '/' + (i + 1) + '" class="' + (i + 1 === k ? 'on ' : '') + (done[i] ? 'ok' : '') + '" aria-label="Langkah ' + (i + 1) + '"></a>'; }).join('');
+    var head = '<header class="dmp-head"><div class="dmp-judul"><small>Dampingi saya</small><b>' + esc(t.judul) + '</b></div><div class="dmp-dots">' + dots + '</div></header>';
+    var isi;
+    if (k > n) {
+      var lj = t.lanjut ? T[t.lanjut] : null;
+      isi = '<section class="dmp-step dmp-selesai"><h2>' + ic('check') + 'Selesai</h2><p>' + rich(t.hasil) + '</p>' +
+        (lj ? '<a class="btn btn-utama" href="#d-' + lj.id + '/1">Lanjut: ' + esc(lj.judul) + ' ' + ic('chev') + '</a>' : '') +
+        '<a class="btn btn-ghost" href="#d-' + tid + '/1">Ulangi dari awal</a></section>';
+    } else {
+      var s = t.langkah[k - 1];
+      isi = '<section class="dmp-step" id="langkah-' + k + '"><div class="dmp-no">Langkah ' + k + ' dari ' + n + '</div>' +
+        '<h2>' + esc(polos(s.judul)) + '</h2>' + (s.teks ? '<p class="step-teks">' + rich(s.teks) + '</p>' : '') + ilustrasi(s) +
+        (s.lihat ? '<p class="s-lihat">' + ic('mata') + '<span><b>Yang akan Anda lihat:</b> ' + rich(s.lihat) + '</span></p>' : '') +
+        (s.awas ? '<p class="s-awas">' + ic('alert') + '<span>' + rich(s.awas) + '</span></p>' : '') +
+        (s.trik ? trikHtml(s.trik) : '') + (s.pembina ? '<p class="dmp-pb">' + ic('headset') + '<span>' + esc(D.pembina.judul) + '. <a href="' + esc(C.konsultasiUrl) + '&dari=sipp-dampingi" target="_blank" rel="noopener">Isi Konsultasi Langsung</a></span></p>' : '') +
+        (s.cabang ? '<div class="cabang">' + s.cabang.map(function (c, ci) { return '<div class="cabang-k cabang-' + ci + '"><b>' + esc(c.judul) + '</b><p>' + rich(c.isi) + '</p><div class="alur-link">' + c.ke.map(function (x) { return '<a href="#d-' + x[1] + '/1">' + esc(x[0]) + ic('chev') + '</a>'; }).join('') + '</div></div>'; }).join('') + '</div>' : '') +
+        '<label class="step-done"><input type="checkbox" data-act="done" data-i="' + (k - 1) + '"' + (done[k - 1] ? ' checked' : '') + '> Sudah saya lakukan</label></section>';
+    }
+    var nav = '<nav class="dmp-nav" aria-label="Pindah langkah">' +
+      (k > 1 ? '<a class="btn btn-ghost" href="#d-' + tid + '/' + (k - 1) + '">' + ic('back') + 'Sebelumnya</a>' : '<span></span>') +
+      (k <= n ? tombolSuara(k - 1) : '') +
+      (k <= n ? '<a class="btn btn-utama" href="#d-' + tid + '/' + (k + 1) + '">' + (k === n ? 'Selesai' : 'Berikutnya') + ic('chev') + '</a>' : '<span></span>') + '</nav>';
+    return '<div class="dmp" data-tid="' + tid + '">' + head + '<div class="dmp-isi">' + isi + '</div>' + nav +
+      '<p class="dmp-kaki"><a href="https://sipp.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener">' + ic('external') + 'Buka SIPP</a><a href="' + location.href.split('#')[0] + '#t-' + tid + '" target="_blank" rel="noopener">' + ic('book') + 'Panduan lengkap</a></p></div>';
+  }
+
+  /* =====================================================================
      RUTE
      ===================================================================== */
   function rute() {
-    tutupZoom();
+    tutupZoom(); putarBerhenti(); diam();
     var h = (location.hash || '').slice(1) || 'beranda';
     var ALIAS = { 'tambah-tk': 't-karyawan-masuk', 'nonaktif-tk': 't-karyawan-keluar', 'upah': 't-ubah-upah', 'npp': 't-tambah-pkbu', 'akun': 't-buat-akun', 'iuran': 't-hitung-iuran', 'bayar': 't-bayar', 'periksa': 'alat' };
     if (ALIAS[h]) { history.replaceState(null, '', '#' + ALIAS[h]); h = ALIAS[h]; }
@@ -523,7 +691,9 @@
     else if (h === 'ceklis') { v = vCeklis(); nav = 'alat'; judul = 'Checklist bulanan'; }
     else if (h === 'alat') { v = vAlat(); nav = 'alat'; judul = 'Alat bantu'; }
     else if (h === 'pembina') { v = vPembina(); nav = 'panduan'; judul = 'Hubungi pembina'; }
+    else if (h.indexOf('d-') === 0) { v = vDampingi(h.slice(2)); nav = 'panduan'; judul = 'Dampingi: ' + ((T[h.slice(2).split('/')[0]] || {}).judul || ''); }
     else { v = v404(); judul = 'Tidak ditemukan'; }
+    document.body.classList.toggle('mode-d', h.indexOf('d-') === 0);
     app.innerHTML = v;
     document.title = (judul ? judul + ' · ' : '') + C.namaSitus;
     document.querySelectorAll('[data-nav]').forEach(function (a) { var on = a.getAttribute('data-nav') === nav; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -543,6 +713,13 @@
     var act = a.getAttribute('data-act');
     if (act === 'zoom') bukaZoom(a.getAttribute('data-foto'), (a.getAttribute('data-sorot') || '').split(',').filter(Boolean));
     else if (act === 'tutup-zoom') tutupZoom();
+    else if (act === 'bacakan') bacakan(a);
+    else if (act === 'putar') { var tt = a.closest('[data-tid]'); if (PUTAR) putarBerhenti(); else putarMulai(tt.getAttribute('data-tid')); }
+    else if (act === 'putar-jeda') putarJeda();
+    else if (act === 'putar-maju') { if (PUTAR) { PUTAR.jeda = false; putarKe(PUTAR.i + 1); } }
+    else if (act === 'putar-mundur') { if (PUTAR) { PUTAR.jeda = false; putarKe(PUTAR.i - 1); } }
+    else if (act === 'putar-henti') putarBerhenti();
+    else if (act === 'dampingi') bukaDampingi(a.closest('[data-tid]').getAttribute('data-tid'));
     else if (act === 'kamera') { var fg = a.closest('.foto'); fg.setAttribute('data-sentuh', '1'); kamSet(fg, !fg.classList.contains('zoom')); }
     else if (act === 'lb-besar' || act === 'lb-kecil') { var lbx = document.querySelector('.lb'); if (lbx) lbGeser(lbx, act === 'lb-besar' ? 1 : -1); }
     else if (act === 'jalur') { store.set('sipp-jalur', a.getAttribute('data-v')); var y = window.scrollY; app.innerHTML = vSiklus(); window.scrollTo(0, y); var b = app.querySelector('[data-v="' + a.getAttribute('data-v') + '"]'); if (b) b.focus({ preventScroll: true }); }
@@ -569,9 +746,10 @@
     if (act === 'done') {
       var id = a.closest('[data-tid]').getAttribute('data-tid'), done = store.get('sipp-done-' + id, []);
       done[i] = a.checked; store.set('sipp-done-' + id, done);
-      a.closest('.step').classList.toggle('is-done', a.checked);
+      var stp = a.closest('.step'); if (stp) stp.classList.toggle('is-done', a.checked);
       var n = T[id].langkah.length, ok = T[id].langkah.filter(function (_, k) { return done[k]; }).length;
-      document.getElementById('prog-n').textContent = ok + '/' + n; document.getElementById('prog-bar').style.width = (ok / n * 100) + '%';
+      var pn = document.getElementById('prog-n'); if (pn) { pn.textContent = ok + '/' + n; document.getElementById('prog-bar').style.width = (ok / n * 100) + '%'; }
+      var dot = document.querySelector('.dmp-dots a.on'); if (dot) dot.classList.toggle('ok', a.checked);
     } else if (act === 'cek') {
       var st = store.get(kunciCek(), []); st[i] = a.checked; store.set(kunciCek(), st);
       var y = window.scrollY; app.innerHTML = vCeklis(); window.scrollTo(0, y);
@@ -600,6 +778,10 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.querySelector('.lb')) { tutupZoom(); return; }
+    if (e.key === 'Escape' && PUTAR) { putarBerhenti(); return; }
+    if (document.body.classList.contains('mode-d') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      var nx = document.querySelector('.dmp-nav a.btn-' + (e.key === 'ArrowRight' ? 'utama' : 'ghost')); if (nx) { e.preventDefault(); location.hash = nx.getAttribute('href').slice(1); } return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('kam')) { e.preventDefault(); e.target.click(); return; }
     if (document.querySelector('.lb') && (e.key === '+' || e.key === '=' || e.key === '-')) { lbGeser(document.querySelector('.lb'), e.key === '-' ? -1 : 1); return; }
     if (e.target.id === 'cari' && e.key === 'Enter') { var f = document.querySelector('#hasil-cari a'); if (f) location.hash = f.getAttribute('href').slice(1); }
