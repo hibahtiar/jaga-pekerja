@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulasi PMI (Pekerja Migran Indonesia) · JagaPekerja</title>
 <meta name="description" content="Hitung iuran JKK dan JKM Pekerja Migran Indonesia sesuai jalur penempatan dan masa perjanjian kerja, dengan pilihan JHT.">
-<meta name="theme-color" content="#0D9488">
+<meta name="theme-color" content="#087F73">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JagaPekerja">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Simulasi PMI (Pekerja Migran Indonesia) · JagaPekerja">
+<meta property="og:description" content="Hitung iuran JKK dan JKM Pekerja Migran Indonesia sesuai jalur penempatan dan masa perjanjian kerja, dengan pilihan JHT.">
+<meta property="og:url" content="https://hibahtiar.github.io/jaga-pekerja/simulasi-pmi.html">
+<meta property="og:image" content="https://hibahtiar.github.io/jaga-pekerja/assets/img/og/hitung-iuran.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JagaPekerja — panduan perlindungan pekerja">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/brand/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
@@ -18,23 +29,23 @@
 <style>
 /* khusus simulator PMI (gaya bersama ada di assets/css/simulator.css) */
 .package-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.package{background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:13px 10px;text-align:center;color:var(--muted);box-shadow:none}
+.package{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 10px;text-align:center;color:var(--muted);box-shadow:none}
 .package:hover{border-color:var(--brand-light)}
-.package.active{background:var(--primary2);border-color:var(--brand);color:var(--primary-700)}
+.package.active{background:var(--primary2);border-color:var(--primary);color:var(--primary-700)}
 .package strong{display:block;font-size:17px;color:inherit}.package span{display:block;font-size:12px;margin-top:3px}
 .jht-options{display:flex;gap:8px;flex-wrap:wrap}
-.jht-opt{padding:10px 12px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;font-size:13px;box-shadow:none}
+.jht-opt{padding:10px 12px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;font-size:13px;box-shadow:none}
 .jht-opt.active{background:var(--primary);border-color:var(--primary);color:#fff}
 .route-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.route-card{position:relative;background:#fff;border:1.5px solid var(--line2);border-radius:17px;padding:16px;text-align:left;color:var(--ink);box-shadow:var(--shadow-sm)}
-.route-card:hover{border-color:var(--brand)}
-.route-card.active{border-color:var(--brand);background:var(--primary-50);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
-.route-card .route-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--primary2);color:var(--primary);margin-bottom:11px}
+.route-card{position:relative;background:var(--card);border:1.5px solid var(--line2);border-radius:12px;padding:16px;text-align:left;color:var(--ink);box-shadow:var(--shadow-sm)}
+.route-card:hover{border-color:var(--primary)}
+.route-card.active{border-color:var(--primary);background:var(--primary-50);box-shadow:0 0 0 3px rgba(8,127,115,.12)}
+.route-card .route-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--primary2);color:var(--primary-700);margin-bottom:11px}
 .route-card strong{display:block;font-size:15px;margin-bottom:5px}
 .route-card span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:500}
-.route-card .route-select{margin-top:11px;font-size:12px;font-weight:900;color:var(--primary)}
+.route-card .route-select{margin-top:11px;font-size:12px;font-weight:700;color:var(--primary-700)}
 .route-card.active .route-select:before{content:'✓ '}
-.protection-accordion{margin:14px 0 6px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
+.protection-accordion{margin:14px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .protection-accordion summary{cursor:pointer;list-style:none;padding:15px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .protection-accordion summary::-webkit-details-marker{display:none}
 .protection-summary-copy strong{display:block;font-size:16px;line-height:1.35;margin-bottom:3px}
@@ -46,13 +57,13 @@
 .timeline-item{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
 .timeline-item:last-child{padding-bottom:0}
 .timeline-item:not(:last-child):after{content:'';position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--line)}
-.timeline-marker{position:relative;z-index:2;width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:900;font-size:12px;box-shadow:0 0 0 5px var(--primary2)}
+.timeline-marker{position:relative;z-index:2;width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:700;font-size:12px;box-shadow:0 0 0 5px var(--primary2)}
 .timeline-content strong{display:block;font-size:14.5px;margin-bottom:4px}
 .timeline-content span{display:block;font-size:13px;line-height:1.55;color:var(--muted)}
 .timeline-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-.timeline-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:var(--surface-muted);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:800}
+.timeline-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:var(--surface-muted);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700}
 .timeline-badge.accent{background:var(--primary2);color:var(--primary-700);border-color:var(--line2)}
-.claim-accordion{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-muted);overflow:hidden}
+.claim-accordion{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-muted);overflow:hidden}
 .claim-accordion summary{cursor:pointer;list-style:none;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .claim-accordion summary::-webkit-details-marker{display:none}
 .claim-summary-copy strong{display:block;font-size:15px;line-height:1.4}
@@ -62,14 +73,14 @@
 .claim-accordion-body{padding:0 14px 14px;border-top:1px solid var(--line)}
 .claim-accordion-body>p{margin:12px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
 .claim-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.claim-step{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px}
+.claim-step{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:11px}
 .claim-step strong{display:block;font-size:12px;margin-bottom:4px}
 .claim-step span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
-.sensitive-note{margin-top:8px;padding:11px 12px;border-radius:12px;background:#FBF8F1;border:1px solid #EADFCE;color:#6B6257;font-size:12px;line-height:1.5}
-.jht-sim{margin-top:14px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px}
+.sensitive-note{margin-top:8px;padding:11px 12px;border-radius:10px;background:#FBF8F1;border:1px solid #EADFCE;color:#6B6257;font-size:12px;line-height:1.5}
+.jht-sim{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px}
 .jht-sim h4{margin:0 0 8px;font:600 16px/1.3 var(--font-heading)}
 .jht-sim-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.jht-sim-box{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--surface-muted)}
+.jht-sim-box{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface-muted)}
 .jht-sim-box span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}.jht-sim-box strong{font-size:15px}
 @media(max-width:650px){
   .route-choice,.claim-flow{grid-template-columns:1fr}
@@ -86,11 +97,11 @@
 
   <section id="formView" class="sim-view">
     <div class="sim-head" data-art="pmi">
-    <div class="eyebrow">Simulasi · Pekerja Migran Indonesia</div>
-    <h1>Simulasi iuran PMI</h1>
-    <div class="lead">Hitung perlindungan JKK dan JKM berdasarkan cara penempatan serta masa perjanjian kerja. Untuk PMI, simulasi dibuat <strong>per orang</strong>.</div>
-    <div class="seg-switch"><a href="segmen-pmi.html">Tentang segmen Pekerja Migran (PMI)</a> · Bekerja di dalam negeri? <a href="simulasi-pu.html">Simulasi PU</a> · <a href="simulasi-bpu.html">Simulasi BPU</a> · <a href="simulasi.html">Pilih segmen</a></div>
-    <div class="sim-help" data-sim-help>Butuh bantuan? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan simulasi PMI">Konsultasi Langsung</button>, kami yang menghubungi.</div>
+    <div class="eyebrow">Hitung iuran · Pekerja Migran Indonesia</div>
+    <h1>Hitung iuran PMI</h1>
+    <div class="lead">Dihitung per orang, menurut cara penempatan dan masa perjanjian kerja.</div>
+    <div class="seg-switch"><a href="simulasi.html">Ganti segmen</a> · <a href="program.html">Info program</a></div>
+    <div class="sim-help" data-sim-help>Butuh bantuan? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan simulasi PMI">Minta dihubungi</button></div>
     </div>
 
     <details class="protection-accordion">
@@ -243,12 +254,13 @@
       </details>
 
     <div class="next-panel">
-      <h3>Siap melanjutkan perlindungan PMI?</h3>
-      <p>Lanjutkan melalui portal resmi, atau tinggalkan nomor HP lewat Konsultasi Langsung bila perlu bantuan. Ringkasan simulasi ikut terkirim, tanpa data pribadi.</p>
-      <div class="next-grid">
-        <a class="go" data-link="pmiPortal" href="https://pmi.bpjsketenagakerjaan.go.id/" target="_blank" rel="noopener noreferrer">Buka portal PMI resmi ↗</a>
-        <button type="button" class="chat" onclick="openWhatsApp()">Konsultasi Langsung</button>
-      </div>
+      <h3>Langkah berikutnya</h3>
+      <ol class="next-steps">
+        <li><a data-link="pmiPortal" href="https://pmi.bpjsketenagakerjaan.go.id/" target="_blank" rel="noopener noreferrer"><b>Daftar lewat portal PMI ↗</b><small>Kanal resmi untuk pekerja migran</small></a></li>
+        <li><a href="kontak.html#kantor"><b>Datang ke kantor cabang</b><small>Bila perlu dibantu langsung</small></a></li>
+      </ol>
+      <div class="next-grid one"><button type="button" class="chat" onclick="openWhatsApp()">Konsultasi Langsung</button></div>
+      <div class="next-note">Ringkasan simulasi ikut terkirim saat Konsultasi, tanpa data pribadi.</div>
     </div>
 
       <div class="faq-section">
@@ -393,7 +405,7 @@ function buildModel(){
     kode:'PMI',segmen:'Pekerja Migran Indonesia (PMI)',berkas:'simulasi-iuran-pmi',
     label:'Total iuran JKK + JKM',total:L.total,
     sub:`Dibayar sekali untuk masa perjanjian kerja ${months} bulan`,
-    split:agency?[{label:'Sebelum bekerja',nilai:L.before},{label:'Selama & setelah bekerja',nilai:L.during}]:null,
+    split:agency?[{label:'Sebelum bekerja',nilai:L.before},{label:'Selama & setelah bekerja',nilai:L.during}]:null,splitJudul:'Menurut masa perlindungan',
     banner:{nada:'info',judul:'Dihitung sesuai Permenaker Nomor 4 Tahun 2023',
       teks:(agency?'Penempatan melalui Pelaksana Penempatan: komponen perlindungan sebelum bekerja Rp37.500 ikut dihitung.':'PMI perseorangan: tidak ada iuran sebelum bekerja, tetapi ada tambahan perlindungan JKM paling lama 1 bulan sampai tiba di embarkasi Indonesia.')+` Ketentuan diperiksa ${fmtDateID(CFG.verified)}.`,
       tautan:{label:'PDF Permenaker 4/2023',url:'https://jdih.kemnaker.go.id/asset/data_puu/2023pmnaker004.pdf'}},
@@ -436,6 +448,6 @@ function openWhatsApp(){
 </script>
 
 <footer data-sh-footer></footer>
-<script>SH.crumbs([{label:'Simulasi', href:SH.url('simulasi')},{label:'PMI (pekerja migran)'}]);</script>
+<script>SH.crumbs([{label:'Hitung iuran', href:SH.url('simulasi')},{label:'PMI (pekerja migran)'}]);</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* =====================================================================
    JagaPekerja — inti bersama
-   Header, navigasi bawah (ponsel), menu lengkap, panel pencarian global,
+   Header, navigasi bawah (ponsel), panel pencarian global,
    Konsultasi Langsung (tombol + formulir nomor HP → email pengelola),
    kotak bantuan, footer, ikon, banner kepala halaman, dan helper (SH.*).
    Dimuat tepat setelah <header data-sh-header> di setiap halaman.
@@ -35,7 +35,12 @@
     if(hash) u += '#' + hash;
     return u;
   };
-  SH.link = function(key){ return (C.links || {})[key] || ''; };
+  /* 'jmo' = toko aplikasi sesuai perangkat (App Store untuk iPhone/iPad, selain itu Google Play) */
+  SH.link = function(key){
+    var L = C.links || {};
+    if(key === 'jmo') return (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? L.jmoAppStore : L.jmoPlayStore;
+    return L[key] || '';
+  };
   /* Tautan dari data: {ext:'kunci'} → kanal resmi · {url} → langsung · {page, query, hash} → halaman situs */
   SH.href = function(o){
     if(!o) return '';
@@ -143,7 +148,8 @@
     send:'<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>',
     copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     navigate:'<path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/>',
-    sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
+    sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
   };
   SH.icon = function(name, cls){
     return '<svg class="sh-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || ICONS.info) + '</svg>';
@@ -305,63 +311,35 @@
           return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' + E(it.label) + '</a>';
         }).join('') + '</nav>' +
         '<button type="button" class="sh-hbtn" data-sh-search>' + I('search', 'sm') + 'Cari</button>' +
-        '<button type="button" class="sh-hbtn" data-sh-menu aria-expanded="false" aria-controls="sh-drawer">' + I('menu', 'sm') + 'Menu</button>' +
       '</div>';
+    /* pita pembeda status: selalu terlihat di bawah header, ikut tergulir */
+    if(!document.querySelector('.sh-ribbon')){
+      var rb = document.createElement('div');
+      rb.className = 'sh-ribbon'; rb.setAttribute('role', 'note');
+      rb.innerHTML = '<div class="sh-ribbon-in">' + I('info', 'xs') +
+        '<span><span class="d">Panduan bantu dari staf KC Pamekasan, bukan situs resmi BPJS Ketenagakerjaan.</span>' +
+        '<span class="m">Panduan staf KC Pamekasan, bukan situs resmi.</span></span>' +
+        '<a' + SH.aAttrs({ ext:'officialSite' }) + '>Kanal resmi ' + I('external', 'xs') + '</a></div>';
+      host.insertAdjacentElement('afterend', rb);
+    }
   }
 
-  /* ---------- navigasi bawah (ponsel) ---------- */
+  /* ---------- navigasi bawah (ponsel): 5 tombol, tanpa menu laci ---------- */
   function renderBottomNav(){
     var nav = document.createElement('nav');
     nav.className = 'sh-bottomnav'; nav.setAttribute('aria-label', 'Navigasi cepat');
+    function tab(it, ikon, label){
+      return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' + I(ikon) + '<span>' + label + '</span></a>';
+    }
     nav.innerHTML =
-      '<a href="' + SH.url('home') + '"' + (page === 'home' ? ' aria-current="page"' : '') + '>' + I('home') + '<span>Beranda</span></a>' +
+      tab({ page:'home' }, 'home', 'Beranda') +
       '<button type="button" data-sh-search>' + I('search') + '<span>Cari</span></button>' +
-      '<a href="' + SH.url('kontak') + '"' + (page === 'kontak' ? ' aria-current="page"' : '') + '>' + I('headset') + '<span>Bantuan</span></a>' +
-      '<button type="button" data-sh-menu aria-expanded="false" aria-controls="sh-drawer">' + I('menu') + '<span>Menu</span></button>';
+      tab({ page:'simulasi', cocok:['pu', 'bpu', 'pmi'] }, 'calculator', 'Hitung') +
+      tab({ page:'sipp' }, 'monitor', 'SIPP') +
+      tab({ page:'kontak' }, 'headset', 'Tanya');
     document.body.appendChild(nav);
     document.body.classList.add('sh-has-nav');
   }
-
-  /* ---------- menu lengkap (laci) ---------- */
-  var ov = null, lastFocus = null;
-  function buildDrawer(){
-    ov = document.createElement('div');
-    ov.className = 'sh-overlay'; ov.id = 'sh-overlay';
-    ov.innerHTML =
-      '<aside class="sh-drawer" id="sh-drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
-        '<div class="sh-drawer-head"><strong>Menu</strong><button type="button" class="sh-iconbtn" data-close aria-label="Tutup menu">' + I('close', 'sm') + '</button></div>' +
-        '<button type="button" class="sh-drawer-search" data-sh-search>' + I('search', 'sm') + 'Cari informasi…</button>' +
-        '<button type="button" class="sh-drawer-konsul" data-sh-konsul>' + I('headset', 'sm') + '<span><strong>Konsultasi Langsung</strong><small>Tinggalkan nomor HP, kami yang menghubungi</small></span></button>' +
-        (C.nav || []).map(function(g){
-          return '<div class="sh-menu-group"><div class="sh-menu-title">' + E(g.title) + '</div><div class="sh-menu-list">' +
-            g.items.map(function(it){
-              return '<a class="sh-menu-item" href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' +
-                '<span class="ic">' + I(it.ikon || 'chevron', 'sm') + '</span>' +
-                '<span class="tx"><strong>' + E(it.label) + '</strong>' + (it.sub ? '<small>' + E(it.sub) + '</small>' : '') + '</span>' +
-                '<span class="chev">' + I('chevron', 'xs') + '</span></a>';
-            }).join('') + '</div></div>';
-        }).join('') +
-        '<div class="sh-drawer-foot">' + E((C.brand || {}).name || '') + ' adalah portal informasi dan panduan. Pendaftaran, pembayaran, klaim, dan data pribadi hanya melalui kanal resmi BPJS Ketenagakerjaan.</div>' +
-      '</aside>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click', function(e){
-      if(e.target === ov || e.target.closest('[data-close]')){ SH.closeMenu(); return; }
-      var a = e.target.closest('a.sh-menu-item');
-      if(a && a.getAttribute('href').split('#')[0] === location.pathname.split('/').pop()) SH.closeMenu();
-    });
-  }
-  function setExpanded(v){ document.querySelectorAll('[data-sh-menu]').forEach(function(b){ b.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
-  SH.openMenu = function(){
-    if(!ov) buildDrawer();
-    lastFocus = document.activeElement;
-    ov.classList.add('open'); document.body.classList.add('sh-no-scroll'); setExpanded(true);
-    setTimeout(function(){ var c = ov.querySelector('[data-close]'); if(c) c.focus(); }, 30);
-  };
-  SH.closeMenu = function(){
-    if(!ov || !ov.classList.contains('open')) return;
-    ov.classList.remove('open'); document.body.classList.remove('sh-no-scroll'); setExpanded(false);
-    if(lastFocus && lastFocus.focus) lastFocus.focus();
-  };
 
   /* ---------- panel pencarian global ---------- */
   var sp = null, spReady = null, spFocus = null;
@@ -400,13 +378,12 @@
           '<div id="shq-results" aria-live="polite"></div>' +
           '<div id="shq-idle">' +
             '<div class="sh-chips-label">Sering dicari</div>' + SH.popularChips() +
-            '<div class="sh-chips-label">Akses cepat</div>' +
+            '<div class="sh-chips-label">Langsung ke</div>' +
             '<div class="sh-list" style="margin-top:10px">' + [
-              { page:'simulasi', label:'Simulasi iuran', ikon:'calculator' },
-              { page:'daftar', label:'Cara mendaftar', ikon:'userplus' },
-              { page:'klaim', label:'Klaim manfaat', ikon:'wallet' },
-              { page:'segmen', label:'Segmen peserta: saya termasuk yang mana?', ikon:'layers' },
-              { page:'kontak', hash:'kantor', label:'Kantor cabang & konsultasi', ikon:'pin' }
+              { page:'simulasi', label:'Hitung iuran', ikon:'calculator' },
+              { page:'sipp', label:'Panduan SIPP', ikon:'monitor' },
+              { page:'program', label:'Info program', ikon:'shield' },
+              { page:'kontak', label:'Tanya petugas', ikon:'headset' }
             ].map(function(x){ return '<a class="sh-item" href="' + E(SH.url(x.page, null, x.hash)) + '"><span class="ic">' + I(x.ikon, 'sm') + '</span><span class="body"><span class="t">' + E(x.label) + '</span></span><span class="chev">' + I('chevron', 'xs') + '</span></a>'; }).join('') +
             '</div>' +
           '</div>' +
@@ -422,7 +399,6 @@
     SH.attachVoice(sp.querySelector('.sh-mic'), input, sp.querySelector('#shq-listen'));
   }
   SH.openSearch = function(q){
-    SH.closeMenu();
     var inline = document.querySelector('[data-sh-inline-search]');
     if(inline){
       inline.scrollIntoView({ block:'center' });
@@ -431,7 +407,6 @@
       return;
     }
     if(!sp) buildSearchPanel();
-    SH.closeMenu();
     spFocus = document.activeElement;
     sp.classList.add('open'); document.body.classList.add('sh-no-scroll');
     var input = sp.querySelector('#shq');
@@ -687,7 +662,7 @@
     open: function(opt){
       opt = opt || {};
       if(!KF) buildKonsul();
-      SH.closeMenu(); SH.closeSearch();
+      SH.closeSearch();
       kState.konteks = String(opt.konteks || '').slice(0, 600);
       kState.lastFocus = document.activeElement;
       var ctx = KF.querySelector('#skCtx');
@@ -707,43 +682,6 @@
     siap: kReady
   };
 
-  /* tombol mengambang "Konsultasi" (semua halaman kecuali Kontak & Status) */
-  function renderFab(){
-    // Kontak & Status punya tombolnya sendiri; di simulator banyak kontrol di tepi kanan sehingga
-    // dipakai tautan "Butuh bantuan? Konsultasi Langsung" di kepala simulator (tidak menutupi isian)
-    if(['kontak', 'status', 'pu', 'bpu', 'pmi'].indexOf(page) >= 0 || document.body.hasAttribute('data-sh-nofab')) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'sh-fab'; b.setAttribute('data-sh-konsul', '');
-    b.setAttribute('aria-label', 'Konsultasi Langsung: tinggalkan nomor HP, kami yang menghubungi');
-    b.innerHTML = '<span class="ic">' + I('headset') + '</span><span class="tx">Konsultasi</span>';
-    document.body.appendChild(b);
-    document.body.classList.add('sh-has-fab');
-    // saat mengetik (keyboard ponsel terbuka) tombol disembunyikan agar tidak menutupi isian
-    document.addEventListener('focusin', function(e){ if(e.target.matches && e.target.matches('input, select, textarea') && !e.target.closest('.sh-konsul')) b.classList.add('is-typing'); });
-    document.addEventListener('focusout', function(){ b.classList.remove('is-typing'); });
-    // ringkas menjadi ikon saat menggulir ke bawah, tampil penuh saat menggulir ke atas
-    var lastY = window.scrollY || 0, ticking = false;
-    window.addEventListener('scroll', function(){
-      if(ticking) return; ticking = true;
-      requestAnimationFrame(function(){
-        var y = window.scrollY || 0;
-        if(Math.abs(y - lastY) > 8){ b.classList.toggle('is-compact', y > lastY && y > 240); lastY = y; }
-        ticking = false;
-      });
-    }, { passive:true });
-    // sembunyikan saat tombol penting terlihat agar tidak tertutup: kotak "Masih butuh bantuan?",
-    // perkiraan simulasi, catatan upah minimal, panel langkah berikutnya, dan tombol simpan hasil
-    if('IntersectionObserver' in window){
-      var seen = new Set();
-      SH._fabIO = new IntersectionObserver(function(en){
-        en.forEach(function(x){ if(x.isIntersecting) seen.add(x.target); else seen.delete(x.target); });
-        b.classList.toggle('is-away', seen.size > 0);
-      }, { threshold:0.12 });
-      SH.fabAvoid = function(root){ (root || document).querySelectorAll('.sh-help, .live, .min-note, .next-panel, .rs-save, [data-fab-avoid]').forEach(function(el){ SH._fabIO.observe(el); }); };
-      SH.fabAvoid();
-    }
-  }
-
   /* ---------- bantuan & footer ---------- */
   function renderHelp(){
     var foot = document.querySelector('[data-sh-footer]');
@@ -751,7 +689,7 @@
     var ct = C.contact || {}, cc = ct.callCenter || '175';
     var sec = document.createElement('section');
     sec.className = 'sh-help'; sec.setAttribute('aria-label', 'Bantuan');
-    sec.innerHTML = '<div class="sh-help-card"><div><h2>Masih butuh bantuan?</h2><p>Tinggalkan nomor HP Anda, kami yang menghubungi. Jangan pernah membagikan NIK, OTP, atau kata sandi.</p></div>' +
+    sec.innerHTML = '<div class="sh-help-card"><div><h2>Masih butuh bantuan?</h2><p>Tinggalkan nomor HP, kami yang menghubungi.</p></div>' +
       '<div class="sh-help-actions">' +
         '<button type="button" class="is-main" data-sh-konsul>' + I('headset') + 'Konsultasi Langsung</button>' +
         '<a href="' + SH.url('kontak', null, 'kantor') + '">' + I('pin') + 'Kantor terdekat</a>' +
@@ -762,19 +700,22 @@
   function renderFooter(){
     var host = document.querySelector('[data-sh-footer]');
     if(!host) return;
-    var b = C.brand || {}, o = C.office || {}, P = function(p, l, h){ return '<a href="' + SH.url(p, null, h) + '">' + l + '</a>'; };
+    var b = C.brand || {}, o = C.office || {}, cc = (C.contact || {}).callCenter || '175';
+    var P = function(p, l, h){ return '<li><a href="' + SH.url(p, null, h) + '">' + l + '</a></li>'; };
     host.classList.add('sh-footer');
     host.innerHTML =
       '<div class="sh-footer-inner">' +
-        '<div><b class="sh-footer-brand">' + (b.logo ? '<img src="' + E((SH.base || '') + b.logo) + '" alt="" width="28" height="28" loading="lazy">' : '') + '<span>' + SH.brandName(b.name) + '</span></b>' + E(b.tagline || '') +
-          ' Website ini adalah lapisan informasi: pendaftaran, pembayaran, klaim, dan data pribadi hanya diproses melalui kanal resmi BPJS Ketenagakerjaan. Website tidak pernah meminta NIK, nomor KPJ, OTP, atau kata sandi.' +
+        '<div><p class="sh-footer-brand">' + (b.logo ? '<img src="' + E((SH.base || '') + b.logo) + '" alt="" width="44" height="44" loading="lazy">' : '') + '<span>' + SH.brandName(b.name) + '</span></p>' +
+          '<p>Panduan bantu dari staf ' + E(o.name ? o.name.replace(/^BPJS Ketenagakerjaan /, '') : 'kantor cabang') + ', bukan situs resmi. Transaksi dan data pribadi hanya lewat kanal resmi BPJS Ketenagakerjaan.</p>' +
+          '<p><strong>Website ini tidak pernah meminta NIK, KPJ, OTP, atau kata sandi.</strong></p>' +
           (o.name ? '<span class="sh-footer-office">' + I('pin', 'xs') + E(o.name) + (o.hours ? ' · ' + E(o.hours) : '') + '</span>' : '') + '</div>' +
-        '<div><b>Jelajahi</b><div class="sh-footer-links">' +
-          P('program', 'Program') + P('segmen', 'Segmen Peserta') + P('simulasi', 'Simulasi') + P('daftar', 'Pendaftaran') + P('klaim', 'Klaim') +
-          P('sipp', 'SIPP') + P('jmo', 'JMO') + P('formulir', 'Formulir') + P('peraturan', 'Peraturan') + P('kontak', 'Kontak') +
-        '</div></div>' +
-        '<div class="sh-footer-meta"><span>' + E(C.version || '') + ' · Sebagian isi masih ditinjau; ketentuan resmi mengikuti kanal BPJS Ketenagakerjaan.</span>' +
-          '<a href="' + SH.url('status') + '">Status konten</a></div>' +
+        '<nav aria-label="Jelajahi"><h2>Jelajahi</h2><ul class="sh-footer-links">' +
+          P('simulasi', 'Hitung iuran') + P('sipp', 'Panduan SIPP') + P('program', 'Info program') + P('kontak', 'Tanya petugas') +
+          '<li><a' + SH.aAttrs({ ext:'officialSite' }) + '>Kanal resmi ' + I('external', 'xs') + '</a></li>' +
+          '<li><a href="tel:' + E(cc) + '">Contact Center ' + E(cc) + '</a></li>' +
+        '</ul></nav>' +
+        '<div class="sh-footer-meta"><span>Disusun oleh staf ' + E(o.name || 'BPJS Ketenagakerjaan') + '</span>' +
+          '<span>' + E(C.version || '') + ' · <a href="' + SH.url('status') + '">Status konten</a></span></div>' +
       '</div>';
   }
 
@@ -788,46 +729,43 @@
     }).join('');
   };
 
-  /* ---------- kepala halaman: ilustrasi SVG atau banner foto ----------
-     <div class="sh-pagehead" data-art="pu"> →
-       · bila SITE_CONFIG.heroImages.pu ada: banner foto assets/img/hero/pu.webp (+ pu-m.webp di ponsel)
-       · selain itu: ilustrasi assets/img/ilustrasi/pu.svg di sisi kanan */
-  SH.artSrc = function(name){ return (SH.base || '') + 'assets/img/ilustrasi/' + name + '.svg'; };
-  SH.art = function(name, cls){
-    return '<img class="sh-art' + (cls ? ' ' + cls : '') + '" src="' + E(SH.artSrc(name)) + '" alt="" width="320" height="240" decoding="async">';
+  /* ---------- kepala halaman: ilustrasi V7 + pita miring ----------
+     <div class="sh-pagehead" data-art="program"> → ilustrasi di kanan bawah (mulai 760 px) dan tiga pita miring.
+     Ilustrasi V7 (WebP, latar transparan) ada di assets/img/ilustrasi-v7/; nama lain memakai SVG lama
+     di assets/img/ilustrasi/<nama>.svg. Gambar memakai loading="lazy", jadi tidak diunduh di ponsel
+     (di sana ilustrasi disembunyikan). */
+  var ART7 = {
+    beranda:['hero-pekerja', 900, 866], simulasi:['hitung-iuran', 380, 347], program:['info-program', 380, 351],
+    kontak:['kontak', 380, 329], sipp:['panduan-sipp', 380, 337],
+    pu:['segmen-pu', 360, 292], bpu:['segmen-bpu', 360, 352], jakon:['segmen-jakon', 360, 357], pmi:['segmen-pmi', 360, 331]
   };
-  SH.heroInfo = function(name){ var h = (C.heroImages || {})[name]; return h ? (h === true ? {} : h) : null; };
+  SH.artInfo = function(name){
+    var a = ART7[name];
+    return a ? { src:(SH.base || '') + 'assets/img/ilustrasi-v7/' + a[0] + '.webp', w:a[1], h:a[2] }
+             : { src:(SH.base || '') + 'assets/img/ilustrasi/' + name + '.svg', w:320, h:240 };
+  };
+  SH.artSrc = function(name){ return SH.artInfo(name).src; };
+  SH.art = function(name, cls){
+    var a = SH.artInfo(name);
+    return '<img class="sh-art' + (cls ? ' ' + cls : '') + '" src="' + E(a.src) + '" alt="" width="' + a.w + '" height="' + a.h + '" loading="lazy" decoding="async">';
+  };
   SH.headMedia = function(el, name){
-    if(!el || !name || el.classList.contains('has-art') || el.classList.contains('has-photo')) return;
-    var h = SH.heroInfo(name);
-    if(!h){ el.classList.add('has-art'); el.insertAdjacentHTML('beforeend', SH.art(name)); return; }
-    var dir = (SH.base || '') + 'assets/img/hero/', base = dir + name;
-    var body = document.createElement('div'); body.className = 'sh-head-body';
-    while(el.firstChild) body.appendChild(el.firstChild);
-    var pic = document.createElement('picture'); pic.className = 'sh-photo' + (h.berkas ? ' is-single' : '');
-    // satu berkas (h.berkas) dipakai di semua layar; selain itu <nama>.webp + <nama>-m.webp dari tools/buat-hero.py
-    pic.innerHTML = (h.berkas ? '' : '<source media="(max-width: 699px)" srcset="' + E(base) + '-m.webp">') +
-      '<img src="' + E(h.berkas ? dir + h.berkas : base + '.webp') + '" alt="" width="1600" height="900" decoding="async" fetchpriority="high">';
-    var img = pic.querySelector('img');
-    if(h.posisi) img.style.setProperty('--pos', h.posisi);
-    el.appendChild(pic); el.appendChild(body); el.classList.add('has-photo');
-    // gambar gagal dimuat → kembali ke ilustrasi SVG
-    img.addEventListener('error', function(){
-      if(!el.contains(pic) || !el.contains(body)) return;   // kepala halaman sudah digambar ulang
-      pic.remove(); while(body.firstChild) el.insertBefore(body.firstChild, body); body.remove();
-      el.classList.remove('has-photo'); el.classList.add('has-art'); el.insertAdjacentHTML('beforeend', SH.art(name));
-    }, { once:true });
+    if(!el || !name || el.classList.contains('has-art')) return;
+    el.classList.add('has-art');
+    el.insertAdjacentHTML('afterbegin', '<span class="sh-stripes" aria-hidden="true"><i></i><i></i><i></i></span>');
+    el.insertAdjacentHTML('beforeend', SH.art(name));
   };
   SH.decorateHeads = function(root){
     (root || document).querySelectorAll('[data-art]').forEach(function(el){ SH.headMedia(el, el.getAttribute('data-art')); });
   };
 
   /* ---------- lanjutkan: halaman terakhir dibuka (hanya di browser ini, tanpa data pribadi) ---------- */
-  var PAGE_META = { pu:{ t:'Simulasi PU & Jasa Konstruksi', i:'calculator' }, bpu:{ t:'Simulasi BPU', i:'calculator' }, pmi:{ t:'Simulasi PMI', i:'calculator' } };
-  (C.nav || []).forEach(function(g){ g.items.forEach(function(it){ if(!PAGE_META[it.page]) PAGE_META[it.page] = { t:it.label, i:it.ikon }; }); });
-  var SEG_OF = { 'segmen-pu':'pu', 'segmen-bpu':'bpu', 'segmen-jakon':'jakon', 'segmen-pmi':'pmi', pu:'pu', bpu:'bpu', pmi:'pmi' };
+  var PAGE_META = { simulasi:{ t:'Hitung iuran', i:'calculator' }, pu:{ t:'Hitung iuran PU & Jasa Konstruksi', i:'calculator' }, bpu:{ t:'Hitung iuran BPU', i:'calculator' },
+    pmi:{ t:'Hitung iuran PMI', i:'calculator' }, program:{ t:'Info program', i:'shield' }, kontak:{ t:'Tanya petugas', i:'headset' } };
+  var SEG_OF = { pu:'pu', bpu:'bpu', pmi:'pmi' };
   SH.recent = {
-    list: function(){ var a = SH.store.get('sh-recent', []); return Array.isArray(a) ? a : []; },
+    /* hanya halaman yang masih ada (riwayat lama bisa berisi halaman yang sudah dihapus) */
+    list: function(){ var a = SH.store.get('sh-recent', []); return Array.isArray(a) ? a.filter(function(x){ return x && PAGE_META[x.p]; }) : []; },
     /* catat halaman ini; label/URL boleh diganti (mis. topik SIPP yang sedang dibuka) */
     touch: function(o){
       o = o || {};
@@ -900,8 +838,6 @@
   document.addEventListener('click', function(e){
     var s = e.target.closest('[data-sh-search]');
     if(s){ e.preventDefault(); SH.openSearch(); return; }
-    var m = e.target.closest('[data-sh-menu]');
-    if(m){ e.preventDefault(); SH.openMenu(); return; }
     var k = e.target.closest('[data-sh-konsul]');
     if(k){ e.preventDefault(); SH.konsultasi.open({ konteks: k.getAttribute('data-sh-konsul') || '' }); return; }
     var w = e.target.closest('[data-sh-wa]');
@@ -911,16 +847,20 @@
     if(e.key !== 'Escape') return;
     if(KF && KF.classList.contains('open')) SH.konsultasi.close();
     else if(sp && sp.classList.contains('open')) SH.closeSearch();
-    else if(ov && ov.classList.contains('open')) SH.closeMenu();
+  });
+
+  /* transisi antarhalaman: Panduan SIPP (sipp/) belum ikut transisi, jadi pembatalannya ditangkap agar tidak menjadi galat */
+  window.addEventListener('pageswap', function(e){
+    var vt = e.viewTransition; if(!vt) return;
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function(p){ if(p && p.catch) p.catch(function(){}); });
+    try{ if(/\/sipp\//.test(e.activation.entry.url)) vt.skipTransition(); }catch(err){}
   });
 
   renderHeader();
   SH.ready(function(){
     renderBottomNav();
-    buildDrawer();
     renderHelp();
     renderFooter();
-    renderFab();
     SH.applyLinks();
     SH.decorateHeads();
     SH.recent.touch();

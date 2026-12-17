@@ -1,8 +1,9 @@
-# JagaPekerja — V6 (prototipe 1.1)
+# JagaPekerja — V7.1 (desain baru, penyederhanaan tahap 1–4)
 
-**JagaPekerja** (sebelumnya "Digital Service Hub Ketenagakerjaan") adalah pusat informasi perlindungan pekerja melalui
-program BPJS Ketenagakerjaan: program & manfaat, segmen peserta, simulasi iuran, panduan daftar & klaim, tutorial SIPP/JMO,
-formulir, peraturan, Konsultasi Langsung, dan kantor cabang (KC Pamekasan).
+**JagaPekerja** (sebelumnya "Digital Service Hub Ketenagakerjaan") adalah panduan bantu dari staf KC Pamekasan, bukan situs resmi.
+Tiga fitur utama: **Cari kebutuhan** (kotak cari yang langsung menjawab lewat kartu jawaban), **Hitung iuran**
+(PU, Jasa Konstruksi, BPU, PMI), dan **Panduan SIPP** (`sipp/`). Pendukung: **Info program**, **Tanya petugas**
+(Konsultasi Langsung & kantor cabang), dan halaman pengelola.
 
 Website statis (HTML, CSS, JavaScript murni) tanpa backend dan tanpa build tools. Siap dipasang di GitHub Pages.
 
@@ -11,75 +12,67 @@ Website tidak pernah meminta atau menyimpan NIK, KTP, KK, nomor KPJ, rekening, O
 Satu-satunya data yang bisa dikirim pengunjung adalah **nomor HP** lewat Konsultasi Langsung, atas kemauan sendiri,
 untuk dihubungi kembali (bagian 11).
 
-**Prinsip desain "Teal Minimalis":** bersih, ringan, dan mudah dipakai semua kalangan pekerja (kantoran sampai petani di desa).
-Pilihan dulu, rincian belakangan; ilustrasi atau banner foto di kepala halaman; angka penting ditampilkan besar; animasi halus tanpa library.
+**Prinsip desain V7** (Design Bible v1.0 + 8 penyesuaian kontras): bersih, ringan, dan mudah dipakai semua kalangan pekerja
+(kantoran sampai petani di desa). Pilihan dulu, rincian belakangan (penjelasan tambahan dilipat); teal + aksen emas;
+judul Plus Jakarta Sans, isi Inter; ilustrasi di kepala halaman (layar lebar); angka penting besar; animasi halus tanpa library.
 
 ---
 
 ## 1. Peta halaman
 
 ```
-index.html                  Beranda: pencarian (ketik/suara) + "Lanjutkan" + akses cepat + segmen + program
-program.html                Program BPJS Ketenagakerjaan: JKK, JKM, JHT, JP, JKP + matriks program × segmen
-segmen.html                 Segmen peserta: pilih PU / BPU / Jasa Konstruksi / PMI + matriks + pencarian
-segmen-pu.html · segmen-bpu.html · segmen-jakon.html · segmen-pmi.html
-                            Halaman segmen: tombol Hitung iuran · Cara daftar · Hubungi petugas · Lokasi kantor
-simulasi.html               Hub simulasi: kartu berilustrasi "Siapa yang akan didaftarkan?" + pencarian
+index.html                  Beranda: kotak Cari (ketik/suara) + kartu jawaban + 3 pintu (Hitung iuran, Panduan SIPP, Tanya) + Lanjutkan
+simulasi.html               Hitung iuran: "Siapa yang akan didaftarkan?" + pencarian usaha/pekerjaan + Cara bayar iuran (QRIS)
 simulasi-pu.html            Business Finder PU + simulator PU (perkiraan langsung) + Jasa Konstruksi
 simulasi-bpu.html           Simulator BPU (pekerja mandiri, perkiraan langsung)
 simulasi-pmi.html           Simulator PMI (pekerja migran)
-daftar.html                 Pendaftaran per segmen (tab #pu #bpu #jakon #pmi)
-klaim.html                  Panduan klaim (tab #jht #jkk #jkm #jp #jkp)
-administrasi-pekerja.html   Tambah / nonaktif pekerja (HRD atau peserta)
-sipp.html                   Tutorial SIPP: menu pilihan → topik dengan versi Langkah & Flowchart
-jmo.html                    Tutorial JMO: menu pilihan → topik
-flowchart/mutasi-data.html  Flowchart SIPP layar penuh (tujuan QR), tanpa header situs
-formulir.html               Formulir resmi (PDF) + pencarian formulir
-peraturan.html              Dasar hukum + filter ?program=
-kontak.html                 Kantor cabang (alamat, jam, peta, salin alamat), Konsultasi Langsung, kanal resmi
-status-konten.html          Untuk pengelola: status draf, slot media, konfigurasi, uji pencarian
-404.html                    Halaman tidak ditemukan (dengan pencarian)
+sipp/                       Panduan SIPP (aplikasi terpisah; v3.2 diunggah belakangan bersama perbaikan UI/UX)
+program.html                Info program: siapa ikut apa (matriks), program wajib menurut skala usaha, 5 program, dasar hukum
+kontak.html                 Tanya petugas: Konsultasi Langsung, kantor cabang, kanal resmi
+status-konten.html          Untuk pengelola: status draf, kartu jawaban, konfigurasi, uji pencarian
+404.html                    Alamat lama diarahkan ke penggantinya (lihat bagian 7); selain itu pencarian
 ```
 
+Dihapus pada penyederhanaan Des 2026 (arsip lengkap di cabang `arsip-v6`): `daftar.html`, `klaim.html`, `jmo.html`,
+`formulir.html`, `administrasi-pekerja.html`, `peraturan.html`, `segmen.html`, `segmen-pu/bpu/jakon/pmi.html`, `sipp.html`
+(tutorial SIPP lama), `flowchart/mutasi-data.html`, banner foto, menu laci, dan tombol Konsultasi mengambang.
+Pertanyaannya kini dijawab **kartu jawaban** di pencarian (bagian 5).
+
 Navigasi:
-- **Ponsel:** bilah bawah tetap (Beranda · Cari · Bantuan · Menu), mudah dijangkau jempol.
-- **Layar lebar:** menu atas (Program · Segmen Peserta · Simulasi · Klaim · Bantuan) + tombol Cari & Menu.
-- **Cari** tersedia di semua halaman; **Menu** berisi daftar lengkap semua halaman (meluncur dari kanan).
-- Setiap halaman diakhiri kotak **"Masih butuh bantuan?"** (Konsultasi Langsung, kantor terdekat, telepon 175).
-- Tombol mengambang **Konsultasi** (kanan bawah) ada di semua halaman kecuali Kontak, Status, dan simulator; mengecil saat
-  menggulir ke bawah, tersembunyi saat mengetik, dan menyingkir bila kotak bantuan sedang terlihat. Di simulator (banyak
-  kontrol di tepi kanan) diganti tautan "Butuh bantuan? **Konsultasi Langsung**" di kepala halaman.
+- **Ponsel:** bilah bawah tetap: Beranda · Cari · Hitung · SIPP · Tanya. Tidak ada menu laci.
+- **Layar lebar:** menu atas: Hitung iuran · Panduan SIPP · Info program · Tanya, lalu tombol Cari.
+- Setiap halaman (kecuali beranda, 404, Tanya, dan Status) diakhiri satu kotak **"Masih butuh bantuan?"**.
+- Di bawah header ada **pita pembeda status** satu baris: "Panduan bantu dari staf KC Pamekasan, bukan situs resmi" + Kanal resmi.
 
 ## 2. Struktur berkas
 
 ```
-assets/css/site.css         Sistem desain (token warna, font, animasi, komponen .sh-*, banner foto, Konsultasi)
+assets/css/jp-tokens.css    ★ Token desain V7: warna terang (dan gelap, belum dinyalakan), huruf, sudut, bayangan
+assets/css/site.css         Komponen situs .sh-* (memetakan nama variabel lama ke token V7), animasi, Konsultasi
 assets/css/simulator.css    Gaya bersama simulator (isian Rp/bulan, pil, sakelar, perkiraan langsung) + hasil + cetak A4
-assets/js/site-config.js    ★ KONFIGURASI: nama & logo, kantor, Konsultasi Langsung, batas simulasi, banner foto,
+assets/js/site-config.js    ★ KONFIGURASI: nama & logo, kantor, Konsultasi Langsung, batas simulasi,
                             WhatsApp, tautan resmi, menu, "Sering dicari"
 assets/js/site.js           Header, navigasi, menu, panel Cari, suara, Konsultasi Langsung (tombol, formulir, validasi,
-                            pengiriman), bantuan, footer, ikon, ilustrasi/banner, mode pengelola, "Lanjutkan" (SH.*)
+                            pengiriman), bantuan, pita status, footer, ikon, ilustrasi (ART7), mode pengelola, "Lanjutkan" (SH.*)
 assets/js/site-search.js    Mesin pencarian gabungan
 assets/js/pages.js          Perender semua halaman konten (membaca data/)
-assets/js/flowchart.js      Tutorial SIPP: versi Langkah & Flowchart dari data/tutorial-sipp.js
 assets/js/sim-report.js     Hasil simulasi seragam + Unduh PDF / Bagikan / Cetak
 assets/js/finder-engine.js  Mesin Business Finder PU
-assets/fonts/               Poppins 600 & 700 (judul), disimpan sendiri; lisensi OFL
+assets/fonts/               Inter (variabel) & Plus Jakarta Sans 600/700/800, disimpan sendiri; lisensi SIL OFL 1.1
 assets/vendor/jspdf…        jsPDF 4.2.1 (MIT) — dimuat hanya saat tombol PDF/Bagikan diketuk
-assets/img/ilustrasi/       Ilustrasi SVG per halaman (2–8 KB per gambar)
+assets/img/ilustrasi-v7/    Ilustrasi V7 (WebP, latar transparan): hero, Hitung iuran, Info program, Kontak, SIPP,
+                            4 segmen, 5 ikon program. Dibuat dengan Recraft, 4–125 KB per gambar
+assets/img/ilustrasi/       hilang.svg (halaman 404)
+assets/img/og/              Gambar pratinjau tautan WhatsApp 1200×630 (beranda, hitung-iuran, info-program, tanya-petugas)
 assets/img/brand/           Logo JagaPekerja: lambang header, favicon, ikon layar utama (192/512), logo lengkap
-assets/img/hero/            Banner foto kepala halaman: <nama>.webp (desktop) + <nama>-m.webp (ponsel)
 site.webmanifest            Nama & ikon saat situs ditambahkan ke layar utama ponsel
 tools/buat-ilustrasi.py     Generator ilustrasi (python3 tools/buat-ilustrasi.py)
-tools/buat-hero.py          Pembuat banner foto dari satu gambar 16:9 (python3 tools/buat-hero.py sumber.png pu)
 tools/konsultasi-apps-script.gs  Penerima Konsultasi Langsung di Google Apps Script (email + rekap Google Sheets)
-tools/panduan-banner-1920x1080.jpg  Panduan area aman banner foto (kiri lapang, pita wajah, potongan ponsel)
 
-data/program.js             ★ Program (manfaat, iuran), segmen (tombol, contoh, program, iuran, tautan) &
+data/program.js             ★ Program (manfaat, iuran), segmen (program yang diikuti) &
                             tabel program wajib Penerima Upah menurut skala usaha (skalaUsaha)
-data/konten.js              ★ Pendaftaran, klaim, administrasi, topik SIPP & JMO, formulir
-data/tutorial-sipp.js       ★ Alur SIPP (langkah & flowchart dibuat dari sini)
-data/layanan.js             ★ Kata kunci pencarian untuk layanan & panduan
+data/konten.js              ★ Hitung iuran (pertanyaan pertama) dan Cara bayar iuran (QRIS)
+data/layanan.js             ★ Kata kunci pencarian + KARTU JAWABAN (klaim, daftar, JMO, formulir, kepesertaan)
 data/bpu-pekerjaan.js       Pekerjaan BPU + kata kunci (simulator & pencarian)
 data/kamus-usaha-pu.js      Kamus jenis usaha PU v0.3.0 (191 jenis usaha, 3.478 alias)
 data/peraturan.js           Registri peraturan + tautan PDF resmi
@@ -94,17 +87,15 @@ Aturan umumnya: **isi halaman ada di folder `data/`**, bukan di HTML. Pengecuali
 
 | Teks yang ingin diubah | Berkas |
 |---|---|
-| Judul besar & kalimat pembuka tiap halaman | HTML halaman itu (`sipp.html`, `klaim.html`, …): bagian `<h1>` dan `sh-lead` |
+| Judul besar & kalimat pembuka tiap halaman | HTML halaman itu (`program.html`, `kontak.html`, …): bagian `<h1>` dan `sh-lead` |
 | Beranda: judul "Ada yang bisa kami bantu?" | `index.html` |
-| Beranda: kartu Akses cepat, judul bagian | `assets/js/pages.js` → fungsi `R.home` |
-| Program, manfaat, iuran; halaman segmen | `data/program.js` |
-| Pendaftaran, klaim, administrasi pekerja, formulir | `data/konten.js` |
-| Menu & kartu topik SIPP / JMO (judul, ringkasan, ikon, kelompok) | `data/konten.js` → `sipp`, `jmo` |
-| Langkah & flowchart SIPP (Tambah TK, Kurangi TK, …) | `data/tutorial-sipp.js` |
+| Beranda: tiga pintu | `assets/js/pages.js` → fungsi `R.home` |
+| Program, manfaat, iuran | `data/program.js` |
+| Kartu jawaban: klaim, daftar, JMO, formulir, kepesertaan, segmen | `data/layanan.js` (isian `desc`, `jawab`, `tombol`) |
+| Panduan SIPP | folder `sipp/` (aplikasi terpisah) |
 | Peraturan · nama pekerjaan BPU | `data/peraturan.js` · `data/bpu-pekerjaan.js` |
 | Menu, "Sering dicari", nama situs, WhatsApp, kantor | `assets/js/site-config.js` |
 | Kotak "Masih butuh bantuan?", footer, teks formulir Konsultasi Langsung | `assets/js/site.js` |
-| Pengantar "Tentang JagaPekerja" di beranda | `assets/js/pages.js` → fungsi `aboutHtml` |
 | Tabel program wajib PU menurut skala usaha | `data/program.js` → `skalaUsaha` |
 | Teks simulator (label, FAQ, dasar hukum, catatan hasil) | `simulasi-pu.html`, `simulasi-bpu.html`, `simulasi-pmi.html` (fungsi `buildModel` untuk hasil) |
 | Kata kunci pencarian | `data/layanan.js` → lalu cek `status-konten.html` (semua uji harus "Lulus") |
@@ -117,10 +108,10 @@ Cara cepat menemukan kalimat: di GitHub, ketik potongan kalimatnya di kotak penc
 | Kantor cabang | `site-config.js` → `office` | Tampil di Kontak, footer, dan tombol "Lokasi kantor". `phone` boleh kosong (diganti Konsultasi Langsung). |
 | Konsultasi Langsung | `site-config.js` → `konsultasi` | `appsScriptUrl` (disarankan) atau `emailTujuan` (FormSubmit). Lihat bagian 11. |
 | Batas upah minimal simulasi | `site-config.js` → `simulasi.minUpahPU`, `minPenghasilanBPU` | PU: Rp1.500.000 per bulan. BPU: `0` (tanpa batas). Isi `0` untuk mematikan batas. |
-| Banner foto kepala halaman | `site-config.js` → `heroImages` | Daftarkan nama setelah berkas dibuat. Lihat bagian 12. |
 | Nomor WhatsApp petugas | `site-config.js` → `contact.whatsappNumber` | Format `62812…`. Selama kosong, tombol "Chat petugas" membuka Konsultasi Langsung. |
-| Warna | `assets/css/site.css` → `:root` | `--brand` (ikon, aksen, latar besar), `--primary` (teks & tombol, lulus WCAG AA). |
-| Ilustrasi kepala halaman | atribut `data-art="nama"` di HTML | Nama = berkas di `assets/img/ilustrasi/`. Bila nama itu terdaftar di `heroImages`, banner foto yang dipakai. |
+| Warna, huruf, sudut | `assets/css/jp-tokens.css` | Token `--jp-*`. `site.css` hanya memetakan nama lama (`--primary`, `--brand`, …) ke token ini. |
+| Ilustrasi kepala halaman | atribut `data-art="nama"` di HTML | Nama dipetakan di `site.js` → `ART7` ke `assets/img/ilustrasi-v7/`; nama lain memakai `assets/img/ilustrasi/<nama>.svg`. |
+| Pratinjau tautan WhatsApp | `<meta property="og:…">` di setiap HTML | Gambar di `assets/img/og/`. Alamat situs ditulis lengkap (`https://hibahtiar.github.io/jaga-pekerja/`). |
 
 ## 4. Status konten: DRAF → terverifikasi, dan mode pengelola
 
@@ -134,23 +125,33 @@ status:'terverifikasi', diperiksa:'2026-10-01'
 - **Pengelola** membuka halaman mana pun dengan `?pengelola=1` → semua label DRAF/Terverifikasi tampil
   (tersimpan di browser itu). Matikan dengan `?pengelola=0`. `status-konten.html` selalu menampilkannya.
 
-## 5. Tutorial SIPP & JMO
+## 5. Kartu jawaban pencarian
 
-Halaman dibuka dengan **menu kartu pilihan** (Tambah TK, Kurangi / nonaktifkan TK, Ubah upah, Finalisasi & bayar, …).
-Setelah dipilih, hanya topik itu yang tampil dengan saklar **Langkah | Flowchart**. Pilihan terakhir pengguna diingat.
-
-- **Satu sumber:** topik dengan `alur:'tambah-tk'` (di `data/konten.js`) mengambil langkah **dan** flowchart dari
-  `data/tutorial-sipp.js`. Ubah teks sekali, kedua versi ikut berubah. `alur:'semua'` = semua alur dengan tab.
-  `cabang:'Peserta Aktif'` = cabang yang dibuka lebih dulu. Topik tanpa `alur` memakai daftar `langkah` biasa.
-- **Versi Langkah:** pertanyaan cabang dijawab dulu, lalu langkah bernomor muncul; nomor bisa diketuk untuk menandai selesai.
-- **Versi Flowchart:** diagram kotak & panah, semua cabang berdampingan (di ponsel digeser ke samping).
-- **Video / foto:** isi `media.video.youtube` atau `media.foto` → tab otomatis muncul; slot kosong disebut "Segera hadir".
+Halaman bacaan (Pendaftaran, Klaim, Tambah/Nonaktif Pekerja, JMO, Formulir) diganti **kartu jawaban** di `data/layanan.js`.
+Kartu tampil saat menjadi hasil teratas pencarian:
 
 ```js
-media:{ video:{ youtube:'https://youtu.be/XXXXXXXXXXX' }, foto:[ {src:'assets/media/sipp/tambah-1.jpg', caption:'Menu Tambah TK'} ] }
+{ id:'klaim-jht', kat:'Klaim', judul:'Klaim JHT (Jaminan Hari Tua)', kunci:'klaim jht', status:'draf', diperiksa:'',
+  desc:'Kanal resmi: JMO, Lapak Asik, atau kantor cabang.',          // selalu tampil
+  jawab:'JHT bisa diajukan lewat …',                                  // tampil untuk umum hanya bila 'terverifikasi'
+  tombol:[ {label:'JMO di Google Play', ext:'jmoPlayStore'}, … ],     // tombol pertama = tindakan utama
+  kata:['klaim jht','cairkan jht', …] }
 ```
 
-Samarkan data pribadi di tangkapan layar (NIK, nama, NPP, nomor KPJ).
+- `kunci` harus ada di `kata`. Tautan siap kirim untuk kartu ini: `index.html?q=klaim%20jht`.
+- Selama `draf`, kalimat `jawab` hanya terlihat oleh pengelola (`?pengelola=1`), berlabel DRAF. Daftar semua kartu
+  beserta kalimatnya ada di `status-konten.html` → **Kartu jawaban pencarian**.
+- Setiap kartu juga punya tautan **Minta dihubungi petugas** (Konsultasi Langsung). Tombol `{label, aksi:'konsul'}`
+  membuka formulir Konsultasi Langsung langsung dari tombol itu.
+- `{ext:'jmo'}` membuka toko aplikasi sesuai HP pengunjung (App Store di iPhone, selain itu Google Play).
+
+**Kartu otomatis** (tidak perlu ditulis di `layanan.js`):
+- **Panduan SIPP:** 19 tutorial, 74 langkah, 28 masalah umum, dan istilah dibaca langsung dari `sipp/data/sipp-data.js`.
+  Kartu tutorial punya tombol **Mulai langkah 1** (mode Dampingi saya, `sipp/index.html#d-<id>/1`). Kata sehari-hari
+  tambahan, kata yang tidak dipakai, dan istilah yang dilewati diatur di `data/layanan.js` → `sipp`.
+- **Kalimat berangka:** "warung kopi 3 orang gaji 2,5 juta" → kartu **Perkiraan iuran** dengan tombol ke simulator yang
+  sudah terisi (`simulasi-pu.html?id=G2-024&upah=2500000&tk=3`). Untuk pekerja mandiri:
+  `simulasi-bpu.html?pekerjaan=petani&penghasilan=2000000`. Upah harian tidak diisikan; pengunjung diminta mengisi upah sebulan.
 
 ## 6. Hasil simulasi, PDF, dan cetak
 
@@ -169,37 +170,46 @@ rincian per program → catatan → **Unduh PDF · Bagikan · Cetak**.
 
 | Tujuan | URL |
 |---|---|
-| Hasil pencarian | `index.html?q=klaim%20jht` |
-| Program tertentu | `program.html#jht` |
-| Halaman segmen | `segmen-pu.html` · `segmen-bpu.html` · `segmen-jakon.html` · `segmen-pmi.html` |
-| Segmen BPU dengan pekerjaan terpilih | `segmen-bpu.html?pekerjaan=petani` |
+| Kartu jawaban / hasil pencarian | `index.html?q=klaim%20jht` · `index.html?q=daftar%20bpu` · `index.html?q=aplikasi%20jmo` |
+| Info program tertentu | `program.html#jht` · `program.html#skala-usaha` · `program.html?program=jkk#dasar-hukum` |
 | Simulasi PU dengan kata kunci / jenis usaha | `simulasi-pu.html?q=bengkel%20las` · `simulasi-pu.html?id=G2-024` |
+| Simulasi PU sudah terisi upah & jumlah pekerja | `simulasi-pu.html?id=G2-024&upah=2500000&tk=3` · `?q=bengkel%20motor&upah=2500000` (terisi setelah jenis usaha dipilih) |
+| Simulasi PU dengan upah berbeda per kelompok | `simulasi-pu.html?id=G2-024&baris=2500000x3,4000000x1` (upah × jumlah orang, dipisah koma) |
 | Jasa Konstruksi | `simulasi-pu.html?view=konstruksi` (gerbang) · `?view=jakon` (langsung ke simulator) |
 | Mode kurator kamus PU | `simulasi-pu.html?kurator=1` |
-| Simulasi BPU dengan pekerjaan terpilih | `simulasi-bpu.html?pekerjaan=ojek-ojol` |
+| Simulasi BPU dengan pekerjaan terpilih | `simulasi-bpu.html?pekerjaan=ojek-ojol` · `&penghasilan=3000000` |
 | Simulasi PMI | `simulasi-pmi.html?jalur=penempatan\|perseorangan&paket=6\|12\|24` |
-| Pendaftaran / klaim | `daftar.html#pu` … · `klaim.html#jht` … |
-| Tambah/nonaktif pekerja | `administrasi-pekerja.html?peran=hrd` · `?peran=peserta&segmen=pu\|bpu` |
-| Topik SIPP / JMO | `sipp.html#tambah-tk` · `sipp.html#nonaktif-tk` · `jmo.html#saldo` |
-| Tampilan & alur SIPP | `sipp.html?tab=flowchart#tambah-tk` · `sipp.html?ke=kurang-tk#mutasi-data` |
-| Flowchart layar penuh | `flowchart/mutasi-data.html?ke=kurang-tk` (`&tab=langkah` untuk versi langkah) |
-| Formulir / peraturan / kontak | `formulir.html#f5` · `peraturan.html?program=jkk` · `kontak.html#kantor` · `kontak.html#konsultasi` |
-| Program wajib PU menurut skala usaha | `program.html#skala-usaha` |
+| Cara bayar iuran (QRIS) | `simulasi.html#bayar-iuran` |
+| Panduan SIPP | `sipp/index.html#t-karyawan-masuk` · `#t-karyawan-keluar` · `#siklus` · mulai langkah 1: `#d-karyawan-masuk/1` |
+| Tanya petugas | `kontak.html#konsultasi` · `kontak.html#kantor` · `kontak.html#kanal` |
 | Buka formulir Konsultasi Langsung (QR, poster) | tambahkan `?konsultasi=1` pada halaman mana pun, mis. `index.html?konsultasi=1` |
 | Mode pengelola | tambahkan `?pengelola=1` pada halaman mana pun |
 
+**Alamat lama** (halaman yang dihapus) ditangkap `404.html` dan langsung diarahkan: `klaim.html#jht` → kartu "klaim jht",
+`daftar.html#bpu` → kartu "daftar bpu", `jmo.html` → kartu "aplikasi jmo", `formulir.html` → kartu "formulir",
+`administrasi-pekerja.html` → "tambah karyawan", `segmen-pu/bpu/pmi.html` → simulator segmen itu,
+`segmen-jakon.html` → Jasa Konstruksi, `segmen.html` → Info program, `peraturan.html` → dasar hukum di Info program,
+`sipp.html#…` → Panduan SIPP, `flowchart/mutasi-data.html` → Panduan SIPP: Rekap Data dan Iuran Bulanan.
+
 ## 8. Cara kerja pencarian
 
-Satu kotak pencarian (beranda, panel Cari, halaman Segmen, hub Simulasi, 404) menggabungkan layanan & panduan
+Satu kotak pencarian (beranda, panel Cari, Hitung iuran, 404) menggabungkan layanan & kartu jawaban
 (`data/layanan.js`), program & segmen, pekerjaan BPU, dan jenis usaha PU (kamus + Business Finder).
-Niat + entitas digabung: "daftar ojol" → Daftar BPU · "iuran bengkel" → Simulasi PU · "klaim ojol" → Panduan klaim.
+Niat + entitas digabung: "daftar ojol" → kartu Daftar BPU dengan tombol Hitung iuran BPU (ojol sudah terpilih) ·
+"iuran bengkel" → Simulasi PU · "klaim ojol" → kartu Cara klaim. Panduan SIPP ikut dicari (data dimuat bersama kamus PU),
+termasuk salah ketik ringan ("pasword") dan bahasa obrolan ("gmn", "sy", "pake"). Kata kunci yang tidak ditemukan **tidak dicatat**.
 **Pencarian suara** muncul otomatis di browser yang mendukung dan memerlukan HTTPS (terpenuhi di GitHub Pages).
 
 ## 9. Tampilan, animasi, dan performa
 
-- **Warna** dari panduan Teal Minimalis. Teks & tombol memakai `--primary` #07786F (kontras ≥ 4,5:1);
-  #0D9488 dipakai untuk ikon, aksen, latar besar, dan angka besar. Kuning #F2C94C hanya untuk aksen.
-- **Font:** Poppins 600/700 untuk judul (2 berkas, 16 KB, disimpan sendiri, tanpa Google Fonts); isi memakai font perangkat.
+- **Warna** dari Design Bible v1.0 dengan 8 penyesuaian kontras: teks & tautan #086B61, tombol #087F73 (keduanya ≥ 4,5:1 di
+  atas putih dan mint), latar mint #EFFAF7, garis isian #6E928A, emas #EBCB64 hanya untuk aksen (pita, kode JHT/JP).
+  Footer hijau hutan #123C36. Tema gelap sudah ada di `jp-tokens.css` tetapi baru dinyalakan di tahap 5 bersama Panduan SIPP.
+- **Font:** Plus Jakarta Sans 600/700/800 untuk judul dan Inter (variabel) untuk isi; 4 berkas, ±85 KB, disimpan sendiri
+  (tanpa Google Fonts), `font-display:swap`.
+- **Ornamen V7:** label bergaris miring emas di atas judul, pita miring di kepala halaman, pita sudut teal–emas di kartu
+  program dan hasil simulasi, menu aktif berbentuk kapsul teal, sudut emas di kotak "Masih butuh bantuan?".
+- **Ilustrasi** kepala halaman hanya tampil mulai lebar 760 px dan dimuat `loading="lazy"`, jadi tidak diunduh di ponsel.
 - **Animasi** hanya CSS + sedikit JS, tanpa library: transisi antarhalaman (View Transitions; Chrome/Edge & Safari 18.2+,
   browser lain pindah biasa), menu & lembar pilihan meluncur, buka-tutup lipatan halus (Chrome 131+), pergantian tahap
   simulator. Efek "muncul saat digulir" **hanya di desktop**: di ponsel konten selalu langsung terlihat. Semua otomatis mati
@@ -247,73 +257,15 @@ Bila `appsScriptUrl` diisi, cara A yang dipakai; bila kosong, cara B. Uji dari `
 dikirim ulang dalam 30 menit (pengunjung melihat "Permintaan sudah kami terima"), dan di Apps Script batas 40 kiriman per jam.
 Pengunjung diberi tahu sebelum mengirim bahwa nomor dipakai untuk menghubunginya dan diminta tidak mengirim NIK/KPJ/OTP.
 
-Tombol yang membuka Konsultasi Langsung: tombol mengambang, kotak "Masih butuh bantuan?", menu, halaman Kontak,
-tombol "Konsultasi langsung" di halaman segmen, panel hasil simulasi (ringkasan simulasi ikut terkirim sebagai konteks),
-catatan upah minimal di simulator, pencarian tanpa hasil, formulir tidak ditemukan, dan tautan `?konsultasi=1`.
+Tombol yang membuka Konsultasi Langsung: kotak "Masih butuh bantuan?", halaman Tanya petugas, panel hasil simulasi
+(ringkasan simulasi ikut terkirim sebagai konteks), catatan upah minimal di simulator, pencarian tanpa hasil,
+kartu jawaban Formulir, dan tautan `?konsultasi=1`.
 
-## 12. Banner foto kepala halaman (ukuran & cara membuat)
+## 12. Ilustrasi kepala halaman
 
-Kepala halaman (judul) bisa memakai **banner foto** menggantikan ilustrasi SVG. Contoh terpasang: Penerima Upah (`pu`),
-tampil di `segmen-pu.html` dan `simulasi-pu.html`.
-
-**Ukuran gambar sumber: 1920 × 1080 px (rasio 16:9), JPG/PNG, TANPA teks.**
-Panduan visual area aman: `tools/panduan-banner-1920x1080.jpg`.
-
-```
- ┌───────────────────────── 1920 px ─────────────────────────┐
- │  40% KIRI (0–770 px)        │  60% KANAN (770–1920 px)     │
- │  area lapang: langit,       │  orang / objek utama         │  1080 px
- │  dinding, gradasi lembut.   │  kepala & wajah di pita      │
- │  Judul halaman tampil di    │  tinggi 10%–65%              │
- │  sini (desktop).            │  (±110–700 px dari atas)     │
- └────────────────────────────────────────────────────────────┘
-```
-
-- **Jangan menaruh judul/teks di gambar.** Judul ditulis halaman sebagai teks: tetap tajam, terbaca pembaca layar,
-  bisa dicari, dan tidak terpotong di ponsel. (Contoh PU yang diunggah sudah dibersihkan dari tulisan "Penerima Upah".)
-- **Desktop:** foto menempel di sisi kanan banner (±64% lebar) dan memudar ke kiri; tinggi banner ±320–340 px.
-- **Ponsel:** dipakai potongan sisi kanan 16:9 (±360 × 200 px di layar), judul di bawah foto.
-- Warna dan gaya mengikuti tema: teal/hijau muda, aksen kuning, cahaya terang.
-
-**Cara cepat (tanpa Python) — satu berkas per halaman:**
-
-1. Simpan gambar sebagai JPG ukuran 1600 × 900 px, ±150 KB (mis. ekspor dari Canva, lalu kecilkan di squoosh.app).
-   Beri nama sesuai halaman, huruf kecil tanpa spasi: `beranda.jpg`, `klaim.jpg`, `bpu.jpg`, …
-2. Di GitHub: buka folder `assets/img/hero/` → **Add file → Upload files** → seret gambar → **Commit changes**.
-3. Buka `assets/js/site-config.js` → ikon pensil (Edit) → di bagian `heroImages` tambahkan satu baris per gambar:
-   ```js
-   heroImages: {
-     pu: { posisi: 'center 28%' },
-     beranda: { berkas: 'beranda.jpg' },
-     klaim:   { berkas: 'klaim.jpg' }
-   },
-   ```
-   Perhatikan koma di akhir setiap baris kecuali baris terakhir, dan tanda kutip satu `'…'`. → **Commit changes**.
-4. Tunggu 1–3 menit, buka halamannya (tekan muat ulang). Bila banner tidak muncul, nama berkas di `berkas` tidak sama
-   persis dengan nama di folder (huruf besar/kecil berpengaruh) — halaman otomatis memakai ilustrasi lama.
-
-**Cara terbaik (hasil ponsel lebih pas) — dengan Python:**
-
-```bash
-pip install pillow                                   # sekali saja
-python3 tools/buat-hero.py sumber/klaim.png klaim    # → assets/img/hero/klaim.webp (1600×900) + klaim-m.webp (960×540)
-```
-
-Lalu daftarkan tanpa `berkas`: `klaim: { posisi: 'center 28%' }`.
-Opsi: `--fokus-x 0.30` (tepi kiri potongan ponsel), `--fokus-y 0.05` (tepi atas potongan ponsel), `--kualitas 66` (berkas lebih kecil).
-Target ukuran berkas: desktop ≤ 150 KB, ponsel ≤ 80 KB (contoh PU: 76 KB + 48 KB). Bila berkas gagal dimuat, halaman
-otomatis kembali ke ilustrasi SVG.
-
-| Nama | Tampil di |
-|---|---|
-| `beranda` | Beranda (`index.html`) |
-| `program` · `segmen` · `simulasi` | Program · Segmen Peserta · pilihan Simulasi |
-| `pu` | Segmen Penerima Upah + Simulasi PU |
-| `bpu` | Segmen BPU + Simulasi BPU |
-| `pmi` | Segmen PMI + Simulasi PMI |
-| `jakon` | Segmen Jasa Konstruksi + pilihan jalur konstruksi di Simulasi PU |
-| `daftar` · `klaim` · `administrasi` | Pendaftaran · Panduan Klaim · Tambah/Nonaktif Pekerja |
-| `sipp` · `jmo` · `formulir` · `peraturan` · `kontak` · `hilang` | SIPP · JMO · Formulir · Peraturan · Kantor & Kontak · halaman 404 |
+Banner foto dihapus pada penyederhanaan Des 2026 (panduan dan alat lamanya tersimpan di cabang `arsip-v6`).
+Desain V7 memakai ilustrasi WebP berlatar transparan di `assets/img/ilustrasi-v7/`. Untuk mengganti satu ilustrasi,
+timpa berkasnya dengan nama yang sama (ukuran asli disimpan di `site.js` → `ART7`; ubah bila rasio gambar berubah).
 
 ## 13. Keamanan
 
@@ -326,6 +278,59 @@ otomatis kembali ke ilustrasi SVG.
   baris yang sudah selesai secara berkala, dan bila situs dipakai resmi pertimbangkan email/akun kantor.
 
 ## 14. Catatan versi
+
+**V7.1 (17 Des 2026) · tampilan hasil simulasi dan PDF ringkasan**
+- Ringkasan hasil: angka total di kiri, panel **"Siapa yang membayar"** di kanan (bertumpuk di ponsel): tiap bagian dengan
+  nominal (PU: juga per pekerja) dan batang bersegmen tinggi berlabel persen (69% | 31%). Dipakai juga untuk BPU
+  ("Per program"), Jasa Konstruksi ("Per program"), dan PMI ("Menurut masa perlindungan"). Diagram lingkaran sengaja tidak
+  dipakai: dua bagian lebih cepat dibaca sebagai batang + angka.
+- Rincian per program: batang tipis teal (perusahaan) dan emas (dipotong dari upah) untuk program yang ditanggung berdua (JHT, JP).
+- PDF ringkasan didesain ulang (gaya V7): kepala hijau hutan dengan lambang dan pita teal–emas, kartu angka utama + panel
+  pembagian, data dalam 3 kolom, lencana kode program berwarna, tabel berkepala mint, catatan resmi dan tautan
+  "Buka kembali" di kaki setiap halaman. Kasus umum muat satu halaman. Tanda minus pada kolom selisih kini tercetak.
+- Tata letak **Cetak** mengikuti PDF. Angka hasil tidak berubah (250 kasus, 0 beda).
+
+**V7 (17 Des 2026) · penyederhanaan tahap 4: desain V7 di 9 halaman**
+- Token desain baru `assets/css/jp-tokens.css`: warna Design Bible dengan 8 penyesuaian kontras, Plus Jakarta Sans + Inter
+  (disimpan sendiri), sudut 8–16 px, bayangan tipis. Poppins dihapus.
+- Kerangka: header 64/72 px dengan menu aktif berbentuk kapsul teal, **pita pembeda status** di bawah header,
+  navigasi bawah dengan tombol aktif berlatar mint, footer hijau hutan.
+- Beranda: label kapsul, judul besar, kotak Cari + "Sering dicari", ilustrasi tiga pekerja dengan pita sudut (layar lebar),
+  tiga pintu bergaya V7 (pertanyaan + judul), "Terakhir dibuka" berupa chip.
+- Kepala halaman tanpa kotak, label bergaris emas, pita miring, ilustrasi V7 di kanan (mulai 760 px).
+- Hitung iuran: kartu segmen berilustrasi (PU, Jasa Konstruksi, BPU, PMI) dengan pita teal.
+- Info program: ikon berwarna per program (JKK helm, JKM perisai, JHT koin, JP kursi goyang, JKP koper), kepala matriks teal.
+- Tanya petugas: kantor cabang dan Konsultasi berdampingan di layar lebar; 4 kanal resmi utama berupa ubin, sisanya dilipat.
+- Simulator & hasil: langkah bernomor kotak teal, isian bergaris jelas, perkiraan langsung dan ringkasan hasil bergradasi
+  zamrud berpola titik, kode program teal (JKK/JKM/JKP) dan emas (JHT/JP), PDF dan cetak memakai palet V7.
+- Pratinjau tautan WhatsApp (`og:image`) dan `theme-color` di semua halaman.
+- CSS yang tidak dipakai sejak tahap 1 (menu laci, tutorial lama, flowchart, banner foto, tombol mengambang) dibuang.
+- Angka hasil tidak berubah: 250 kasus uji dibandingkan, 0 beda. Uji pencarian 155/155.
+
+**V6.3 (17 Des 2026) · penyederhanaan tahap 3: satu pintu Hitung iuran**
+- Pertanyaan pertama "Siapa yang dihitung?" dengan pilihan berbahasa sehari-hari (karyawan, proyek konstruksi, diri sendiri, migran).
+- Simulator PU: pilihan ketiga **Upah berbeda** — isi per kelompok upah (upah × jumlah orang), tanpa nama karyawan.
+  Tautan langsung: `simulasi-pu.html?id=<kode>&baris=2500000x3,4000000x1`.
+- **Bandingkan skala usaha** (Mikro / Kecil / Menengah-Besar) tampil di perkiraan langsung (bisa diketuk) dan di hasil,
+  layar, cetak, dan PDF; hasil "Upah berbeda" punya tabel rincian per kelompok upah.
+- Hasil PU, Jasa Konstruksi, BPU, dan PMI ditutup **Langkah berikutnya** bernomor (daftar → akun SIPP/JMO → bayar) + Konsultasi.
+- Angka hasil tidak berubah: 250 kasus uji (PU, Jasa Konstruksi, BPU, PMI) dibandingkan dengan versi sebelumnya, 0 beda.
+
+**V6.2 (17 Des 2026) · penyederhanaan tahap 2: pencarian yang menjawab**
+- Panduan SIPP masuk pencarian utama: kartu tutorial (Mulai langkah 1), langkah, masalah umum beserta jawabannya, dan istilah.
+- Kalimat berangka dibaca dan dibawa ke simulator PU/BPU yang sudah terisi upah, penghasilan, dan jumlah pekerja.
+- Kartu memakai konteks pencarian ("daftar ojol" → Hitung iuran BPU dengan ojol terpilih); tombol Buka JMO sesuai HP;
+  kartu Formulir langsung ke Minta dihubungi; kartu baru Kode iuran dan Program wajib menurut skala usaha.
+- Uji pencarian 155 kasus (dari 75), semua lulus.
+
+**V6.1 (16 Des 2026) · penyederhanaan tahap 1**
+- Halaman dipangkas dari 21 menjadi 9. Pendaftaran, Klaim, Tambah/Nonaktif Pekerja, JMO, Formulir, Peraturan, Segmen
+  (5 halaman), tutorial SIPP lama, dan flowchart lama dihapus; jawabannya pindah ke **kartu jawaban** di pencarian.
+- Menu: 4 tautan atas (Hitung iuran, Panduan SIPP, Info program, Tanya) dan 5 tombol bawah di ponsel. Menu laci,
+  tombol Konsultasi mengambang, dan banner foto dihapus.
+- Info program menggabungkan Program, Segmen Peserta, dan Peraturan (dasar hukum dilipat, bisa disaring per program).
+- Teks keterangan di semua halaman dipangkas; penjelasan tambahan dilipat.
+- `404.html` mengarahkan alamat lama ke penggantinya. Uji pencarian 75 kasus (3 kasus SIPP lama diperbaiki).
 
 **V6 (27 Sep 2026)**
 - Nama & logo baru **JagaPekerja** (header, favicon, ikon layar utama, PDF), tema dan warna tetap; pengantar singkat di beranda.

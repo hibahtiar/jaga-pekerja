@@ -1,0 +1,79 @@
+/* =====================================================================
+   JagaPekerja V7 — token desain bersama
+   Sumber: Design Bible v1.0 + 8 penyesuaian kontras (usulan redesign 16 Des 2026).
+   Dimuat oleh site.css (@import) dan nanti oleh sipp/sipp.css (tahap 5).
+   Semua token berawalan --jp- supaya tidak bentrok dengan nama lama;
+   site.css dan simulator.css memetakan nama lama ke token ini.
+
+   Tema gelap sudah disiapkan (:root[data-theme="gelap"]) tetapi BELUM
+   dinyalakan: tidak ada skrip yang memasang atributnya sampai tahap 5.
+   Huruf: Inter (isi) dan Plus Jakarta Sans (judul), lisensi SIL OFL 1.1,
+   berkas di assets/fonts/ (lihat LICENSE-*-OFL.txt).
+   ===================================================================== */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin-var.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/plus-jakarta-sans-600.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/plus-jakarta-sans-700.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/plus-jakarta-sans-800.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  /* palet dasar */
+  --jp-p700:#086B61; --jp-p600:#087F73; --jp-p500:#0D9D8D; --jp-p400:#16B89A;
+  --jp-forest:#123C36;
+  --jp-mint100:#EFFAF7; --jp-mint200:#DFF5EE; --jp-mint300:#BFEBDD;
+  --jp-gold:#EBCB64; --jp-gold-kode:#F3D56A; --jp-gold100:#FFF6D8;
+  --jp-sorot:#D9640A;
+
+  /* peran (tema terang) */
+  --jp-bg:#EFFAF7; --jp-surface:#FFFFFF; --jp-surface2:#DFF5EE; --jp-surface3:#F6FCFA;
+  --jp-text:#18312F; --jp-text2:#344E49; --jp-muted:#5B6F6A;
+  --jp-link:#086B61; --jp-accent:#087F73;
+  --jp-btn-bg:#087F73; --jp-btn-text:#FFFFFF; --jp-btn-hover:#086B61;
+  --jp-border:#DCEBE6; --jp-border-strong:#A8D4C7; --jp-border-input:#6E928A;
+  --jp-ok:#086B61; --jp-ok-bg:#E5F5EF;
+  --jp-warn:#8A6815; --jp-warn-bg:#FFF6D8; --jp-warn-line:#EFD98A;
+  --jp-err:#B54747; --jp-err-bg:#FCECEC;
+  --jp-info:#356C9A; --jp-info-bg:#EAF3FA;
+  --jp-neutral:#5B6F6A; --jp-neutral-bg:#F2F6F4;
+  --jp-header-bg:rgba(255,255,255,.97);
+  --jp-stage:linear-gradient(125deg,#EFFAF7 0%,#DFF5EE 55%,#BFEBDD 100%);
+  --jp-dots:rgba(8,107,97,.14);
+  --jp-footer-bg:#123C36; --jp-footer-text:#E4F1EE; --jp-footer-muted:#A9C7C0; --jp-footer-line:rgba(228,241,238,.16);
+  --jp-grad-emerald:linear-gradient(115deg,#086B61 0%,#087F73 48%,#16B89A 100%);
+  --jp-grad-forest:linear-gradient(120deg,#123C36 0%,#086B61 52%,#0D9D8D 100%);
+  --jp-focus:#087F73;
+
+  /* bentuk, bayangan, gerak, huruf */
+  --jp-r-xs:4px; --jp-r-sm:6px; --jp-r-md:8px; --jp-r-lg:10px; --jp-r-xl:12px; --jp-r-2xl:16px;
+  --jp-shadow-sm:0 1px 3px rgba(24,49,47,.06);
+  --jp-shadow-md:0 8px 24px rgba(24,49,47,.08);
+  --jp-shadow-lg:0 22px 56px rgba(16,52,49,.22);
+  --jp-ease:cubic-bezier(.2,.7,.2,1);
+  --jp-font-h:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --jp-font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+}
+
+/* tema gelap — disiapkan, dinyalakan di tahap 5 */
+:root[data-theme="gelap"]{
+  --jp-bg:#0C1A19; --jp-surface:#132624; --jp-surface2:#1A322F; --jp-surface3:#10211F;
+  --jp-text:#E4F1EE; --jp-text2:#B5CBC6; --jp-muted:#93ABA5;
+  --jp-link:#3CC2AB; --jp-accent:#3CC2AB;
+  --jp-btn-bg:#16B89A; --jp-btn-text:#04211D; --jp-btn-hover:#3CC2AB;
+  --jp-border:#2B4743; --jp-border-strong:#3E625C; --jp-border-input:#5A7B75;
+  --jp-ok:#55C7A0; --jp-ok-bg:#12302A;
+  --jp-warn:#F0C25A; --jp-warn-bg:#2E2715; --jp-warn-line:#5C4B1E;
+  --jp-err:#F28D80; --jp-err-bg:#331A17;
+  --jp-info:#8DB6F0; --jp-info-bg:#172538;
+  --jp-neutral:#93ABA5; --jp-neutral-bg:#1A322F;
+  --jp-header-bg:rgba(19,38,36,.97);
+  --jp-stage:linear-gradient(125deg,#CFE6DE 0%,#BFDFD3 60%,#A6D3C3 100%);
+  --jp-dots:rgba(8,107,97,.18);
+  --jp-footer-bg:#0A1716; --jp-footer-text:#E4F1EE; --jp-footer-muted:#93ABA5; --jp-footer-line:rgba(228,241,238,.12);
+  --jp-shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --jp-shadow-md:0 10px 28px rgba(0,0,0,.4);
+  --jp-focus:#3CC2AB;
+  color-scheme:dark;
+}

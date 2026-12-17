@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JagaPekerja — Informasi perlindungan pekerja BPJS Ketenagakerjaan</title>
-<meta name="description" content="JagaPekerja: pusat informasi perlindungan pekerja melalui BPJS Ketenagakerjaan. Kenali program dan segmen peserta, hitung perkiraan iuran, ikuti panduan daftar dan klaim, tutorial SIPP dan JMO, formulir, peraturan, serta konsultasi langsung dan kantor cabang.">
-<meta name="theme-color" content="#0D9488">
+<meta name="description" content="JagaPekerja: cari kebutuhan Anda seputar BPJS Ketenagakerjaan, hitung perkiraan iuran, ikuti Panduan SIPP, atau minta dihubungi petugas.">
+<meta name="theme-color" content="#087F73">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JagaPekerja">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="JagaPekerja — Informasi perlindungan pekerja BPJS Ketenagakerjaan">
+<meta property="og:description" content="JagaPekerja: cari kebutuhan Anda seputar BPJS Ketenagakerjaan, hitung perkiraan iuran, ikuti Panduan SIPP, atau minta dihubungi petugas.">
+<meta property="og:url" content="https://hibahtiar.github.io/jaga-pekerja/">
+<meta property="og:image" content="https://hibahtiar.github.io/jaga-pekerja/assets/img/og/beranda.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JagaPekerja — panduan perlindungan pekerja">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/brand/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
@@ -14,29 +25,35 @@
 <meta name="apple-mobile-web-app-title" content="JagaPekerja">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body data-page="home">
+<body data-page="home" data-sh-nohelp>
 <header data-sh-header></header>
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site.js"></script>
 
 <main class="sh-page" id="main">
-  <section class="sh-hero" data-art="beranda" aria-labelledby="heroTitle">
-    <div class="sh-kicker">JagaPekerja · informasi perlindungan pekerja</div>
-    <h1 class="sh-h1" id="heroTitle">Ada yang bisa kami bantu?</h1>
-    <p class="sh-lead">Informasi perlindungan pekerja melalui BPJS Ketenagakerjaan: program, cara daftar, iuran, dan klaim. Ketik kebutuhan Anda dengan bahasa sehari-hari, atau pilih tombol di bawah.</p>
+  <section class="sh-hero" aria-labelledby="heroTitle">
+    <div class="sh-hero-text">
+      <span class="sh-capsule">Panduan perlindungan pekerja</span>
+      <h1 class="sh-h1" id="heroTitle">Ada yang bisa kami bantu?</h1>
+      <p class="sh-lead">Ketik kebutuhan Anda dengan bahasa sehari-hari.</p>
 
-    <div class="sh-hero-search" id="heroSearch">
-      <form class="sh-search" id="homeSearch" role="search" action="index.html" method="get">
-        <svg class="sh-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-        <label class="sh-sr" for="searchInput">Cari informasi, layanan, jenis usaha, atau pekerjaan</label>
-        <input id="searchInput" name="q" type="search" data-sh-inline-search autocomplete="off" enterkeyhint="search" placeholder="Contoh: cairkan JHT, daftar ojol">
-        <button type="button" class="sh-clear" hidden aria-label="Hapus teks"><svg class="sh-i sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <button type="button" class="sh-mic" hidden aria-label="Cari dengan suara" aria-pressed="false"><svg class="sh-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-        <button type="submit" class="sh-go">Cari</button>
-      </form>
-      <div class="sh-listen" id="heroListen">Mendengarkan… silakan bicara.</div>
-      <div id="results" aria-live="polite"></div>
-      <div class="sh-chips" id="heroChips" aria-label="Pencarian populer"></div>
+      <div class="sh-hero-search" id="heroSearch">
+        <form class="sh-search" id="homeSearch" role="search" action="index.html" method="get">
+          <svg class="sh-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <label class="sh-sr" for="searchInput">Cari informasi, layanan, jenis usaha, atau pekerjaan</label>
+          <input id="searchInput" name="q" type="search" data-sh-inline-search autocomplete="off" enterkeyhint="search" placeholder="Contoh: cairkan JHT, daftar ojol">
+          <button type="button" class="sh-clear" hidden aria-label="Hapus teks"><svg class="sh-i sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button type="button" class="sh-mic" hidden aria-label="Cari dengan suara" aria-pressed="false"><svg class="sh-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+          <button type="submit" class="sh-go">Cari</button>
+        </form>
+        <div class="sh-listen" id="heroListen">Mendengarkan… silakan bicara.</div>
+        <div id="results" aria-live="polite"></div>
+        <div class="sh-chips" id="heroChips" aria-label="Pencarian populer"></div>
+      </div>
+    </div>
+    <div class="sh-hero-art" aria-hidden="true">
+      <img src="assets/img/ilustrasi-v7/hero-pekerja.webp" alt="" width="900" height="866" loading="lazy" decoding="async">
+      <span class="sh-pita"><i></i><i></i></span>
     </div>
   </section>
 
@@ -46,10 +63,9 @@
 </main>
 
 <footer data-sh-footer></footer>
-<!-- Isi beranda: data/program.js (segmen & program), data/layanan.js (pencarian) -->
+<!-- Isi beranda: data/layanan.js (pencarian & kartu jawaban) -->
 <script src="data/layanan.js"></script>
 <script src="data/bpu-pekerjaan.js"></script>
-<script src="data/program.js"></script>
 <script src="assets/js/site-search.js"></script>
 <script src="assets/js/pages.js"></script>
 </body>

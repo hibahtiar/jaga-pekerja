@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulasi Penerima Upah & Jasa Konstruksi · JagaPekerja</title>
 <meta name="description" content="Cari jenis usaha, temukan kelompok risiko JKK, lalu hitung iuran perusahaan atau proyek jasa konstruksi.">
-<meta name="theme-color" content="#0D9488">
+<meta name="theme-color" content="#087F73">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JagaPekerja">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Simulasi Penerima Upah & Jasa Konstruksi · JagaPekerja">
+<meta property="og:description" content="Cari jenis usaha, temukan kelompok risiko JKK, lalu hitung iuran perusahaan atau proyek jasa konstruksi.">
+<meta property="og:url" content="https://hibahtiar.github.io/jaga-pekerja/simulasi-pu.html">
+<meta property="og:image" content="https://hibahtiar.github.io/jaga-pekerja/assets/img/og/hitung-iuran.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JagaPekerja — panduan perlindungan pekerja">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/img/brand/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
@@ -20,93 +31,93 @@
 .searchbox{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .searchwrap{position:relative;flex:1;min-width:250px}
 .examples{margin-top:12px;color:var(--muted);font-size:14px}
-.examples button{padding:0;background:none;color:var(--primary);font-weight:700;box-shadow:none;margin:0 2px}
-.suggestbox{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);z-index:30;overflow-y:auto;max-height:230px;display:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-.suggestitem{width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px;font-weight:700;color:var(--ink);box-shadow:none}
+.examples button{padding:0;background:none;color:var(--primary-700);font-weight:700;box-shadow:none;margin:0 2px}
+.suggestbox{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-card);z-index:30;overflow-y:auto;max-height:230px;display:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.suggestitem{width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px;font-weight:700;color:var(--ink);box-shadow:none}
 .suggestitem:last-child{border-bottom:0}
 .suggestitem:hover,.suggestitem:focus,.suggestitem:active,.suggestitem.active{background:var(--primary2);outline:none}
-.suggestitem mark{background:none;color:var(--primary);font-weight:900}
+.suggestitem mark{background:none;color:var(--primary-700);font-weight:700}
 .suggestsub{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:3px}
-.question{border-left:4px solid var(--brand)}
+.question{border-left:4px solid var(--primary)}
 .options{display:grid;gap:10px;margin-top:14px}
-.option{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);padding:14px 15px;box-shadow:none}
-.option:hover{border-color:var(--brand)}
-.option span{display:block;font-weight:800;line-height:1.4}
+.option{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);padding:14px 15px;box-shadow:none}
+.option:hover{border-color:var(--primary)}
+.option span{display:block;font-weight:700;line-height:1.4}
 .option small{display:block;margin-top:4px;color:var(--muted);font-weight:500;font-size:12.5px}
-.title{font-size:19px;font-weight:800;font-family:var(--font-heading)}
+.title{font-size:19px;font-weight:700;font-family:var(--font-heading)}
 .banner-note{margin-top:6px;font-size:12.5px;color:var(--warn);font-weight:600}
 .branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.branch-card{border:1.5px solid var(--line);border-radius:18px;padding:18px;background:#fff;text-align:left;box-shadow:var(--shadow-sm)}
+.branch-card{border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--card);text-align:left;box-shadow:var(--shadow-sm)}
 .branch-card strong{display:block;font-size:17px;margin-bottom:7px}
 .branch-card span{display:block;color:var(--muted);font-size:13.5px;line-height:1.5;font-weight:500}
-.branch-card:hover{border-color:var(--brand);background:var(--primary-50);transform:translateY(-2px)}
+.branch-card:hover{border-color:var(--primary);background:var(--primary-50);transform:translateY(-2px)}
 @media(max-width:650px){
   .searchbox>.primary{width:100%}
   .branch-grid{grid-template-columns:1fr}
 }
 /* Business Finder */
 .finder-results{margin-top:24px}
-.res-head{border-radius:16px;padding:13px 15px;margin:0 0 12px;font-size:13.5px;line-height:1.5;border:1px solid var(--line);background:#fff}
+.res-head{border-radius:12px;padding:13px 15px;margin:0 0 12px;font-size:13.5px;line-height:1.5;border:1px solid var(--line);background:var(--card)}
 .res-head strong{display:block;font-size:15px;margin-bottom:2px}
 .res-head span{color:var(--muted)}
 .res-head.ok{background:var(--primary2);border-color:var(--line2)}.res-head.ok strong{color:var(--primary-700)}
 .res-head.warn{background:var(--warnbg);border-color:var(--warnline)}.res-head.warn strong{color:var(--warn)}
 .bcard-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .badge.alt{background:var(--soft);color:var(--muted)}
-.gchip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:5px 9px;border:1px solid transparent;line-height:1.2}
-.gchip.g1{background:#E4F4F1;color:#07675F;border-color:#BFE3DB}
+.gchip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px;border:1px solid transparent;line-height:1.2}
+.gchip.g1{background:var(--okbg);color:var(--jp-ok);border-color:var(--line2)}
 .gchip.g2{background:#EEF5E4;color:#3F6212;border-color:#D9E8C4}
-.gchip.g3{background:#FFF4C7;color:#7A5A00;border-color:#EFD98A}
+.gchip.g3{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
 .gchip.g4{background:#FDEEDC;color:#8A4B08;border-color:#F3D2AC}
 .gchip.g5{background:#FBE6E3;color:#9B2C1F;border-color:#F1C4BD}
 .bname{font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
 .bex{font-size:13.5px;color:var(--muted);line-height:1.5}
 .bmatch{font-size:13px;margin-top:8px}
-.binfer{margin-top:10px;font-size:13px;line-height:1.5;background:var(--warnbg);border:1px solid var(--warnline);color:#5F4700;border-radius:12px;padding:9px 11px}
+.binfer{margin-top:10px;font-size:13px;line-height:1.5;background:var(--warnbg);border:1px solid var(--warnline);color:var(--ink);border-radius:10px;padding:9px 11px}
 .binfer.soft{background:var(--surface-muted);border-color:var(--line);color:var(--muted)}
 .bcard .full{margin-top:14px}
 .bcard.main{border-color:var(--line2);box-shadow:var(--shadow-card)}
 .alt-box{margin-top:6px}
-.alt-box>summary{cursor:pointer;font-weight:800;color:var(--primary);font-size:14px;padding:10px 2px;list-style:none}
+.alt-box>summary{cursor:pointer;font-weight:700;color:var(--primary-700);font-size:14px;padding:10px 2px;list-style:none}
 .alt-box>summary::-webkit-details-marker{display:none}
 .alt-box>summary:before{content:'+ '}.alt-box[open]>summary:before{content:'– '}
-.q-kicker{font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+.q-kicker{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary-700);margin-bottom:6px}
 .q-note{margin-top:12px}
-.hint{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line2);border-left:4px solid var(--brand);background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:12px;font-size:13.5px;line-height:1.5}
+.hint{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line2);border-left:4px solid var(--primary);background:var(--card);border-radius:10px;padding:13px 15px;margin-bottom:12px;font-size:13.5px;line-height:1.5}
 .hint span{color:var(--muted)}
-.hint .hint-cta,.hint button{align-self:flex-start;font-weight:800;color:var(--primary);text-decoration:none;font-size:13.5px}
+.hint .hint-cta,.hint button{align-self:flex-start;font-weight:700;color:var(--primary-700);text-decoration:none;font-size:13.5px}
 .hint button{padding:9px 12px}
-.tip{border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.5;color:var(--muted);background:var(--surface-muted)}
+.tip{border:1px dashed var(--line2);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.5;color:var(--muted);background:var(--surface-muted)}
 .tip strong{color:var(--ink)}
 .fix-note{font-size:13px;color:var(--muted);margin-bottom:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:13px;color:var(--primary);box-shadow:none}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:13px;color:var(--primary-700);box-shadow:none}
 .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.linkbtn{background:none;color:var(--primary);padding:6px 0;font-size:14px;border-radius:0;box-shadow:none}
-.browse-box{margin-top:24px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
-.browse-box>summary{cursor:pointer;padding:15px 16px;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.linkbtn{background:none;color:var(--primary-700);padding:6px 0;font-size:14px;border-radius:0;box-shadow:none}
+.browse-box{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.browse-box>summary{cursor:pointer;padding:15px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
 .browse-box>summary::-webkit-details-marker{display:none}
 .browse-box>summary:after{content:'+';color:var(--brand);font-size:22px;line-height:1;transition:transform .25s var(--ease)}.browse-box[open]>summary:after{transform:rotate(45deg)}
 .sector-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
-.sector{text-align:left;background:var(--surface-muted);border:1px solid var(--line);padding:12px;border-radius:13px;font-weight:700;font-size:13px;color:var(--ink);line-height:1.35;box-shadow:none}
+.sector{text-align:left;background:var(--surface-muted);border:1px solid var(--line);padding:12px;border-radius:8px;font-weight:700;font-size:13px;color:var(--ink);line-height:1.35;box-shadow:none}
 .sector small{display:block;color:var(--muted);font-weight:500;margin-top:3px;font-size:11.5px}
-.sector.active{border-color:var(--brand);background:var(--primary2)}
+.sector.active{border-color:var(--primary);background:var(--primary2)}
 #browseList{padding:0 14px}
 #browseList:not(:empty){padding-bottom:14px}
 .browse-head{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .brow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .brow-main{min-width:0}
-.brow-name{font-weight:800;font-size:14px;line-height:1.35}
+.brow-name{font-weight:700;font-size:14px;line-height:1.35}
 .brow-ex{font-size:12.5px;color:var(--muted);margin:3px 0 6px}
 .brow button{padding:10px 14px;flex:0 0 auto}
 /* mode kurator (?kurator=1) */
-.kurator{margin-top:30px;border:1px dashed var(--line2);border-radius:18px;padding:16px;background:var(--surface-muted);font-size:13px}
+.kurator{margin-top:30px;border:1px dashed var(--line2);border-radius:12px;padding:16px;background:var(--surface-muted);font-size:13px}
 .k-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.k-head span{color:var(--muted)}
 .kstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kstat div{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.kstat div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
 .kstat span{display:block;font-size:11px;color:var(--muted)}.kstat b{font-size:18px}
 .k-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.k-actions button{padding:10px 12px;font-size:13px}
-.k-sub{font-weight:800;margin:16px 0 6px}
+.k-sub{font-weight:700;margin:16px 0 6px}
 .ktable{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .ktable th,.ktable td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
 .ktable tr.kmiss td{background:#FFF5F3}
@@ -132,14 +143,14 @@
 
   <section id="finderView" class="sim-view">
     <div class="sim-head" data-art="pu">
-    <div class="eyebrow">Simulasi · Penerima Upah</div>
+    <div class="eyebrow">Hitung iuran · Penerima Upah</div>
     <h1>Cari jenis usaha, lalu hitung iurannya</h1>
-    <div class="lead">Ketik usaha Anda dengan bahasa sehari-hari, misalnya <b>warung kopi</b>, <b>bengkel las</b>, atau <b>toko bangunan</b>. Kelompok risiko JKK yang ditemukan akan diteruskan ke simulator PU.</div>
-    <div class="seg-switch"><a href="segmen-pu.html">Tentang segmen Penerima Upah</a> · Pekerja mandiri? <a href="simulasi-bpu.html">Simulasi BPU</a> · Bekerja ke luar negeri? <a href="simulasi-pmi.html">Simulasi PMI</a> · <a href="simulasi.html">Pilih segmen</a></div>
-    <div class="sim-help" data-sim-help>Bingung menentukan jenis usaha? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan menentukan jenis usaha (simulasi PU)">Konsultasi Langsung</button>, kami yang menghubungi.</div>
+    <div class="lead">Ketik usaha Anda, misalnya <b>warung kopi</b> atau <b>bengkel las</b>.</div>
+    <div class="seg-switch"><a href="simulasi.html">Ganti segmen</a> · <a href="program.html">Info program</a></div>
+    <div class="sim-help" data-sim-help>Bingung jenis usahanya? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan menentukan jenis usaha (simulasi PU)">Minta dihubungi</button></div>
     </div>
 
-    <div class="searchbox" role="search" data-fab-avoid>
+    <div class="searchbox" role="search">
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Contoh: warung kopi" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
           aria-label="Jenis usaha" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
@@ -156,7 +167,7 @@
     </div>
 
     <div id="finderResults" class="finder-results" aria-live="polite">
-      <div class="card note">Masukkan jenis usaha untuk memulai. Pencarian memahami singkatan, salah ketik ringan, dan istilah sehari-hari.</div>
+      <div class="card note">Ketik jenis usaha untuk memulai. Singkatan dan salah ketik ringan tetap dikenali.</div>
     </div>
 
     <details id="browseBox" class="browse-box">
@@ -173,8 +184,8 @@
     <div class="sim-top">
       <div class="eyebrow">Simulator Penerima Upah</div>
       <h1>Hitung iuran perusahaan</h1>
-      <div class="lead">Tiga langkah singkat. Perkiraan iuran langsung berubah saat Anda mengisi.</div>
-      <div class="sim-help" data-sim-help>Ragu soal skala usaha atau nilai upah? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan mengisi simulasi PU">Konsultasi Langsung</button>, kami yang menghubungi.</div>
+      <div class="lead">Tiga langkah. Perkiraan berubah saat Anda mengisi.</div>
+      <div class="sim-help" data-sim-help>Ragu skala usaha atau upahnya? <button type="button" class="sh-linkbtn" data-sh-konsul="Bantuan mengisi simulasi PU">Minta dihubungi</button></div>
     </div>
 
     <div id="businessBanner" class="biz-card"></div>
@@ -200,22 +211,33 @@
     </div>
 
     <div class="card">
-      <div class="section-title"><span class="num">2</span><div>Upah sebulan &amp; jumlah pekerja<small>Semua pekerja dihitung dengan upah yang sama</small></div></div>
+      <div class="section-title"><span class="num">2</span><div>Upah sebulan &amp; jumlah pekerja<small id="wageSub">Satu upah untuk semua pekerja</small></div></div>
+      <div id="wageField">
       <label for="wage" class="lbl">Upah <u>sebulan</u> per pekerja <span class="unit-flag">per bulan</span></label>
       <div class="money" id="wageBox"><span class="pre">Rp</span><input id="wage" inputmode="numeric" autocomplete="off" placeholder="4.000.000" aria-describedby="wageHelp" oninput="formatLiveWage();clearErr('wage');checkWageMin(false);puLive()" onblur="checkWageMin(false)"><span class="suf">/ bulan</span></div>
       <div id="wageError" class="error-msg">Masukkan upah sebulan per pekerja.</div>
       <div id="wageMin" class="min-note hidden" role="status"></div>
-      <div class="helper" id="wageHelp"><b>Bukan upah harian.</b> Isi upah satu bulan penuh yang menjadi dasar iuran (upah pokok + tunjangan tetap). Dibayar harian? Kalikan dengan jumlah hari kerja sebulan, misalnya Rp100.000 × 26 hari = Rp2.600.000.</div>
+      <div class="helper" id="wageHelp"><b>Upah sebulan</b> (upah pokok + tunjangan tetap). Dibayar harian? Contoh: Rp100.000 × 26 hari = Rp2.600.000.</div>
+      </div>
 
       <div class="count-row">
         <label>Berapa pekerja yang dihitung?</label>
-        <div class="pillset two" role="radiogroup" aria-label="Jumlah pekerja">
+        <div class="pillset three" role="radiogroup" aria-label="Jumlah pekerja">
           <label class="pill"><input type="radio" name="countMode" value="single" checked onchange="updateCountMode()"><span><b>1 pekerja</b><small>Rincian per orang</small></span></label>
           <label class="pill"><input type="radio" name="countMode" value="multiple" onchange="updateCountMode()"><span><b>Beberapa</b><small>Upah sama</small></span></label>
+          <label class="pill"><input type="radio" name="countMode" value="rows" onchange="updateCountMode()"><span><b>Upah berbeda</b><small>Per kelompok</small></span></label>
         </div>
         <div id="workersWrap" class="stepper-wrap hidden">
           <label for="workers">Jumlah pekerja</label>
           <div class="stepper"><button type="button" data-stepper="-1" aria-label="Kurangi jumlah pekerja">−</button><input id="workers" type="number" min="2" step="1" value="2" inputmode="numeric" oninput="puLive()"><button type="button" data-stepper="1" aria-label="Tambah jumlah pekerja">+</button></div>
+        </div>
+        <div id="rowsWrap" class="rows-wrap hidden">
+          <div class="rows-head" aria-hidden="true"><span>Upah sebulan per orang</span><span>Jumlah orang</span></div>
+          <div id="wageRows"></div>
+          <div id="rowsError" class="error-msg">Isi upah sebulan di setiap baris.</div>
+          <div id="rowsMin" class="min-note hidden" role="status"></div>
+          <button type="button" class="rows-add" id="rowsAdd">+ Tambah kelompok upah</button>
+          <div class="helper">Tanpa nama karyawan. Contoh: 3 orang Rp2.500.000 dan 1 orang Rp4.000.000.</div>
         </div>
       </div>
     </div>
@@ -235,6 +257,7 @@
       <strong class="live-amt is-empty" id="puLiveAmt">Isi upah sebulan</strong>
       <span class="live-sub" id="puLiveSub">Perkiraan muncul otomatis. Minimal Rp1.500.000 per bulan.</span>
       <div class="live-split" id="puLiveSplit"></div>
+      <div class="live-cmp" id="puLiveCmp" aria-label="Bandingkan skala usaha"></div>
       <button type="button" class="go" onclick="calculate()">Lihat rincian lengkap →</button>
       <div class="live-note">Perkiraan, bukan tagihan resmi. JKP tidak menambah iuran.</div>
     </div>
@@ -246,7 +269,7 @@
     <div class="sim-head" data-art="jakon">
     <div class="eyebrow">Konteks konstruksi</div>
     <h1>Yang ingin Anda hitung yang mana?</h1>
-    <div class="lead" style="margin-bottom:0">Kegiatan konstruksi bisa masuk ke dua jalur berbeda. Pilih konteks tenaga kerja yang ingin dihitung.</div>
+    <div class="lead" style="margin-bottom:0">Konstruksi punya dua jalur. Pilih yang sesuai.</div>
     </div>
 
     <details class="legal-box" style="margin-bottom:14px">
@@ -279,7 +302,7 @@
     <button type="button" class="backbtn" onclick="showView('constructionGate')">← Kembali</button>
     <div class="eyebrow">Simulator Jasa Konstruksi</div>
     <h1>Hitung iuran proyek konstruksi</h1>
-    <div class="lead">Pilih dasar perhitungan yang tersedia pada proyek. Simulator ini menghitung JKK dan JKM untuk kepesertaan Jasa Konstruksi.</div>
+    <div class="lead">Hitung JKK dan JKM proyek dari nilai kontrak atau total upah.</div>
 
     <div class="card">
       <div class="section-title"><span class="num">1</span><div>Dasar perhitungan<small>Pilih yang datanya tersedia pada proyek</small></div></div>
@@ -384,13 +407,14 @@
       </details>
 
     <div class="next-panel">
-      <h3>Ingin mendaftarkan proyek?</h3>
-      <p>Lanjutkan ke E‑Jakon resmi, atau minta dihubungi petugas lewat Konsultasi Langsung bila perlu bantuan proses pendaftaran.</p>
-      <div class="next-grid">
-        <a class="go" data-link="ejakon" href="https://ejakon.bpjsketenagakerjaan.go.id/" target="_blank" rel="noopener noreferrer">Buka E‑Jakon resmi ↗</a>
-        <button type="button" class="chat" onclick="openWhatsApp('jakon')">Konsultasi Langsung</button>
-      </div>
-      <div class="next-note">Pendaftaran dan transaksi tetap dilakukan melalui kanal resmi BPJS Ketenagakerjaan.</div>
+      <h3>Langkah berikutnya</h3>
+      <ol class="next-steps">
+        <li><a data-link="ejakon" href="https://ejakon.bpjsketenagakerjaan.go.id/" target="_blank" rel="noopener noreferrer"><b>Daftarkan proyek di E‑Jakon ↗</b><small>Kanal resmi untuk proyek Jasa Konstruksi</small></a></li>
+        <li><a data-link="ejakonKuitansi" href="https://ejakon.bpjsketenagakerjaan.go.id/cek-kuitansi" target="_blank" rel="noopener noreferrer"><b>Cek dan cetak kuitansi ↗</b><small>Setelah iuran proyek dibayar</small></a></li>
+        <li><a href="simulasi-pu.html"><b>Karyawan tetap perusahaan?</b><small>Hitung sebagai Penerima Upah</small></a></li>
+      </ol>
+      <div class="next-grid one"><button type="button" class="chat" onclick="openWhatsApp('jakon')">Konsultasi Langsung</button></div>
+      <div class="next-note">Pendaftaran dan transaksi hanya lewat kanal resmi BPJS Ketenagakerjaan.</div>
     </div>
   </section>
 
@@ -444,18 +468,20 @@
       </details>
 
     <div class="next-panel">
-      <h3>Sudah siap? Lanjutkan bersama Petugas BPJS Ketenagakerjaan.</h3>
-      <p>Tinggalkan nomor HP lewat Konsultasi Langsung: petugas membantu pendaftaran, administrasi perusahaan, atau pertanyaan lanjutan. Ringkasan simulasi ini ikut terkirim, tanpa data pribadi.</p>
-      <div class="next-grid">
-        <a class="go" data-link="daftarPu" href="https://www.bpjsketenagakerjaan.go.id/cara-mendaftar-jadi-peserta.html" target="_blank" rel="noopener noreferrer">Daftar melalui kanal resmi ↗</a>
-        <button type="button" class="chat" onclick="openWhatsApp('pu')">Konsultasi Langsung</button>
-      </div>
-      <div class="next-note">Website tidak meminta NIK, OTP, kata sandi, atau pembayaran.</div>
+      <h3>Langkah berikutnya</h3>
+      <ol class="next-steps">
+        <li><a data-link="daftarPu" href="https://www.bpjsketenagakerjaan.go.id/cara-mendaftar-jadi-peserta.html" target="_blank" rel="noopener noreferrer"><b>Daftarkan usaha ↗</b><small>Kanal resmi BPJS Ketenagakerjaan</small></a></li>
+        <li><a href="sipp/index.html#t-buat-akun"><b>Buat akun SIPP</b><small>Panduan SIPP langkah demi langkah</small></a></li>
+        <li><a href="sipp/index.html#t-karyawan-masuk"><b>Daftarkan karyawan</b><small>Panduan SIPP: karyawan masuk</small></a></li>
+        <li><a href="simulasi.html#bayar-iuran"><b>Bayar iuran</b><small>Kode iuran dan QRIS</small></a></li>
+      </ol>
+      <div class="next-grid one"><button type="button" class="chat" onclick="openWhatsApp('pu')">Konsultasi Langsung</button></div>
+      <div class="next-note">Ringkasan simulasi ikut terkirim saat Konsultasi, tanpa data pribadi. Website tidak meminta NIK, OTP, kata sandi, atau pembayaran.</div>
     </div>
   </section>
 
   <div class="page-footnote">
-    Prototype edukasi. Hasil pencarian jenis usaha merupakan alat bantu identifikasi, bukan penetapan resmi klasifikasi/kode. Kamus kata kunci v0.3.0 berstatus draf dan perlu ditinjau petugas. Nilai simulasi merupakan estimasi dan harus diverifikasi kembali terhadap ketentuan yang berlaku sebelum produksi.
+    Hasil pencarian jenis usaha adalah alat bantu, bukan penetapan resmi kelompok risiko. Nilai simulasi adalah perkiraan.
   </div>
 </div>
 
@@ -750,7 +776,11 @@ function bindFinder(){
   const v0=PARAMS.get('view');
   if(v0==='konstruksi'){showView('constructionGate');}
   else if(v0==='jakon'){openJakon();}
-  else if(id0&&eng.byId(id0)){lastQuery='';renderSelected(id0,{why:'Dibuka dari tautan langsung.'});}
+  else if(id0&&eng.byId(id0)){
+    lastQuery='';
+    if(PREFILL.upah>0||PREFILL.tk>0||PREFILL.baris.length){PREFILL.done=true;prefillSim(id0,PREFILL.upah,PREFILL.tk,PREFILL.baris);}
+    else renderSelected(id0,{why:'Dibuka dari tautan langsung.'});
+  }
   else if(q0){runSearch(q0);}
 }
 /* UI:END */
@@ -784,7 +814,15 @@ function getCountMode(){
 function updateCountMode(){
   const mode=getCountMode();
   const wrap=document.getElementById('workersWrap');
-  if(mode==='multiple'){
+  const rows=mode==='rows';
+  document.getElementById('wageField').classList.toggle('hidden',rows);
+  document.getElementById('rowsWrap').classList.toggle('hidden',!rows);
+  document.getElementById('wageSub').textContent=rows?'Upah berbeda: isi per kelompok upah':'Satu upah untuk semua pekerja';
+  if(rows){
+    wrap.classList.add('hidden');
+    if(!ROWS.length){const w=parseMoney(document.getElementById('wage').value);ROWS=[{upah:w,n:Math.max(1,parseInt(document.getElementById('workers').value||'1',10)||1)},{upah:0,n:1}];}
+    renderRows();
+  }else if(mode==='multiple'){
     wrap.classList.remove('hidden');
     const w=document.getElementById('workers');
     if(parseInt(w.value||'0',10)<2)w.value=2;
@@ -809,7 +847,12 @@ function startSimulator(id){
   selectedViaInferred=!!(cand&&cand.viaInferred);
   showView('sim');
   applyScaleRules();
+  /* simulasi-pu.html?q=…&upah=…&tk=… : isian dari pencarian dipakai sekali, setelah jenis usaha dipilih */
+  if(!PREFILL.done&&(PREFILL.upah>0||PREFILL.tk>0||PREFILL.baris.length)){PREFILL.done=true;prefillSim(null,PREFILL.upah,PREFILL.tk,PREFILL.baris);}
 }
+/* baris=2500000x3,4000000x1 → upah berbeda per kelompok */
+function parseBaris(v){return String(v||'').split(',').map(x=>{const m=x.trim().match(/^(\d{4,12})x(\d{1,4})$/i);return m?{upah:+m[1],n:Math.max(1,+m[2])}:null;}).filter(Boolean).slice(0,10);}
+const PREFILL={upah:parseInt(PARAMS.get('upah')||'',10)||0,tk:parseInt(PARAMS.get('tk')||'',10)||0,baris:parseBaris(PARAMS.get('baris')),done:false};
 function showView(view){
   const views={
     finder:document.getElementById('finderView'),
@@ -827,6 +870,29 @@ function showView(view){
 }
 function goBackToFinder(){showView('finder')}
 function goBackToSimulator(){showView('sim')}
+/* Tautan dari pencarian berangka: simulasi-pu.html?id=<jenis usaha>&upah=<Rp sebulan>&tk=<jumlah pekerja>
+   atau &baris=<upah>x<orang>,<upah>x<orang> untuk upah berbeda */
+function prefillSim(id,upah,tk,baris){
+  if(id)startSimulator(id);
+  if(baris&&baris.length){
+    const m=document.querySelector('input[name="countMode"][value="rows"]');m.checked=true;
+    ROWS=baris.map(r=>({upah:r.upah,n:r.n}));updateCountMode();rowsMinCheck();
+    const b=document.getElementById('businessBanner');
+    if(b)b.insertAdjacentHTML('beforeend','<div class="banner-note">Upah per kelompok diisi dari tautan. Periksa skala usaha di langkah 1.</div>');
+    syncPills(document.getElementById('simView'));puLive();return;
+  }
+  if(upah>0){const w=document.getElementById('wage');w.value=String(upah);formatLiveWage();checkWageMin(false);}
+  if(tk>0){
+    const m=document.querySelector('input[name="countMode"][value="'+(tk>1?'multiple':'single')+'"]');
+    if(m){m.checked=true;updateCountMode();}
+    if(tk>1)document.getElementById('workers').value=Math.min(9999,tk);
+  }
+  const isi=[upah>0?'upah':'',tk>0?'jumlah pekerja':''].filter(Boolean).join(' dan ');
+  const b=document.getElementById('businessBanner');
+  if(b&&isi)b.insertAdjacentHTML('beforeend','<div class="banner-note">'+isi.charAt(0).toUpperCase()+isi.slice(1)+' diisi dari pencarian. Periksa skala usaha di langkah 1.</div>');
+  syncPills(document.getElementById('simView'));
+  puLive();
+}
 function rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Math.round(n))}
 function parseMoney(v){return Number(String(v).replace(/[^\d]/g,''))||0}
 function formatLiveWage(){const el=document.getElementById('wage'),n=parseMoney(el.value);if(n)el.value=new Intl.NumberFormat('id-ID').format(n)}
@@ -945,7 +1011,7 @@ function calculateJakon(){
   const model={
     kode:'Jakon',segmen:'Jasa Konstruksi',berkas:'simulasi-iuran-jakon',
     label:'Total iuran JKK + JKM',total:jkk+jkm,sub,
-    split:[{label:'JKK',nilai:jkk},{label:'JKM',nilai:jkm}],
+    split:[{label:'JKK',nilai:jkk},{label:'JKM',nilai:jkm}],splitJudul:'Per program',
     masukan,
     program:[
       {kode:'JKK',nama:'Jaminan Kecelakaan Kerja',ket:contract?'Tarif progresif per lapisan nilai proyek (0,21% s.d. 0,09%)':'1,74% dari total upah sebulan',nilai:jkk,unit},
@@ -962,12 +1028,13 @@ function calculateJakon(){
   showView('jakonResult');
 }
 
-/* hitung tanpa menampilkan (dipakai perkiraan langsung & tombol rincian) */
-function computePu(wage,workers){
+/* hitung tanpa menampilkan (dipakai perkiraan langsung & tombol rincian).
+   opt {jht, jp} opsional: dipakai perbandingan skala usaha; tanpa opt mengikuti sakelar di layar. */
+function computePu(wage,workers,opt){
   const riskGroup=document.getElementById('risk').value;
   const risk=CONFIG.riskRates[riskGroup];
-  const useJht=document.getElementById('jht').checked;
-  const useJp=document.getElementById('jp').checked;
+  const useJht=opt&&('jht' in opt)?opt.jht:document.getElementById('jht').checked;
+  const useJp=opt&&('jp' in opt)?opt.jp:document.getElementById('jp').checked;
   const per=[];
 
   const jkk=wage*risk.rate;
@@ -997,7 +1064,76 @@ function computePu(wage,workers){
   return {wage,workers,per,employerPerPerson,workerPerPerson,risk,riskGroup,useJp,jkpGov,jkpRecomp};
 }
 function puWorkers(){return getCountMode()==='single'?1:Math.max(2,parseInt(document.getElementById('workers').value||'2',10));}
+
+/* ---------- upah berbeda per karyawan: baris "upah × jumlah orang", tanpa nama ---------- */
+let ROWS=[];
+const fmtNum=n=>n?new Intl.NumberFormat('id-ID').format(n):'';
+function renderRows(){
+  const box=document.getElementById('wageRows');
+  box.innerHTML=ROWS.map((r,i)=>`<div class="wrow" data-i="${i}">
+    <div class="money sm"><span class="pre">Rp</span><input inputmode="numeric" autocomplete="off" data-r="upah" value="${fmtNum(r.upah)}" placeholder="3.000.000" aria-label="Upah sebulan per orang, kelompok ${i+1}"></div>
+    <span class="wrow-x" aria-hidden="true">×</span>
+    <div class="stepper sm"><button type="button" data-r="kurang" aria-label="Kurangi jumlah orang, kelompok ${i+1}">−</button><input type="number" min="1" step="1" inputmode="numeric" data-r="n" value="${r.n}" aria-label="Jumlah orang, kelompok ${i+1}"><button type="button" data-r="tambah" aria-label="Tambah jumlah orang, kelompok ${i+1}">+</button></div>
+    ${ROWS.length>1?`<button type="button" class="wrow-del" data-r="hapus" aria-label="Hapus kelompok ${i+1}">×</button>`:'<span></span>'}
+  </div>`).join('');
+  document.getElementById('rowsAdd').disabled=ROWS.length>=10;
+}
+function validRows(){return ROWS.filter(r=>r.upah>0&&r.n>0);}
+/* jumlah semua kelompok upah: total per program, perusahaan, pekerja */
+function computePuRows(rows,opt){
+  const res=rows.map(r=>({upah:r.upah,n:r.n,c:computePu(r.upah,r.n,opt)}));
+  const prog={};let employer=0,worker=0,n=0,jkp=0;
+  res.forEach(x=>{
+    n+=x.n;employer+=x.c.employerPerPerson*x.n;worker+=x.c.workerPerPerson*x.n;jkp+=(x.c.jkpGov+x.c.jkpRecomp)*x.n;
+    x.c.per.forEach(p=>{const k=p[0];if(!prog[k])prog[k]={kode:k,e:0,w:0,t:0,rate:p[4]};prog[k].e+=p[1]*x.n;prog[k].w+=p[2]*x.n;prog[k].t+=p[3]*x.n;});
+  });
+  const c0=res.length?res[0].c:computePu(0,1,opt);
+  return {mode:'rows',rows:res,n,employer,worker,total:employer+worker,prog:Object.values(prog),jkp,
+    risk:c0.risk,riskGroup:c0.riskGroup,useJp:c0.useJp,overJp:c0.useJp&&res.some(x=>x.upah>CONFIG.jpCeiling)};
+}
+function rowsMinCheck(){
+  const box=document.getElementById('rowsMin'),low=CONFIG.minWage?validRows().filter(r=>r.upah<CONFIG.minWage):[];
+  box.classList.toggle('hidden',!low.length);
+  if(low.length)box.innerHTML=minNoteHtml(low[0].upah,'Upah');
+  return !low.length;
+}
+(function(){
+  const box=document.getElementById('wageRows');
+  box.addEventListener('input',e=>{
+    const el=e.target,row=el.closest('.wrow');if(!row)return;const r=ROWS[+row.dataset.i];
+    if(el.dataset.r==='upah'){r.upah=parseMoney(el.value);el.value=fmtNum(r.upah);document.getElementById('rowsError').classList.remove('show');rowsMinCheck();}
+    if(el.dataset.r==='n'){r.n=Math.max(0,Math.min(9999,parseInt(el.value||'0',10)||0));}
+    puLive();
+  });
+  box.addEventListener('blur',e=>{const el=e.target;if(el.dataset&&el.dataset.r==='n'){const r=ROWS[+el.closest('.wrow').dataset.i];if(r.n<1){r.n=1;el.value=1;puLive();}}},true);
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-r]');if(!b||b.tagName!=='BUTTON')return;const i=+b.closest('.wrow').dataset.i;
+    if(b.dataset.r==='hapus'){ROWS.splice(i,1);renderRows();}
+    else{ROWS[i].n=Math.max(1,Math.min(9999,(ROWS[i].n||1)+(b.dataset.r==='tambah'?1:-1)));b.parentNode.querySelector('input').value=ROWS[i].n;}
+    rowsMinCheck();puLive();
+  });
+  document.getElementById('rowsAdd').addEventListener('click',()=>{if(ROWS.length<10){ROWS.push({upah:0,n:1});renderRows();const ins=document.querySelectorAll('#wageRows [data-r="upah"]');ins[ins.length-1].focus();}});
+})();
+
+/* ---------- perbandingan skala usaha (program wajib saja) ---------- */
+const SKALA_OPS=[['micro','Mikro','JKK, JKM',{jht:false,jp:false}],['small','Kecil','+ JHT',{jht:true,jp:false}],['mediumlarge','Menengah / Besar','+ JHT, JP',{jht:true,jp:true}]];
+function scaleTotals(){
+  if(getCountMode()==='rows'){const rows=validRows();if(!rows.length)return null;return SKALA_OPS.map(o=>({id:o[0],label:o[1],prog:o[2],total:computePuRows(rows,o[3]).total}));}
+  const wage=parseMoney(document.getElementById('wage').value),n=puWorkers();if(!wage)return null;
+  return SKALA_OPS.map(o=>{const c=computePu(wage,n,o[3]);return {id:o[0],label:o[1],prog:o[2],total:(c.employerPerPerson+c.workerPerPerson)*n};});
+}
+function setScale(id){const r=document.querySelector('input[name="scale"][value="'+id+'"]');if(r){r.checked=true;applyScaleRules();}}
+
 function calculate(){
+  if(getCountMode()==='rows'){
+    const rows=validRows();
+    if(!rows.length||ROWS.some(r=>!r.upah)){document.getElementById('rowsError').classList.add('show');document.getElementById('rowsWrap').scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(!rowsMinCheck()){document.getElementById('rowsMin').scrollIntoView({behavior:'smooth',block:'center'});return}
+    lastCalc=computePuRows(rows);
+    SHR.render(document.getElementById('rsPu'),buildPuModel());
+    showView('result');
+    return;
+  }
   const wage=parseMoney(document.getElementById('wage').value);
   const workers=puWorkers();
   if(wage<=0){showErr('wage');return}
@@ -1008,38 +1144,102 @@ function calculate(){
 }
 /* ---------- perkiraan langsung ---------- */
 let puLiveLast=null;
+function puLiveCmp(cur){
+  const el=document.getElementById('puLiveCmp');if(!el)return;
+  const t=cur==null?null:scaleTotals();
+  if(!t){el.innerHTML='';return;}
+  const sel=scaleVal();
+  el.innerHTML='<small>Bandingkan skala usaha (program wajib)</small><div>'+t.map(x=>`<button type="button" data-skala="${x.id}" aria-pressed="${x.id===sel}"><b>${x.label}</b><span>${rupiah(x.total)}</span><i>${x.prog}</i></button>`).join('')+'</div>';
+}
 function puLive(){
   const amt=document.getElementById('puLiveAmt');if(!amt) return;
   const sub=document.getElementById('puLiveSub'),split=document.getElementById('puLiveSplit');
+  if(getCountMode()==='rows'){
+    const rows=validRows();
+    const low=CONFIG.minWage&&rows.some(r=>r.upah<CONFIG.minWage);
+    if(!rows.length||low){
+      amt.textContent=rows.length?'Ada upah terlalu kecil':'Isi upah sebulan';amt.classList.add('is-empty');
+      sub.textContent=CONFIG.minWage?`Perkiraan muncul otomatis. Minimal ${rupiah(CONFIG.minWage)} per bulan per orang.`:'Perkiraan muncul otomatis.';
+      split.innerHTML='';puLiveLast=null;puLiveCmp(null);return;
+    }
+    const c=computePuRows(rows);
+    amt.classList.remove('is-empty');
+    if(puLiveLast!==c.total){amt.textContent=rupiah(c.total);amt.classList.remove('bump');void amt.offsetWidth;amt.classList.add('bump');puLiveLast=c.total;}
+    sub.textContent=`${c.n} pekerja · ${rows.length} kelompok upah · program ${c.prog.map(x=>x.kode).join(', ')}`;
+    split.innerHTML=`<span>Perusahaan <b>${rupiah(c.employer)}</b></span><span>Dipotong dari upah <b>${rupiah(c.worker)}</b></span>`;
+    puLiveCmp(c.total);
+    return;
+  }
   const wage=parseMoney(document.getElementById('wage').value),n=puWorkers();
   if(!wage||(CONFIG.minWage&&wage<CONFIG.minWage)){
     amt.textContent=wage?'Upah terlalu kecil':'Isi upah sebulan';amt.classList.add('is-empty');
     sub.textContent=CONFIG.minWage?`Perkiraan muncul otomatis. Minimal ${rupiah(CONFIG.minWage)} per bulan.`:'Perkiraan muncul otomatis.';
-    split.innerHTML='';puLiveLast=null;return;
+    split.innerHTML='';puLiveLast=null;puLiveCmp(null);return;
   }
   const c=computePu(wage,n),per=c.employerPerPerson+c.workerPerPerson,total=per*n;
   amt.classList.remove('is-empty');
   if(puLiveLast!==total){amt.textContent=rupiah(total);amt.classList.remove('bump');void amt.offsetWidth;amt.classList.add('bump');puLiveLast=total;}
   sub.textContent=n>1?`${n} pekerja · ${rupiah(per)} per pekerja · program ${c.per.map(x=>x[0]).join(', ')}`:`1 pekerja · program ${c.per.map(x=>x[0]).join(', ')}`;
   split.innerHTML=`<span>Perusahaan <b>${rupiah(c.employerPerPerson*n)}</b></span><span>Dipotong dari upah <b>${rupiah(c.workerPerPerson*n)}</b></span>`;
+  puLiveCmp(total);
 }
 
 /* Satu model hasil → tampilan layar, cetak, PDF, dan teks bagikan (assets/js/sim-report.js) */
+const NAMA_PROG={JKK:'Jaminan Kecelakaan Kerja',JKM:'Jaminan Kematian',JHT:'Jaminan Hari Tua',JP:'Jaminan Pensiun'};
+const NAMA_SKALA={micro:'Mikro',small:'Kecil',mediumlarge:'Menengah / Besar'};
+const DASAR_PU=['PP Nomor 44 Tahun 2015 sebagaimana diubah terakhir dengan PP Nomor 49 Tahun 2023 — JKK & JKM','PP Nomor 82 Tahun 2019 Lampiran I — kelompok tingkat risiko lingkungan kerja','PP Nomor 46 Tahun 2015 jo. PP Nomor 60 Tahun 2015 — JHT','PP Nomor 45 Tahun 2015 — JP','PP Nomor 6 Tahun 2025 — JKP','Perpres Nomor 109 Tahun 2013 Pasal 6 dan PP Nomor 7 Tahun 2021 — program wajib menurut skala usaha'];
+/* tabel perbandingan skala usaha (program wajib) untuk hasil, cetak, dan PDF */
+function scaleTable(current){
+  const t=scaleTotals();if(!t)return null;
+  const sel=scaleVal();
+  const fmtDiff=d=>Math.abs(d)<0.5?'—':(d>0?'+':'−')+rupiah(Math.abs(d));
+  return {judul:'Bandingkan skala usaha (program wajib)',kolom:['Skala usaha · program','Total per bulan','Selisih'],buka:true,
+    baris:t.map(x=>[x.label+' · '+x.prog+(x.id===sel?' (pilihan Anda)':''),x.total,fmtDiff(x.total-current)])};
+}
+function buildPuRowsModel(){
+  const c=lastCalc,e=selectedBusiness,unit=`per bulan · ${c.n} pekerja`;
+  const catatan=[];
+  if(c.overJp)catatan.push(`Ada upah di atas batas dasar iuran JP. Untuk baris itu, iuran JP dihitung dari batas upah ${rupiah(CONFIG.jpCeiling)} (parameter 2026).`);
+  catatan.push('JKP tidak menambah tagihan perusahaan atau pekerja; iurannya dari Pemerintah dan rekomposisi iuran JKK.');
+  catatan.push(`Parameter: tarif JKK menurut kelompok risiko PP 82/2019, batas upah JP ${rupiah(CONFIG.jpCeiling)} (2026).`);
+  const banner=selectedViaInferred
+    ?{nada:'warn',judul:'Kategori usaha terdekat',teks:'Jenis usaha ini tidak disebut langsung di Lampiran I PP 82/2019. Minta petugas mengonfirmasi kelompok risikonya saat mendaftar.'}
+    :(e&&e.needs_confirmation?{nada:'info',judul:'Kelompok risiko perlu dikonfirmasi',teks:'Kategori ini bergantung pada kegiatan utama usaha. Petugas akan memastikannya saat pendaftaran.'}:null);
+  const baris=c.rows.map(x=>`${x.n} × ${rupiah(x.upah)}`).join(' · ');
+  return {
+    kode:'PU',segmen:'Penerima Upah (PU)',berkas:'simulasi-iuran-pu',
+    label:`Total iuran per bulan · ${c.n} pekerja`,total:c.total,sub:`Upah berbeda · ${c.rows.length} kelompok upah`,
+    split:[{label:'Dibayar perusahaan',nilai:c.employer},{label:'Dipotong dari upah pekerja',nilai:c.worker}],
+    banner,
+    masukan:[['Jenis usaha',e?e.official_name:'-'],['Kelompok risiko JKK',`Kelompok ${ROMAN[c.riskGroup]} · ${c.risk.label} · ${(c.risk.rate*100).toFixed(2).replace('.',',')}%`],
+      ['Skala usaha',NAMA_SKALA[scaleVal()]||'-'],['Upah sebulan (orang × upah)',baris],['Jumlah pekerja',`${c.n} orang (upah berbeda)`],['Program',c.prog.map(x=>x.kode).join(', ')]],
+    program:c.prog.map(p=>({kode:p.kode,nama:NAMA_PROG[p.kode]||p.kode,
+      ket:(p.w?`${p.rate} dari upah (perusahaan + pekerja)`:`${p.rate} dari upah · dibayar perusahaan`)+(p.kode==='JP'&&c.overJp?' · sebagian dari batas upah JP':''),
+      rincian:p.w?`Perusahaan ${rupiah(p.e)} · dipotong dari upah ${rupiah(p.w)}`:'',bagi:[p.e,p.w],nilai:p.t,unit})),
+    programTotal:{label:`Total ${c.n} pekerja`,nilai:c.total,unit:'per bulan'},
+    tabel:[{judul:'Rincian per kelompok upah',kolom:['Upah sebulan × orang','Iuran per orang','Subtotal'],buka:true,
+      baris:c.rows.map(x=>[`${rupiah(x.upah)} × ${x.n}`,x.c.employerPerPerson+x.c.workerPerPerson,(x.c.employerPerPerson+x.c.workerPerPerson)*x.n])},scaleTable(c.total)].filter(Boolean),
+    catatan,dasar:DASAR_PU,
+    tautan:location.href.split(/[?#]/)[0]+'?'+(e?'id='+encodeURIComponent(e.id)+'&':'')+'baris='+c.rows.map(x=>x.upah+'x'+x.n).join(','),
+    ubah:goBackToSimulator
+  };
+}
 function buildPuModel(){
+  if(lastCalc&&lastCalc.mode==='rows')return buildPuRowsModel();
   const c=lastCalc,n=c.workers,e=selectedBusiness;
-  const NAMA={JKK:'Jaminan Kecelakaan Kerja',JKM:'Jaminan Kematian',JHT:'Jaminan Hari Tua',JP:'Jaminan Pensiun'};
-  const SKALA={micro:'Mikro',small:'Kecil',mediumlarge:'Menengah / Besar'};
+  const NAMA=NAMA_PROG,SKALA=NAMA_SKALA;
   const perTotal=c.employerPerPerson+c.workerPerPerson,unit='per pekerja / bulan',tl=n>1?`${n} pekerja`:'';
   const overJp=c.useJp&&c.wage>CONFIG.jpCeiling;
   const prog=c.per.map(x=>({
     kode:x[0],nama:NAMA[x[0]]||x[0],
     ket:(x[2]?`${x[4]} dari upah (perusahaan + pekerja)`:`${x[4]} dari upah · dibayar perusahaan`)+(x[0]==='JP'&&overJp?' · dihitung dari batas upah JP':''),
-    rincian:x[2]?`Perusahaan ${rupiah(x[1])} · dipotong dari upah ${rupiah(x[2])}`:'',
+    rincian:x[2]?`Perusahaan ${rupiah(x[1])} · dipotong dari upah ${rupiah(x[2])}`:'',bagi:[x[1],x[2]],
     nilai:x[3],unit,total:n>1?x[3]*n:null,totalLabel:tl
   }));
   const catatan=[];
   if(overJp)catatan.push(`Upah melebihi batas dasar iuran JP. Iuran JP dihitung dari batas upah ${rupiah(CONFIG.jpCeiling)} (parameter 2026).`);
   catatan.push(`JKP tidak menambah tagihan perusahaan atau pekerja. Ilustrasi per pekerja: Pemerintah ${rupiah(c.jkpGov)} + rekomposisi JKK ${rupiah(c.jkpRecomp)} = ${rupiah(c.jkpGov+c.jkpRecomp)}.`);
+  catatan.push(`Parameter: tarif JKK menurut kelompok risiko PP 82/2019, batas upah JP ${rupiah(CONFIG.jpCeiling)} (2026).`);
   const banner=selectedViaInferred
     ?{nada:'warn',judul:'Kategori usaha terdekat',teks:'Jenis usaha ini tidak disebut langsung di Lampiran I PP 82/2019. Minta petugas mengonfirmasi kelompok risikonya saat mendaftar.'}
     :(e&&e.needs_confirmation?{nada:'info',judul:'Kelompok risiko perlu dikonfirmasi',teks:'Kategori ini bergantung pada kegiatan utama usaha. Petugas akan memastikannya saat pendaftaran.'}:null);
@@ -1047,11 +1247,12 @@ function buildPuModel(){
     kode:'PU',segmen:'Penerima Upah (PU)',berkas:'simulasi-iuran-pu',
     label:n>1?`Total iuran per bulan · ${n} pekerja`:'Total iuran per bulan',
     total:perTotal*n,sub:n>1?`${rupiah(perTotal)} per pekerja setiap bulan`:'untuk 1 pekerja',
-    split:[{label:'Dibayar perusahaan',nilai:c.employerPerPerson*n},{label:'Dipotong dari upah pekerja',nilai:c.workerPerPerson*n}],
+    split:[{label:'Dibayar perusahaan',nilai:c.employerPerPerson*n,ket:n>1?`${rupiah(c.employerPerPerson)} per pekerja`:''},{label:'Dipotong dari upah pekerja',nilai:c.workerPerPerson*n,ket:n>1?`${rupiah(c.workerPerPerson)} per pekerja`:''}],
     banner,
     masukan:[['Jenis usaha',e?e.official_name:'-'],['Kelompok risiko JKK',`Kelompok ${ROMAN[c.riskGroup]} · ${c.risk.label} · ${(c.risk.rate*100).toFixed(2).replace('.',',')}%`],
       ['Skala usaha',SKALA[scaleVal()]||'-'],['Upah sebulan per pekerja',rupiah(c.wage)+' / bulan'],['Jumlah pekerja',n>1?`${n} orang (upah sama)`:'1 orang'],['Program',c.per.map(x=>x[0]).join(', ')]],
     program:prog,programTotal:{label:n>1?`Total ${n} pekerja`:'Total per pekerja',nilai:perTotal*n,unit:'per bulan'},
+    tabel:scaleTable(perTotal*n),
     catatan,
     dasar:['PP Nomor 44 Tahun 2015 sebagaimana diubah terakhir dengan PP Nomor 49 Tahun 2023 — JKK & JKM','PP Nomor 82 Tahun 2019 Lampiran I — kelompok tingkat risiko lingkungan kerja','PP Nomor 46 Tahun 2015 jo. PP Nomor 60 Tahun 2015 — JHT','PP Nomor 45 Tahun 2015 — JP, termasuk batas upah','PP Nomor 6 Tahun 2025 — JKP dan rekomposisi JKK','Permenaker Nomor 5 Tahun 2021 jo. Permenaker Nomor 1 Tahun 2025 — tata cara penyelenggaraan'],
     tautan:location.href.split(/[?#]/)[0]+(e?'?id='+encodeURIComponent(e.id):''),
@@ -1071,8 +1272,8 @@ function buildWhatsAppMessage(context){
   }
   const business=selectedBusiness?selectedBusiness.official_name:'';
   const risk=selectedBusiness?`Kelompok ${selectedBusiness.group} - ${selectedBusiness.risk_label}`:'';
-  const total=lastCalc?rupiah((lastCalc.employerPerPerson+lastCalc.workerPerPerson)*lastCalc.workers):'';
-  return `Halo Pak/Bu, saya sudah mencoba simulasi Penerima Upah di website.\n\nJenis usaha: ${business}\n${lastQuery?'Kata kunci pencarian: '+lastQuery+'\n':''}Kelompok risiko: ${risk}\nEstimasi total iuran: ${total}${lastCalc&&lastCalc.workers>1?` (${lastCalc.workers} pekerja)`:''}\n\nSaya ingin dibantu untuk proses pendaftaran / konsultasi lebih lanjut.`;
+  const total=lastCalc?rupiah(lastCalc.mode==='rows'?lastCalc.total:(lastCalc.employerPerPerson+lastCalc.workerPerPerson)*lastCalc.workers):'';
+  return `Halo Pak/Bu, saya sudah mencoba simulasi Penerima Upah di website.\n\nJenis usaha: ${business}\n${lastQuery?'Kata kunci pencarian: '+lastQuery+'\n':''}Kelompok risiko: ${risk}\nEstimasi total iuran: ${total}${lastCalc&&lastCalc.mode==='rows'?` (${lastCalc.n} pekerja, upah berbeda)`:lastCalc&&lastCalc.workers>1?` (${lastCalc.workers} pekerja)`:''}\n\nSaya ingin dibantu untuk proses pendaftaran / konsultasi lebih lanjut.`;
 }
 
 function openWhatsApp(context){
@@ -1091,6 +1292,7 @@ document.getElementById('simView').addEventListener('click',e=>{
   const b=e.target.closest('[data-stepper]');if(!b) return;
   const w=document.getElementById('workers');w.value=Math.max(2,Math.min(9999,(parseInt(w.value||'2',10)||2)+Number(b.dataset.stepper)));puLive();
 });
+document.getElementById('puLive').addEventListener('click',e=>{const b=e.target.closest('[data-skala]');if(b)setScale(b.dataset.skala);});
 document.getElementById('workers').addEventListener('blur',e=>{if(getCountMode()==='multiple'&&(parseInt(e.target.value||'0',10)||0)<2){e.target.value=2;puLive();}});
 /* tombol "Chat petugas": WhatsApp bila nomor diisi, selain itu Konsultasi Langsung */
 document.querySelectorAll('.next-grid .chat').forEach(b=>{b.textContent=SH.hasWhatsApp()?'Chat Petugas (WhatsApp)':'Konsultasi Langsung';});
@@ -1099,6 +1301,6 @@ document.querySelectorAll('#jakonView input[name="jakonBasis"]').forEach(r=>r.ad
 </script>
 
 <footer data-sh-footer></footer>
-<script>SH.crumbs([{label:'Simulasi', href:SH.url('simulasi')},{label:'Penerima Upah & Jasa Konstruksi'}]);</script>
+<script>SH.crumbs([{label:'Hitung iuran', href:SH.url('simulasi')},{label:'Penerima Upah & Jasa Konstruksi'}]);</script>
 </body>
 </html>

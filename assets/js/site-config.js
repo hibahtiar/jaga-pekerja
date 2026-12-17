@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
     tagline: 'Pusat informasi perlindungan pekerja melalui program BPJS Ketenagakerjaan.',
     logo: 'assets/img/brand/logo-mark.png'   // lambang di header (gambar persegi, latar transparan)
   },
-  version: 'V6 · prototipe 1.1 · 27 Sep 2026',
+  version: 'V7.1 · hasil & PDF baru · 17 Des 2026',
 
   /* Kontak petugas. Nomor WhatsApp: format internasional tanpa + / spasi / nol awal, mis. 6281234567890.
      Selama kosong, tombol "Chat petugas" membuka formulir Konsultasi Langsung. */
@@ -52,34 +52,7 @@ window.SITE_CONFIG = {
     minPenghasilanBPU: 0          // 0 = tanpa batas (BPU memakai tabel resmi mulai penghasilan terendah)
   },
 
-  /* BANNER FOTO kepala halaman. Nama = nilai data-art halaman (beranda, program, segmen, pu, bpu, jakon, pmi,
-     simulasi, daftar, klaim, administrasi, sipp, jmo, formulir, peraturan, kontak, hilang). Panduan: README bagian 12.
-     Dua cara mendaftarkan (tulis SETELAH berkasnya diunggah ke assets/img/hero/):
-       · cara cepat, satu berkas:  klaim: { berkas: 'klaim.jpg' }      → dipakai di desktop & ponsel
-       · hasil tools/buat-hero.py: pu: { posisi: 'center 28%' }        → pu.webp (desktop) + pu-m.webp (ponsel)
-     posisi (opsional) = titik fokus gambar desktop, format CSS object-position, mis. 'center 28%' (geser ke atas: 'center 15%'). */
-  heroImages: {
-    /* Banner khusus segmen (pasangan desktop + ponsel dari tools/buat-hero.py) */
-    pu:    { posisi: 'center 28%' },   // pu.webp + pu-m.webp       → segmen-pu, simulasi-pu
-    bpu:   { posisi: 'center 28%' },   // bpu.webp + bpu-m.webp     → segmen-bpu, simulasi-bpu
-    jakon: { posisi: 'center 28%' },   // jakon.webp + jakon-m.webp → segmen-jakon, simulasi-pu (tab konstruksi)
-    pmi:   { posisi: 'center 28%' },   // pmi.webp + pmi-m.webp     → segmen-pmi, simulasi-pmi
-
-    /* Banner UMUM (satu berkas umum.webp) untuk semua halaman lain */
-    beranda:      { berkas: 'umum.webp', posisi: 'center 30%' },
-    program:      { berkas: 'umum.webp', posisi: 'center 30%' },
-    segmen:       { berkas: 'umum.webp', posisi: 'center 30%' },
-    simulasi:     { berkas: 'umum.webp', posisi: 'center 30%' },
-    daftar:       { berkas: 'umum.webp', posisi: 'center 30%' },
-    klaim:        { berkas: 'umum.webp', posisi: 'center 30%' },
-    administrasi: { berkas: 'umum.webp', posisi: 'center 30%' },
-    sipp:         { berkas: 'umum.webp', posisi: 'center 30%' },
-    jmo:          { berkas: 'umum.webp', posisi: 'center 30%' },
-    formulir:     { berkas: 'umum.webp', posisi: 'center 30%' },
-    peraturan:    { berkas: 'umum.webp', posisi: 'center 30%' },
-    kontak:       { berkas: 'umum.webp', posisi: 'center 30%' },
-    hilang:       { berkas: 'umum.webp', posisi: 'center 30%' }   // halaman 404
-  },
+  /* Kepala halaman memakai ilustrasi V7 (assets/img/ilustrasi-v7/, peta nama di site.js → ART7). Banner foto dihapus Des 2026. */
 
   /* Kanal resmi (transaksi & data pribadi hanya di kanal ini) */
   links: {
@@ -103,65 +76,25 @@ window.SITE_CONFIG = {
   /* Halaman di dalam situs (dipakai menu, pencarian, dan deep link) */
   pages: {
     home: 'index.html',
-    program: 'program.html',
-    segmen: 'segmen.html',
-    'segmen-pu': 'segmen-pu.html',
-    'segmen-bpu': 'segmen-bpu.html',
-    'segmen-jakon': 'segmen-jakon.html',
-    'segmen-pmi': 'segmen-pmi.html',
     simulasi: 'simulasi.html',
     pu: 'simulasi-pu.html',
     bpu: 'simulasi-bpu.html',
     pmi: 'simulasi-pmi.html',
-    daftar: 'daftar.html',
-    klaim: 'klaim.html',
-    administrasi: 'administrasi-pekerja.html',
     sipp: 'sipp/index.html',
-    jmo: 'jmo.html',
-    formulir: 'formulir.html',
-    peraturan: 'peraturan.html',
+    program: 'program.html',
     kontak: 'kontak.html',
     status: 'status-konten.html'
   },
 
   /* Tombol "Sering dicari" di beranda dan panel Cari (teks tombol = kata yang dicari) */
-  searchPopular: ['Cairkan JHT', 'Daftar pekerja mandiri', 'Iuran karyawan', 'Kecelakaan kerja', 'Kena PHK', 'Kantor terdekat'],
+  searchPopular: ['Cairkan JHT', 'Iuran karyawan', 'Tambah karyawan', 'Daftar pekerja mandiri', 'Kena PHK', 'Kantor terdekat'],
 
-  /* Navigasi atas (layar lebar). "cocok" = halaman lain yang ikut menandai tautan ini aktif. */
+  /* Menu atas (layar lebar). Ponsel memakai 5 tombol di bawah layar: Beranda, Cari, Hitung, SIPP, Tanya.
+     "cocok" = halaman lain yang ikut menandai tautan ini aktif. Tidak ada menu laci. */
   topNav: [
-    { page: 'program', label: 'Program' },
-    { page: 'segmen', label: 'Segmen Peserta', cocok: ['segmen-pu', 'segmen-bpu', 'segmen-jakon', 'segmen-pmi'] },
-    { page: 'simulasi', label: 'Simulasi', cocok: ['pu', 'bpu', 'pmi'] },
-    { page: 'klaim', label: 'Klaim' },
-    { page: 'kontak', label: 'Bantuan' }
-  ],
-
-  /* Menu lengkap (laci). ikon: lihat daftar ikon di assets/js/site.js */
-  nav: [
-    { title: 'Kenali dulu', items: [
-      { page: 'program', label: 'Program BPJS Ketenagakerjaan', sub: 'JKK · JKM · JHT · JP · JKP', ikon: 'shield' },
-      { page: 'segmen', label: 'Segmen Peserta', sub: 'Anda termasuk yang mana?', ikon: 'layers' }
-    ]},
-    { title: 'Segmen peserta', items: [
-      { page: 'segmen-pu', label: 'Penerima Upah (PU)', sub: 'Karyawan / pekerja bergaji', ikon: 'building' },
-      { page: 'segmen-bpu', label: 'Bukan Penerima Upah (BPU)', sub: 'Pekerja mandiri: petani, nelayan, ojol, pedagang', ikon: 'user' },
-      { page: 'segmen-jakon', label: 'Jasa Konstruksi', sub: 'Pekerja proyek konstruksi', ikon: 'helmet' },
-      { page: 'segmen-pmi', label: 'Pekerja Migran Indonesia', sub: 'Bekerja di luar negeri', ikon: 'plane' }
-    ]},
-    { title: 'Layanan', items: [
-      { page: 'simulasi', label: 'Simulasi Iuran', sub: 'Hitung perkiraan iuran', ikon: 'calculator', cocok: ['pu', 'bpu', 'pmi'] },
-      { page: 'daftar', label: 'Pendaftaran', sub: 'Langkah & kanal resmi per segmen', ikon: 'userplus' },
-      { page: 'klaim', label: 'Klaim Manfaat', sub: 'JHT · JKK · JKM · JP · JKP', ikon: 'wallet' },
-      { page: 'administrasi', label: 'Tambah / Nonaktif Pekerja', sub: 'HRD perusahaan atau peserta', ikon: 'users' }
-    ]},
-    { title: 'Tutorial', items: [
-      { page: 'sipp', label: 'SIPP Online', sub: 'Untuk perusahaan', ikon: 'monitor' },
-      { page: 'jmo', label: 'Aplikasi JMO', sub: 'Untuk peserta', ikon: 'phone' }
-    ]},
-    { title: 'Referensi & bantuan', items: [
-      { page: 'formulir', label: 'Formulir', sub: 'Formulir resmi untuk diunduh', ikon: 'file' },
-      { page: 'peraturan', label: 'Peraturan & Dasar Hukum', sub: 'PP, Permenaker, dan PDF resmi', ikon: 'scale' },
-      { page: 'kontak', label: 'Kantor & Kontak', sub: 'Konsultasi langsung, kantor cabang, Contact Center 175', ikon: 'headset' }
-    ]}
+    { page: 'simulasi', label: 'Hitung iuran', cocok: ['pu', 'bpu', 'pmi'] },
+    { page: 'sipp', label: 'Panduan SIPP' },
+    { page: 'program', label: 'Info program' },
+    { page: 'kontak', label: 'Tanya' }
   ]
 };
