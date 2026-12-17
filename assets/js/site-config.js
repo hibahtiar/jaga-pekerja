@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
     tagline: 'Pusat informasi perlindungan pekerja melalui program BPJS Ketenagakerjaan.',
     logo: 'assets/img/brand/logo-mark.png'   // lambang di header (gambar persegi, latar transparan)
   },
-  version: 'V7.1 · hasil & PDF baru · 17 Des 2026',
+  version: 'V7.2 · Panduan SIPP V7 & tema gelap · 17 Des 2026',
 
   /* Kontak petugas. Nomor WhatsApp: format internasional tanpa + / spasi / nol awal, mis. 6281234567890.
      Selama kosong, tombol "Chat petugas" membuka formulir Konsultasi Langsung. */

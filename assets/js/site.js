@@ -95,6 +95,9 @@
   /* ---------- ikon (SVG garis, 24×24) ---------- */
   var ICONS = {
     search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    surya:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    bulan:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    otomatis:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',
     mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
     close:'<path d="M6 6l12 12M18 6 6 18"/>',
     back:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
@@ -294,6 +297,25 @@
     var m = /^([A-Z][a-z]+)([A-Z][A-Za-z]*)$/.exec(n || '');
     return m ? '<span class="b1">' + E(m[1]) + '</span><span class="b2">' + E(m[2]) + '</span>' : E(n || '');
   };
+  /* ---------- tema: Terang, Gelap, atau Ikuti sistem (sama dengan Panduan SIPP) ---------- */
+  var TEMA = ['sistem', 'terang', 'gelap'], TEMA_LABEL = { sistem:'Ikuti sistem', terang:'Terang', gelap:'Gelap' }, TEMA_IKON = { sistem:'otomatis', terang:'surya', gelap:'bulan' };
+  function temaKini(){ try { var v = localStorage.getItem('jp-tema'); return TEMA.indexOf(v) > -1 ? v : 'sistem'; } catch(e){ return 'sistem'; } }
+  function temaTerap(v){
+    var r = document.documentElement;
+    if(v === 'terang' || v === 'gelap') r.setAttribute('data-theme', v); else r.removeAttribute('data-theme');
+    document.querySelectorAll('[data-sh-tema]').forEach(function(b){
+      b.innerHTML = I(TEMA_IKON[v], 'sm') + '<span class="sh-tema-l">' + TEMA_LABEL[v] + '</span>';
+      b.setAttribute('aria-label', 'Tema: ' + TEMA_LABEL[v] + '. Ketuk untuk mengganti.');
+    });
+  }
+  function temaGanti(){
+    var v = TEMA[(TEMA.indexOf(temaKini()) + 1) % TEMA.length];
+    try { localStorage.setItem('jp-tema', v); } catch(e){}
+    temaTerap(v);
+  }
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-sh-tema]')) temaGanti(); });
+  window.addEventListener('storage', function(e){ if(e.key === 'jp-tema') temaTerap(temaKini()); });
+
   function renderHeader(){
     var host = document.querySelector('[data-sh-header]');
     if(!host) return;
@@ -311,7 +333,9 @@
           return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' + E(it.label) + '</a>';
         }).join('') + '</nav>' +
         '<button type="button" class="sh-hbtn" data-sh-search>' + I('search', 'sm') + 'Cari</button>' +
+        '<button type="button" class="sh-hbtn sh-tema" data-sh-tema aria-label="Tema"></button>' +
       '</div>';
+    temaTerap(temaKini());
     /* pita pembeda status: selalu terlihat di bawah header, ikut tergulir */
     if(!document.querySelector('.sh-ribbon')){
       var rb = document.createElement('div');

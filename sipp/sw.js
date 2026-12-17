@@ -2,12 +2,14 @@
    Halaman & kode: ambil versi terbaru dulu, kalau sinyal putus pakai simpanan.
    Gambar: pakai simpanan dulu (cepat), unduh hanya sekali.
    Naikkan VERSI setiap kali ada perubahan besar agar simpanan lama dibersihkan. */
-var VERSI = 'sipp-v3';
+var VERSI = 'sipp-v4';
 var INTI = [
   './', 'index.html',
   'assets/sipp.css', 'assets/sipp-app.js',
   'data/sipp-data.js', 'data/sipp-foto.js',
-  'assets/img/logo-mark.png', 'assets/img/favicon-32.png', 'assets/img/penyusun.webp'
+  'assets/img/logo-mark.png', 'assets/img/favicon-32.png', 'assets/img/penyusun.webp',
+  '../assets/css/jp-tokens.css', '../assets/fonts/inter-latin-var.woff2',
+  '../assets/fonts/plus-jakarta-sans-600.woff2', '../assets/fonts/plus-jakarta-sans-700.woff2', '../assets/fonts/plus-jakarta-sans-800.woff2'
 ];
 
 self.addEventListener('install', function (e) {
@@ -31,7 +33,9 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin || url.pathname.indexOf(new URL('./', location).pathname) !== 0) return;
+  var dalam = url.pathname.indexOf(new URL('./', location).pathname) === 0;
+  var bersama = /\/assets\/(css\/jp-tokens\.css|fonts\/)/.test(url.pathname); /* token & huruf V7 dari situs utama */
+  if (url.origin !== location.origin || (!dalam && !bersama)) return;
 
   if (/\/assets\/img\//.test(url.pathname)) {
     e.respondWith(caches.open(VERSI).then(function (c) {

@@ -214,16 +214,29 @@
     return out;
   }
   function plain(t){ return String(t || '').replace(/\[\[|\]\]/g, ''); }
+  /* Panduan SIPP V7: langkah lama digabung (SIPP.v7.gabung); nomor yang tampil memakai nomor baru */
+  function sippV7(){ return (window.SIPP && window.SIPP.v7) || { gabung:{}, selesai:{} }; }
+  function sippJumlah(t){ var g = sippV7().gabung[t.id]; return g ? g.length : t.langkah.length; }
+  function sippNomor(t, n){
+    var v = sippV7(), g = v.gabung[t.id];
+    if(!g) return n;
+    if(v.selesai && v.selesai[t.id] === n) return 'selesai';
+    for(var i = 0; i < g.length; i++) if(g[i].indexOf(n) > -1) return i + 1;
+    return g.length;
+  }
   function sippItem(x, score, exact){
     var t = x.t, P = function(h){ return { page:'sipp', hash:h }; };
-    var full = { label:'Panduan lengkap', page:'sipp', hash:'t-' + t.id };
+    var full = { label:'Semua langkah', page:'sipp', hash:'s-' + t.id };
     var it = { type:'sipp', card:true, icon:'monitor', score:score, exact:exact, sipp:x.kind };
     if(x.kind === 'tutorial') return Object.assign(it, { id:'sipp-' + t.id, kat:'Panduan SIPP', judul:t.judul, href:SH.url('sipp', null, 't-' + t.id),
-      desc:t.ringkas, teks:t.ringkas + ' ' + t.langkah.length + ' langkah' + (t.menit ? ', sekitar ' + t.menit + ' menit' : '') + '.',
-      tombol:[ Object.assign({ label:'Mulai langkah 1' }, P('d-' + t.id + '/1')), full ] });
-    if(x.kind === 'langkah') return Object.assign(it, { id:'sipp-' + t.id + '-' + x.n, kat:'Panduan SIPP · ' + t.judul, judul:'Langkah ' + x.n + ': ' + x.l.judul,
-      href:SH.url('sipp', null, 'd-' + t.id + '/' + x.n), desc:plain(x.l.teks), teks:plain(x.l.teks),
-      tombol:[ Object.assign({ label:'Buka langkah ' + x.n }, P('d-' + t.id + '/' + x.n)), full ] });
+      desc:t.ringkas, teks:t.ringkas + ' ' + sippJumlah(t) + ' langkah' + (t.menit ? ', sekitar ' + t.menit + ' menit' : '') + '.',
+      tombol:[ Object.assign({ label:'Mulai langkah 1' }, P('t-' + t.id + '/1')), full ] });
+    if(x.kind === 'langkah'){
+      var m = sippNomor(t, x.n), cek = m === 'selesai';
+      return Object.assign(it, { id:'sipp-' + t.id + '-' + x.n, kat:'Panduan SIPP · ' + t.judul, judul:(cek ? 'Cek hasil: ' : 'Langkah ' + m + ': ') + x.l.judul,
+        href:SH.url('sipp', null, 't-' + t.id + '/' + m), desc:plain(x.l.teks), teks:plain(x.l.teks),
+        tombol:[ Object.assign({ label:cek ? 'Buka cek hasil' : 'Buka langkah ' + m }, P('t-' + t.id + '/' + m)), full ] });
+    }
     var kunci = x.kata.length ? x.kata[0].join(' ') : '';
     if(x.kind === 'gagal') return Object.assign(it, { id:'sipp-' + t.id + '-masalah', kat:'Panduan SIPP · Masalah', judul:x.g[0], icon:'alert',
       href:SH.url('home', { q:kunci }), desc:x.g[1], teks:x.g[1],

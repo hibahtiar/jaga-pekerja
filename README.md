@@ -26,7 +26,7 @@ simulasi.html               Hitung iuran: "Siapa yang akan didaftarkan?" + penca
 simulasi-pu.html            Business Finder PU + simulator PU (perkiraan langsung) + Jasa Konstruksi
 simulasi-bpu.html           Simulator BPU (pekerja mandiri, perkiraan langsung)
 simulasi-pmi.html           Simulator PMI (pekerja migran)
-sipp/                       Panduan SIPP (aplikasi terpisah; v3.2 diunggah belakangan bersama perbaikan UI/UX)
+sipp/                       Panduan SIPP V7 (aplikasi terpisah): penampil langkah, Rekap bulanan, Semua panduan, Ada masalah?
 program.html                Info program: siapa ikut apa (matriks), program wajib menurut skala usaha, 5 program, dasar hukum
 kontak.html                 Tanya petugas: Konsultasi Langsung, kantor cabang, kanal resmi
 status-konten.html          Untuk pengelola: status draf, kartu jawaban, konfigurasi, uji pencarian
@@ -147,7 +147,8 @@ Kartu tampil saat menjadi hasil teratas pencarian:
 
 **Kartu otomatis** (tidak perlu ditulis di `layanan.js`):
 - **Panduan SIPP:** 19 tutorial, 74 langkah, 28 masalah umum, dan istilah dibaca langsung dari `sipp/data/sipp-data.js`.
-  Kartu tutorial punya tombol **Mulai langkah 1** (mode Dampingi saya, `sipp/index.html#d-<id>/1`). Kata sehari-hari
+  Kartu tutorial punya tombol **Mulai langkah 1** (penampil langkah, `sipp/index.html#t-<id>/1`); nomor langkah di kartu
+  memakai penomoran V7 (`SIPP.v7.gabung`). Kata sehari-hari
   tambahan, kata yang tidak dipakai, dan istilah yang dilewati diatur di `data/layanan.js` → `sipp`.
 - **Kalimat berangka:** "warung kopi 3 orang gaji 2,5 juta" → kartu **Perkiraan iuran** dengan tombol ke simulator yang
   sudah terisi (`simulasi-pu.html?id=G2-024&upah=2500000&tk=3`). Untuk pekerja mandiri:
@@ -180,7 +181,7 @@ rincian per program → catatan → **Unduh PDF · Bagikan · Cetak**.
 | Simulasi BPU dengan pekerjaan terpilih | `simulasi-bpu.html?pekerjaan=ojek-ojol` · `&penghasilan=3000000` |
 | Simulasi PMI | `simulasi-pmi.html?jalur=penempatan\|perseorangan&paket=6\|12\|24` |
 | Cara bayar iuran (QRIS) | `simulasi.html#bayar-iuran` |
-| Panduan SIPP | `sipp/index.html#t-karyawan-masuk` · `#t-karyawan-keluar` · `#siklus` · mulai langkah 1: `#d-karyawan-masuk/1` |
+| Panduan SIPP | langkah demi langkah: `sipp/index.html#t-karyawan-masuk/1` · semua langkah: `#s-karyawan-masuk` · Rekap bulanan: `#siklus` · alamat lama `#d-<id>/<n>` dialihkan otomatis |
 | Tanya petugas | `kontak.html#konsultasi` · `kontak.html#kantor` · `kontak.html#kanal` |
 | Buka formulir Konsultasi Langsung (QR, poster) | tambahkan `?konsultasi=1` pada halaman mana pun, mis. `index.html?konsultasi=1` |
 | Mode pengelola | tambahkan `?pengelola=1` pada halaman mana pun |
@@ -204,7 +205,10 @@ termasuk salah ketik ringan ("pasword") dan bahasa obrolan ("gmn", "sy", "pake")
 
 - **Warna** dari Design Bible v1.0 dengan 8 penyesuaian kontras: teks & tautan #086B61, tombol #087F73 (keduanya ≥ 4,5:1 di
   atas putih dan mint), latar mint #EFFAF7, garis isian #6E928A, emas #EBCB64 hanya untuk aksen (pita, kode JHT/JP).
-  Footer hijau hutan #123C36. Tema gelap sudah ada di `jp-tokens.css` tetapi baru dinyalakan di tahap 5 bersama Panduan SIPP.
+  Footer hijau hutan #123C36.
+- **Tema gelap (tahap 5):** tombol tema di kepala situs dan Panduan SIPP: Ikuti sistem → Terang → Gelap. Pilihan disimpan
+  di `localStorage` (`jp-tema`) dan berlaku di kedua bagian. Skrip satu baris di `<head>` tiap halaman memasang
+  `data-theme` sebelum halaman tampil (tanpa kedip). Tanpa pilihan = ikut setelan perangkat (`prefers-color-scheme`).
 - **Font:** Plus Jakarta Sans 600/700/800 untuk judul dan Inter (variabel) untuk isi; 4 berkas, ±85 KB, disimpan sendiri
   (tanpa Google Fonts), `font-display:swap`.
 - **Ornamen V7:** label bergaris miring emas di atas judul, pita miring di kepala halaman, pita sudut teal–emas di kartu
@@ -278,6 +282,28 @@ timpa berkasnya dengan nama yang sama (ukuran asli disimpan di `site.js` → `AR
   baris yang sudah selesai secara berkala, dan bila situs dipakai resmi pertimbangkan email/akun kantor.
 
 ## 14. Catatan versi
+
+**V7.2 (17 Des 2026) · tahap 5: Panduan SIPP V7 + tema gelap**
+- Panduan SIPP memakai token, huruf, kepala, pita, dan kaki V7 (tanpa Google Fonts). Menu: Beranda · Rekap bulanan ·
+  Semua panduan · Ada masalah? (ponsel: 4 tombol bawah). Halaman Alat dihapus: istilah muncul bergaris titik di dalam
+  langkah (ketuk untuk arti), Checklist menyatu ke Rekap bulanan. Alamat lama `#alat`, `#ceklis` dialihkan.
+- **Penampil langkah** jadi cara bawaan (`#t-<id>/<n>`): satu layar SIPP = satu langkah, garis kemajuan, foto bersorot,
+  foto kecil "Lalu muncul" untuk jendela konfirmasi, tombol Sebelumnya · Tersangkut? · Sudah, lanjut. Di laptop: daftar
+  langkah mendatar, foto besar di kiri, panel di kanan, dan "Buka di samping SIPP" (jendela kecil, `#p-<id>/<n>`).
+  Putar panduan dihapus; Bacakan tetap per langkah. "Semua langkah di satu halaman" (`#s-<id>`) untuk dibaca utuh/dicetak.
+- **74 langkah → 48** lewat `SIPP.v7.gabung` di `sipp/data/sipp-data.js` (isi langkah asli tidak diubah, jadi pencarian
+  tetap utuh). `selesai` memindahkan cek hasil ke layar Selesai; `ekstra` memindahkan kasus khusus ke lembar Tersangkut?.
+  Tautan lama `#d-<id>/<n>` dipetakan ke nomor baru.
+- **Tersangkut?** (lembar dari bawah): penyebab gagal tutorial itu, video, Mode latihan, pembina, Ada masalah?.
+  **Selesai**: hasil yang benar + foto cek, Berhasil?, tugas berikutnya, kembali ke Rekap, video.
+- **Rekap bulanan**: pertanyaan Ada perubahan?, 6 tahap bercentang per bulan (tersimpan di perangkat), tugas yang
+  diselesaikan lewat penampil otomatis tercentang; navigasi bulan; arti status SIPP dilipat.
+- **Video kreator YouTube** (kurasi Hafidz 17 Des 2026) di `SIPP.v7.video`: buat akun, tambah & nonaktif karyawan,
+  finalisasi (2026; cadangan 2024), cetak kartu digital; topik baru **Revalidasi akun SIPP** (video saja) di kelompok A
+  dan pencarian. Dibuka di YouTube, tidak disematkan.
+- Umpan "Berhasil?" tetap anonim; `tools/konsultasi-apps-script.gs` mencatat mode "Langkah demi langkah"/"Di samping SIPP".
+- Cache luring Panduan SIPP naik ke `sipp-v4` dan ikut menyimpan token + huruf V7.
+
 
 **V7.1 (17 Des 2026) · tampilan hasil simulasi dan PDF ringkasan**
 - Ringkasan hasil: angka total di kiri, panel **"Siapa yang membayar"** di kanan (bertumpuk di ponsel): tiap bagian dengan

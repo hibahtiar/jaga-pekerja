@@ -5,8 +5,8 @@
    Semua token berawalan --jp- supaya tidak bentrok dengan nama lama;
    site.css dan simulator.css memetakan nama lama ke token ini.
 
-   Tema gelap sudah disiapkan (:root[data-theme="gelap"]) tetapi BELUM
-   dinyalakan: tidak ada skrip yang memasang atributnya sampai tahap 5.
+   Tema (tahap 5): data-theme="terang" | "gelap" di <html>, dipasang skrip
+   kecil di <head> dari localStorage 'jp-tema'. Tanpa atribut = ikuti sistem.
    Huruf: Inter (isi) dan Plus Jakarta Sans (judul), lisensi SIL OFL 1.1,
    berkas di assets/fonts/ (lihat LICENSE-*-OFL.txt).
    ===================================================================== */
@@ -56,7 +56,7 @@
   --jp-font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
 
-/* tema gelap — disiapkan, dinyalakan di tahap 5 */
+/* tema gelap */
 :root[data-theme="gelap"]{
   --jp-bg:#0C1A19; --jp-surface:#132624; --jp-surface2:#1A322F; --jp-surface3:#10211F;
   --jp-text:#E4F1EE; --jp-text2:#B5CBC6; --jp-muted:#93ABA5;
@@ -77,3 +77,27 @@
   --jp-focus:#3CC2AB;
   color-scheme:dark;
 }
+/* Ikuti sistem: bila pengguna belum memilih Terang, ikut setelan gelap perangkat */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="terang"]){
+    --jp-bg:#0C1A19; --jp-surface:#132624; --jp-surface2:#1A322F; --jp-surface3:#10211F;
+    --jp-text:#E4F1EE; --jp-text2:#B5CBC6; --jp-muted:#93ABA5;
+    --jp-link:#3CC2AB; --jp-accent:#3CC2AB;
+    --jp-btn-bg:#16B89A; --jp-btn-text:#04211D; --jp-btn-hover:#3CC2AB;
+    --jp-border:#2B4743; --jp-border-strong:#3E625C; --jp-border-input:#5A7B75;
+    --jp-ok:#55C7A0; --jp-ok-bg:#12302A;
+    --jp-warn:#F0C25A; --jp-warn-bg:#2E2715; --jp-warn-line:#5C4B1E;
+    --jp-err:#F28D80; --jp-err-bg:#331A17;
+    --jp-info:#8DB6F0; --jp-info-bg:#172538;
+    --jp-neutral:#93ABA5; --jp-neutral-bg:#1A322F;
+    --jp-header-bg:rgba(19,38,36,.97);
+    --jp-stage:linear-gradient(125deg,#CFE6DE 0%,#BFDFD3 60%,#A6D3C3 100%);
+    --jp-dots:rgba(8,107,97,.18);
+    --jp-footer-bg:#0A1716; --jp-footer-text:#E4F1EE; --jp-footer-muted:#93ABA5; --jp-footer-line:rgba(228,241,238,.12);
+    --jp-shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --jp-shadow-md:0 10px 28px rgba(0,0,0,.4);
+    --jp-focus:#3CC2AB;
+    color-scheme:dark;
+  }
+}
+

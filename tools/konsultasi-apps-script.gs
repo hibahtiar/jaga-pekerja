@@ -20,6 +20,15 @@
  *   6. (Opsional) Rekap harian: Pemicu (ikon jam) → Tambahkan pemicu → fungsi rekapHarian →
  *      Berbasis waktu → Pemicu harian → pukul 15.00–16.00.
  *
+ * TAMBAHAN 23 Nov 2026 — Umpan balik Panduan SIPP (anonim):
+ *   Tombol "Berhasil? Ya / Belum berhasil" di Panduan SIPP mengirim catatan TANPA data pribadi
+ *   (tutorial, nomor langkah, hasil, HP/laptop, mode) ke sheet "Umpan Panduan SIPP".
+ *   Sheet "Ringkasan Umpan SIPP" dibuat otomatis: langkah yang paling sering membuat gagal,
+ *   dan jumlah berhasil vs belum per tutorial. Tidak mengirim email.
+ *   Uji: pilih fungsi tesUmpan → Jalankan → lihat sheet "Umpan Panduan SIPP".
+ *   17 Des 2026 (Panduan SIPP V7): nomor langkah memakai penomoran baru (satu layar SIPP = satu
+ *   langkah); kolom mode berisi "Langkah demi langkah" atau "Di samping SIPP".
+ *
  * Mengubah skrip? Deploy → Kelola deployment → edit (ikon pensil) → Versi: Baru → Terapkan.
  * URL /exec tetap sama sehingga website tidak perlu diubah.
  *
@@ -37,12 +46,18 @@ var JAM_LAYANAN  = 'Senin–Jumat 08.00–15.00';
 var BATAS_PER_JAM = 40;      // pengaman bila ada kiriman beruntun (bot)
 var ULANG_MENIT   = 30;      // nomor yang sama dalam rentang ini tidak dicatat ulang
 
+var SHEET_UMPAN   = 'Umpan Panduan SIPP';
+var SHEET_RINGKAS = 'Ringkasan Umpan SIPP';
+var BATAS_UMPAN_PER_JAM = 300;
+var KOLOM_UMPAN = ['Waktu (WIB)', 'Kode tutorial', 'Tutorial', 'Langkah', 'Judul langkah', 'Hasil', 'Perangkat', 'Mode'];
+
 var KOLOM = ['ID', 'Waktu (WIB)', 'Nomor HP', 'Nomor 62', 'WhatsApp', 'Dari halaman', 'Konteks', 'Perangkat', 'Status', 'Catatan petugas'];
 
 /* ---------- menerima permintaan dari website ---------- */
 function doPost(e) {
   try {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (data.jenis === 'sipp-umpan') return catatUmpan_(data);                     // umpan balik Panduan SIPP (anonim)
     if (data.website) return json_({ ok: true, id: 'KL-SPAM' });                 // jebakan bot
     var hp = validasiHP_(data.nomor || data.nomorIntl);
     if (!hp.ok) return json_({ ok: false, error: 'nomor_tidak_valid', pesan: hp.pesan });
@@ -155,6 +170,53 @@ function rekapHarian() {
 function tesKirim() {
   var r = doPost({ postData: { contents: JSON.stringify({ nomor: '081234567890', halaman: 'Uji dari editor Apps Script', konteks: 'Tes pemasangan', perangkat: 'Editor' }) } });
   Logger.log(r.getContent());
+}
+
+/* ---------- umpan balik Panduan SIPP (tanpa data pribadi) ---------- */
+function catatUmpan_(d) {
+  var kode = String(d.tutorial || '');
+  if (!/^[a-z0-9-]{2,40}$/.test(kode)) return json_({ ok: false, error: 'data_tidak_valid' });
+  var hasil = d.hasil === 'berhasil' ? 'berhasil' : d.hasil === 'gagal' ? 'gagal' : '';
+  if (!hasil) return json_({ ok: false, error: 'data_tidak_valid' });
+  var langkah = Math.max(0, Math.min(40, parseInt(d.langkah, 10) || 0));
+  var cache = CacheService.getScriptCache();
+  var jam = Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHH');
+  var hitung = Number(cache.get('u:' + jam) || 0);
+  if (hitung >= BATAS_UMPAN_PER_JAM) return json_({ ok: false, error: 'terlalu_banyak' });
+  cache.put('u:' + jam, String(hitung + 1), 3600);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  var sh = sheetUmpan_();
+  sh.appendRow([new Date(), kode, teks_(d.judul, 80), langkah, langkah ? (teks_(d.judulLangkah, 120) || '-') : 'Tidak tahu / di luar langkah', hasil,
+                d.perangkat === 'hp' ? 'HP' : 'Laptop', d.mode === 'langkah' ? 'Langkah demi langkah' : d.mode === 'samping' ? 'Di samping SIPP' : d.mode === 'dampingi' ? 'Dampingi' : 'Halaman']);
+  sh.getRange(sh.getLastRow(), 1).setNumberFormat('dd/MM/yyyy HH:mm');
+  SpreadsheetApp.flush();
+  lock.releaseLock();
+  return json_({ ok: true });
+}
+function sheetUmpan_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_UMPAN);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_UMPAN);
+    sh.appendRow(KOLOM_UMPAN);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, KOLOM_UMPAN.length).setFontWeight('bold').setBackground('#E4F4F1');
+    sh.setColumnWidths(1, KOLOM_UMPAN.length, 140);
+    sh.setColumnWidth(5, 260);
+  }
+  if (!ss.getSheetByName(SHEET_RINGKAS)) {
+    var r = ss.insertSheet(SHEET_RINGKAS), src = "'" + SHEET_UMPAN + "'!A:H";
+    r.getRange('A1').setValue('Langkah yang paling sering membuat gagal').setFontWeight('bold');
+    r.getRange('A2').setFormula('=IFERROR(QUERY(' + src + ',"select C, D, E, count(A) where F = \'gagal\' group by C, D, E order by count(A) desc label C \'Tutorial\', D \'Langkah\', E \'Judul langkah\', count(A) \'Jumlah gagal\'",1),"Belum ada data")');
+    r.getRange('G1').setValue('Berhasil vs belum berhasil per tutorial').setFontWeight('bold');
+    r.getRange('G2').setFormula('=IFERROR(QUERY(' + src + ',"select C, count(A) where C is not null group by C pivot F label C \'Tutorial\'",1),"Belum ada data")');
+    r.setColumnWidth(1, 200); r.setColumnWidth(3, 260); r.setColumnWidth(7, 200);
+  }
+  return sh;
+}
+function tesUmpan() {
+  Logger.log(catatUmpan_({ tutorial: 'uji-coba', judul: 'Uji dari editor Apps Script', langkah: 2, judulLangkah: 'Langkah uji', hasil: 'gagal', perangkat: 'laptop', mode: 'langkah' }).getContent());
 }
 
 /* ---------- pembantu ---------- */
