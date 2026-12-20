@@ -283,6 +283,47 @@ timpa berkasnya dengan nama yang sama (ukuran asli disimpan di `site.js` → `AR
 
 ## 14. Catatan versi
 
+**V7.4 (20 Des 2026) · PDF simulasi baru, nama badan usaha, keputusan KC**
+- **PDF & cetak hasil simulasi** (`assets/js/sim-report.js`, `assets/css/simulator.css`): tata letak baru untuk kelima
+  simulasi (PU, PU upah berbeda, BPU, PMI, Jasa Konstruksi). Kepala bergelombang (Recraft, `assets/img/pdf/kepala.jpg`),
+  kartu angka utama, kotak "dibayar perusahaan / dipotong dari upah", bagian **Untuk apa saja iuran ini** (porsi tiap
+  program diurutkan dari terbesar, batang dua warna, ikon program), tabel rincian, tiga kartu **Langkah berikutnya**,
+  catatan singkat, dan kaki satu baris dasar aturan. Huruf PDF memakai Plus Jakarta Sans & Inter (`assets/fonts/pdf/*.ttf`,
+  dimuat hanya saat membuat PDF; bila gagal, PDF tetap jadi dengan huruf bawaan). Tabel selisih skala usaha tidak lagi ikut PDF.
+- **Nama badan usaha (opsional)** di bawah hasil PU & Jasa Konstruksi: tampil sebagai "Disiapkan untuk …" di hasil,
+  PDF, cetakan, dan teks bagikan. Hanya di memori halaman: tidak dikirim, tidak disimpan, tidak masuk tautan "Buka kembali".
+- **Keputusan KC 20 Des 2026** (kamus PU v0.4.1, `finder-engine.js` mendukung aturan `direct`): bengkel motor/mobil &
+  montir langsung III-95; reparasi mesin/bubut/overhaul IV-3; sewa gudang II-16; pilihan untuk batik, garam rakyat, rumput
+  laut, panglong/toko kayu, elpiji, cleaning service, instalasi listrik. Hasil kategori terdekat berlabel "perlu dipastikan
+  petugas KC". Uji regresi kamus 477 → 496; uji pencarian beranda 164 → 166.
+- **PMI** mengikuti Permen P2MI/BP2MI Nomor 9 Tahun 2026 (Permenaker 4/2023 dicabut Permenaker 17/2026). Nominal iuran tetap;
+  FAQ berisi angka manfaat dari lampiran lama disembunyikan (DRAF) sampai Lampiran II aturan baru diperiksa.
+- Teks lain: catatan rincian JKP dihapus dari hasil PU; "upah & kelompok risiko dipastikan petugas KC"; denda 2% per bulan;
+  syarat JKM BPU 3 bulan berturut-turut; manfaat JKK meninggal 48 × upah + Rp10 jt + Rp12 jt; Panduan SIPP cache `sipp-v6`.
+
+**V7.3 (17 Des 2026) · pencarian pekerjaan + Panduan SIPP mode fokus**
+- **Kamus PU v0.4.0** (`data/kamus-usaha-pu.js`): 456 alias baru. Lapisan *pekerjaan → tempat kerja*
+  (`lexicon.occupations`: guru, dosen, perawat, koki, teller, satpam, perangkat desa, dan lain-lain) memberi catatan
+  "kelompok risiko mengikuti jenis usaha tempat bekerja, bukan jabatannya" dan, bila ada, alternatif simulasi BPU
+  (guru → guru les privat). *Klaster inferensi* (`lexicon.inferred_clusters`) memberi nama yang dimengerti orang untuk
+  alias inferensi, misalnya **Jasa pendidikan** → kategori terdekat di Lampiran I (G1-017, Kelompok I), tetap bertanda
+  perlu konfirmasi. Aturan baru untuk pekerjaan yang tempat kerjanya beragam: kasir, sopir, wartawan, ABK, pekerja gudang
+  (pilihan "Usaha lain" meminta jenis usahanya). Kueri jabatan saja (admin, marketing, operator, buruh pabrik) diminta
+  menyebut jenis usaha. Uji regresi kamus 414 → 477 kasus; uji pencarian beranda 155 → 164.
+- **Mesin pencarian** (`assets/js/finder-engine.js`): ketikan belum selesai dilengkapi, bukan dikoreksi ("univ" →
+  universitas, sebelumnya "unit"); pemicu aturan dikenali walau belum ada alias; saran ketikan mendahulukan istilah populer
+  dan klaster ("jasa" → jasa pendidikan muncul).
+- **Panduan SIPP mode fokus**: membuka panduan memunculkan lembar seperti tutorial aplikasi bank. Satu layar SIPP = satu
+  kartu: panel dengan kartu layar yang diperbesar ke tombol yang diklik, sorotan oranye, tangan penunjuk, satu kalimat,
+  titik halaman, geser kiri/kanan atau tombol Lanjut. Langkah dengan beberapa sorotan memakai kamera yang berpindah
+  1 → 2 → 3 (bisa dipilih). Kartu pertama "Siapkan dulu", kartu terakhir "Selesai" (cek hasil + Berhasil?).
+  Ketuk gambar untuk layar penuh. Tersangkut? dan Tutup ada di kepala lembar. Alamat: `#t-<id>` (mulai/lanjut),
+  `#t-<id>/<n>` (langkah asli ke-n), `#t-<id>/selesai`, `#p-<id>/<n>` (di samping SIPP).
+- Kartu sekarang = langkah asli (65 kartu, `SIPP.v7.gabung` hanya menentukan langkah yang tampil), sehingga nomor langkah
+  sama di kartu, "Semua langkah", pencarian, dan umpan balik.
+- Ilustrasi baru dibuat dengan Recraft (`sipp/assets/img/fokus/`): tangan penunjuk, 5 sampul tutorial, OTP, email,
+  dan selesai. Tidak ada teks atau data asli di dalam ilustrasi.
+
 **V7.2 (17 Des 2026) · tahap 5: Panduan SIPP V7 + tema gelap**
 - Panduan SIPP memakai token, huruf, kepala, pita, dan kaki V7 (tanpa Google Fonts). Menu: Beranda · Rekap bulanan ·
   Semua panduan · Ada masalah? (ponsel: 4 tombol bawah). Halaman Alat dihapus: istilah muncul bergaris titik di dalam

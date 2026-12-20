@@ -1,5 +1,5 @@
 /* =====================================================================
-   KAMUS JENIS USAHA — Penerima Upah (PU) · v0.3.0
+   KAMUS JENIS USAHA — Penerima Upah (PU) · v0.4.1
    Dipakai oleh simulasi-pu.html (Business Finder) dan pencarian beranda.
    Dasar klasifikasi: Lampiran I PP 82 Tahun 2019. Status alias: draf (perlu review petugas).
    Uji perubahan kamus di: simulasi-pu.html?kurator=1 → "Jalankan uji regresi".
@@ -7,7 +7,7 @@
 window.KAMUS_USAHA_PU = {
  "metadata": {
   "name": "BPJSTK Business Risk Finder Master Data",
-  "version": "0.3.0",
+  "version": "0.4.1",
   "created": "2026-09-25",
   "official_entry_count": 191,
   "group_counts": {
@@ -25,7 +25,7 @@ window.KAMUS_USAHA_PU = {
    "Menambahkan konfigurasi skor pencarian dan confidence band.",
    "Menambahkan prototype browser tanpa backend/database."
   ],
-  "previous_version": "0.2.0",
+  "previous_version": "0.4.0",
   "notes_v0_3": [
    "Semua entri diperkaya alias (langsung + inferensi) dan diberi sectors & activity.",
    "Lexicon baru: varian ejaan, stopword, sinyal kegiatan, konflik kegiatan, segment hint BPU/PMI/Jakon, tips.",
@@ -41,7 +41,23 @@ window.KAMUS_USAHA_PU = {
    "entries_draft_review": 191,
    "decision_rules": 17,
    "test_cases": 414
-  }
+  },
+  "updated": "2026-12-20",
+  "notes_v0_4": [
+   "Lapisan pekerjaan → tempat kerja (lexicon.occupations): guru, dosen, perawat, kasir, sopir, dan lain-lain dikenali dan diberi catatan bahwa kelompok risiko mengikuti jenis usaha pemberi kerja.",
+   "Klaster inferensi (lexicon.inferred_clusters): alias inferensi diberi nama yang mudah dimengerti, misalnya \"Jasa pendidikan\" yang dipetakan ke kategori terdekat G1-017 (Kelompok I).",
+   "Aturan baru untuk pekerjaan yang tempat kerjanya beragam (kasir, sopir, wartawan, ABK, pekerja gudang) dengan pilihan \"Usaha lain\" (aksi ketik_usaha).",
+   "Kueri jabatan tanpa tempat kerja (admin, marketing, operator, buruh pabrik) diminta menyebut jenis usahanya.",
+   "Catatan dasar hukum: \"Jasa pendidikan\" tidak disebut sebagai butir tersendiri di Lampiran I PP 44/2015 jo. PP 82/2019; pendidikan dipetakan ke kategori terdekat Kelompok I dan selalu ditandai perlu konfirmasi."
+  ],
+  "verified_kc": "2026-12-20",
+  "notes_v0_4_1": [
+   "Keputusan KC Pamekasan 20 Des 2026: bengkel servis kendaraan langsung ke III-95; pabrik/reparasi mesin, bubut, overhaul ke IV-3; \"bengkel\" saja tetap ditanya (A-01).",
+   "Pilihan untuk pengguna: batik (III-38/III-34/I-1/I-3, plus toko I-8), garam rakyat (III-55/II-1/IV-22), rumput laut (III-7/IV-22), panglong/toko kayu (V-1/III-42/I-8), elpiji (IV-13/I-8/III-68), jasa kebersihan termasuk cleaning service (III-89/I-17), instalasi listrik (V-5/IV-17).",
+   "Menyewakan gudang → II-16; jasa penyimpanan/pergudangan tetap IV-11 (A-29). Kok/shuttlecock → II-14 (A-30).",
+   "Hasil kategori terdekat (inferensi) diberi label \"perlu dipastikan petugas KC\" (A-02, A-03). Jasa pendidikan dikonfirmasi Kelompok I (A-04).",
+   "Aturan \"direct\": kata kunci keputusan KC langsung ke satu kategori tanpa pertanyaan (didukung finder-engine V7.4)."
+  ]
  },
  "risk_groups": {
   "1": {
@@ -1154,7 +1170,993 @@ window.KAMUS_USAHA_PU = {
      "distributor minuman",
      "ekspor impor"
     ]
+   },
+   {
+    "id": "jabatan",
+    "terms": [
+     "admin",
+     "administrasi",
+     "staf administrasi",
+     "staf admin",
+     "admin kantor",
+     "staf kantor",
+     "sekretaris",
+     "resepsionis",
+     "receptionist",
+     "office boy",
+     "ob",
+     "hrd",
+     "hr",
+     "personalia",
+     "staf hrd",
+     "akunting",
+     "accounting",
+     "staf akunting",
+     "staf keuangan",
+     "supervisor",
+     "spv",
+     "manajer",
+     "manager",
+     "direktur",
+     "kabag",
+     "kepala bagian",
+     "marketing",
+     "sales",
+     "salesman",
+     "staf marketing",
+     "staf",
+     "staff",
+     "operator",
+     "operator produksi",
+     "buruh",
+     "buruh pabrik",
+     "helper",
+     "helper produksi",
+     "quality control",
+     "qc",
+     "teknisi",
+     "it support",
+     "staf it",
+     "admin it",
+     "teknisi it",
+     "magang",
+     "karyawan kontrak",
+     "karyawan tetap",
+     "pegawai kontrak",
+     "operator mesin",
+     "operator alat",
+     "staf produksi",
+     "staf pabrik",
+     "admin pabrik",
+     "admin produksi",
+     "supervisor produksi",
+     "mandor pabrik",
+     "helper pabrik",
+     "drafter"
+    ],
+    "message": "Kelompok risiko mengikuti jenis usaha tempat bekerja, bukan jabatannya. Usaha apa tempat bekerjanya? Contohnya:",
+    "examples": [
+     "toko bangunan",
+     "pabrik rokok",
+     "rumah makan",
+     "bengkel motor",
+     "klinik",
+     "sekolah"
+    ]
    }
+  ],
+  "inferred_clusters": [
+   {
+    "id": "pendidikan",
+    "entry": "G1-017",
+    "label": "Jasa pendidikan",
+    "desc": "sekolah, kampus, kursus, bimbel, LPK",
+    "terms": [
+     "sekolah",
+     "sekolah swasta",
+     "yayasan pendidikan",
+     "lembaga pendidikan",
+     "pendidikan",
+     "sd swasta",
+     "smp swasta",
+     "sma swasta",
+     "smk swasta",
+     "sekolah dasar",
+     "sekolah menengah",
+     "tk",
+     "taman kanak kanak",
+     "paud",
+     "kelompok bermain",
+     "playgroup",
+     "bimbel",
+     "bimbingan belajar",
+     "lembaga kursus",
+     "kursus",
+     "lkp",
+     "tempat les",
+     "les privat",
+     "lembaga bimbel",
+     "lpk",
+     "lembaga pelatihan kerja",
+     "balai latihan kerja",
+     "pelatihan",
+     "training center",
+     "kampus",
+     "universitas",
+     "perguruan tinggi",
+     "akademi",
+     "politeknik",
+     "sekolah tinggi",
+     "institut",
+     "madrasah",
+     "sekolah islam",
+     "sekolah musik",
+     "kursus musik",
+     "kursus mengemudi",
+     "kursus bahasa",
+     "lembaga bahasa",
+     "sekolah alam",
+     "boarding school",
+     "homeschooling",
+     "jasa pendidikan",
+     "jasa pendidikan dan pelatihan",
+     "penyelenggara pendidikan",
+     "satuan pendidikan",
+     "lembaga pendidikan swasta",
+     "lembaga pendidikan formal",
+     "pendidikan formal",
+     "pendidikan nonformal",
+     "pendidikan non formal",
+     "lembaga pendidikan nonformal",
+     "sekolah negeri",
+     "sekolah internasional",
+     "sekolah kejuruan",
+     "sekolah luar biasa",
+     "slb",
+     "sd",
+     "smp",
+     "sma",
+     "smk",
+     "sdit",
+     "smpit",
+     "mts",
+     "madrasah tsanawiyah",
+     "madrasah aliyah",
+     "madrasah ibtidaiyah",
+     "raudhatul athfal",
+     "tkit",
+     "pkbm",
+     "pusat kegiatan belajar masyarakat",
+     "sanggar belajar",
+     "rumah belajar",
+     "les",
+     "tempat kursus",
+     "kursus komputer",
+     "kursus menjahit",
+     "kursus kecantikan",
+     "kursus bahasa inggris",
+     "english course",
+     "kursus stir",
+     "sekolah mengemudi",
+     "sekolah pilot",
+     "sekolah penerbangan",
+     "akademi keperawatan",
+     "akper",
+     "akbid",
+     "stikes",
+     "stie",
+     "stai",
+     "sekolah tinggi ilmu kesehatan",
+     "universitas swasta",
+     "kampus swasta",
+     "perguruan tinggi swasta",
+     "lpk swasta",
+     "balai pelatihan",
+     "pusat pelatihan",
+     "diklat",
+     "lembaga diklat",
+     "lembaga edukasi",
+     "bimbingan belajar online",
+     "les online",
+     "kbli 85",
+     "kbli 85410",
+     "85410",
+     "85495",
+     "guru",
+     "guru sekolah",
+     "guru swasta",
+     "guru tk",
+     "guru paud",
+     "guru sd",
+     "guru smp",
+     "guru sma",
+     "guru smk",
+     "guru madrasah",
+     "guru bk",
+     "guru kelas",
+     "wali kelas",
+     "kepala sekolah",
+     "pendidik",
+     "tenaga pendidik",
+     "tenaga kependidikan",
+     "pengajar",
+     "staf sekolah",
+     "tata usaha sekolah",
+     "staf tu sekolah",
+     "operator sekolah",
+     "operator dapodik",
+     "pustakawan sekolah",
+     "laboran sekolah",
+     "guru honorer sekolah",
+     "dosen",
+     "dosen tetap",
+     "dosen tidak tetap",
+     "dosen luar biasa",
+     "dosen honorer",
+     "asisten dosen",
+     "rektor",
+     "dekan",
+     "staf kampus",
+     "tendik kampus",
+     "tenaga kependidikan kampus",
+     "peneliti kampus",
+     "tutor",
+     "tentor",
+     "pengajar bimbel",
+     "pengajar les",
+     "guru les",
+     "guru kursus",
+     "instruktur kursus",
+     "instruktur pelatihan",
+     "instruktur lpk",
+     "trainer"
+    ]
+   },
+   {
+    "id": "alih_daya",
+    "entry": "G1-017",
+    "label": "Jasa alih daya (outsourcing)",
+    "desc": "penyedia dan penyalur tenaga kerja",
+    "terms": [
+     "outsourcing",
+     "alih daya",
+     "perusahaan alih daya",
+     "penyedia jasa tenaga kerja",
+     "penyalur tenaga kerja",
+     "yayasan penyalur",
+     "penyalur art",
+     "penyalur pembantu",
+     "lpprt",
+     "p3mi",
+     "perusahaan penempatan pmi",
+     "facility management"
+    ]
+   },
+   {
+    "id": "pendidikan_agama",
+    "entry": "G1-013",
+    "label": "Pendidikan keagamaan",
+    "desc": "pesantren, TPQ, madrasah diniyah",
+    "terms": [
+     "pondok pesantren",
+     "pesantren",
+     "ponpes",
+     "madrasah diniyah",
+     "tpq",
+     "taman pendidikan quran",
+     "taman pendidikan alquran",
+     "taman pendidikan al quran",
+     "rumah tahfidz",
+     "rumah quran",
+     "lembaga tahfidz",
+     "tahfidz",
+     "mahad",
+     "madin",
+     "diniyah",
+     "ustadz",
+     "ustaz",
+     "ustadzah",
+     "ustazah",
+     "guru ngaji",
+     "guru tpq",
+     "guru tpa",
+     "guru diniyah",
+     "guru madin",
+     "pengasuh pondok",
+     "pengasuh pesantren",
+     "musyrif",
+     "musyrifah",
+     "kiai",
+     "kyai",
+     "pengurus pesantren"
+    ]
+   },
+   {
+    "id": "keuangan_nonbank",
+    "entry": "G1-009",
+    "label": "Lembaga keuangan non-bank",
+    "desc": "leasing, pegadaian, fintech, valas",
+    "terms": [
+     "leasing",
+     "multifinance",
+     "perusahaan pembiayaan",
+     "pembiayaan",
+     "finance",
+     "pegadaian",
+     "gadai",
+     "pergadaian",
+     "fintech",
+     "fintech lending",
+     "pinjaman online",
+     "money changer",
+     "penukaran valas",
+     "valas",
+     "sekuritas",
+     "perusahaan sekuritas",
+     "manajer investasi",
+     "modal ventura",
+     "dana pensiun"
+    ]
+   },
+   {
+    "id": "perjalanan",
+    "entry": "G1-009",
+    "label": "Biro perjalanan",
+    "desc": "tiket, paket wisata, umrah/haji",
+    "terms": [
+     "biro perjalanan",
+     "travel agent",
+     "agen travel",
+     "biro travel",
+     "agen perjalanan",
+     "tour and travel",
+     "tour travel",
+     "travel umroh",
+     "travel haji",
+     "biro umroh",
+     "ppiu",
+     "agen tiket",
+     "tiket pesawat",
+     "pemandu wisata",
+     "tour guide",
+     "tour leader",
+     "muthawif"
+    ]
+   },
+   {
+    "id": "teknologi",
+    "entry": "G1-020",
+    "label": "Teknologi informasi",
+    "desc": "software, aplikasi, layanan TI",
+    "terms": [
+     "startup",
+     "start up",
+     "perusahaan teknologi",
+     "teknologi informasi",
+     "jasa it",
+     "perusahaan it",
+     "data center",
+     "perusahaan software",
+     "perusahaan aplikasi",
+     "perusahaan digital",
+     "programmer",
+     "software engineer",
+     "web programmer",
+     "pengembang perangkat lunak",
+     "frontend developer",
+     "backend developer",
+     "fullstack developer",
+     "mobile developer",
+     "data analyst",
+     "ui ux designer",
+     "desainer ui ux",
+     "ui designer",
+     "ux designer"
+    ]
+   },
+   {
+    "id": "media_online",
+    "entry": "G1-020",
+    "label": "Media online",
+    "desc": "portal berita, media siber",
+    "terms": [
+     "media online",
+     "portal berita",
+     "media digital",
+     "kantor berita",
+     "media siber",
+     "situs berita",
+     "redaksi online"
+    ]
+   },
+   {
+    "id": "televisi",
+    "entry": "G2-023",
+    "label": "Penyiaran televisi",
+    "desc": "stasiun TV lokal atau berlangganan",
+    "terms": [
+     "televisi",
+     "stasiun televisi",
+     "stasiun tv",
+     "tv lokal",
+     "tv kabel",
+     "tv berlangganan",
+     "penyiaran televisi",
+     "presenter tv",
+     "reporter tv",
+     "kameramen tv",
+     "crew tv"
+    ]
+   },
+   {
+    "id": "kebugaran",
+    "entry": "G2-020",
+    "label": "Kebugaran & olahraga rekreasi",
+    "desc": "gym, fitness, kolam renang, lapangan olahraga",
+    "terms": [
+     "kolam renang",
+     "gym",
+     "fitness",
+     "fitness center",
+     "pusat kebugaran",
+     "studio yoga",
+     "yoga",
+     "pilates",
+     "studio senam",
+     "senam",
+     "sanggar senam",
+     "lapangan futsal",
+     "futsal",
+     "lapangan badminton",
+     "gor",
+     "gelanggang olahraga",
+     "mini soccer",
+     "sport center",
+     "lapangan golf",
+     "driving range",
+     "personal trainer",
+     "instruktur gym",
+     "instruktur fitness",
+     "instruktur senam",
+     "instruktur yoga",
+     "pelatih gym",
+     "pelatih fitness",
+     "instruktur zumba",
+     "lifeguard",
+     "penjaga kolam renang"
+    ]
+   },
+   {
+    "id": "wisata_acara",
+    "entry": "G2-020",
+    "label": "Wisata & penyelenggara acara",
+    "desc": "tempat wisata, event organizer",
+    "terms": [
+     "event organizer",
+     "penyelenggara acara",
+     "penyelenggara event",
+     "organizer",
+     "wedding organizer",
+     "promotor musik",
+     "promotor konser",
+     "penyelenggara pameran",
+     "konser",
+     "objek wisata",
+     "tempat wisata",
+     "wisata",
+     "agrowisata",
+     "desa wisata",
+     "wisata edukasi",
+     "pengelola wisata",
+     "wisata alam",
+     "camping ground",
+     "bumi perkemahan",
+     "penjaga loket wisata",
+     "pengelola tempat wisata"
+    ]
+   }
+  ],
+  "occupations": [
+   {
+    "id": "guru",
+    "label": "guru",
+    "terms": [
+     "guru",
+     "guru sekolah",
+     "guru swasta",
+     "guru tk",
+     "guru paud",
+     "guru sd",
+     "guru smp",
+     "guru sma",
+     "guru smk",
+     "guru madrasah",
+     "guru bk",
+     "guru kelas",
+     "wali kelas",
+     "kepala sekolah",
+     "pendidik",
+     "tenaga pendidik",
+     "tenaga kependidikan",
+     "pengajar",
+     "staf sekolah",
+     "tata usaha sekolah",
+     "staf tu sekolah",
+     "operator sekolah",
+     "operator dapodik",
+     "pustakawan sekolah",
+     "laboran sekolah",
+     "guru honorer sekolah"
+    ],
+    "entry": "G1-017",
+    "tempat": "sekolah atau lembaga pendidikan",
+    "bpu": "guru-les"
+   },
+   {
+    "id": "dosen",
+    "label": "dosen",
+    "terms": [
+     "dosen",
+     "dosen tetap",
+     "dosen tidak tetap",
+     "dosen luar biasa",
+     "dosen honorer",
+     "asisten dosen",
+     "rektor",
+     "dekan",
+     "staf kampus",
+     "tendik kampus",
+     "tenaga kependidikan kampus",
+     "peneliti kampus"
+    ],
+    "entry": "G1-017",
+    "tempat": "perguruan tinggi"
+   },
+   {
+    "id": "tutor",
+    "label": "tutor atau instruktur",
+    "terms": [
+     "tutor",
+     "tentor",
+     "pengajar bimbel",
+     "pengajar les",
+     "guru les",
+     "guru kursus",
+     "instruktur kursus",
+     "instruktur pelatihan",
+     "instruktur lpk",
+     "trainer"
+    ],
+    "entry": "G1-017",
+    "tempat": "bimbel, lembaga kursus, atau LPK",
+    "bpu": "guru-les"
+   },
+   {
+    "id": "ustadz",
+    "label": "ustaz atau guru ngaji",
+    "terms": [
+     "ustadz",
+     "ustaz",
+     "ustadzah",
+     "ustazah",
+     "guru ngaji",
+     "guru tpq",
+     "guru tpa",
+     "guru diniyah",
+     "guru madin",
+     "pengasuh pondok",
+     "pengasuh pesantren",
+     "musyrif",
+     "musyrifah",
+     "kiai",
+     "kyai",
+     "pengurus pesantren"
+    ],
+    "entry": "G1-013",
+    "tempat": "pesantren, TPQ, atau madrasah diniyah",
+    "bpu": "guru-ngaji"
+   },
+   {
+    "id": "marbot",
+    "label": "marbot atau imam",
+    "terms": [
+     "marbot",
+     "imam masjid",
+     "muazin",
+     "muadzin",
+     "penjaga masjid",
+     "pengurus masjid",
+     "takmir"
+    ],
+    "entry": "G1-013",
+    "tempat": "masjid atau lembaga keagamaan",
+    "bpu": "marbot"
+   },
+   {
+    "id": "nakes",
+    "label": "tenaga kesehatan",
+    "terms": [
+     "perawat",
+     "ners",
+     "perawat klinik",
+     "perawat rumah sakit",
+     "tenaga kesehatan",
+     "nakes",
+     "tenaga medis",
+     "paramedis",
+     "petugas medis",
+     "asisten apoteker",
+     "tenaga teknis kefarmasian",
+     "analis kesehatan",
+     "analis laboratorium",
+     "radiografer",
+     "fisioterapis",
+     "ahli gizi",
+     "nutrisionis",
+     "perekam medis",
+     "petugas rekam medis",
+     "sanitarian",
+     "elektromedis",
+     "dokter umum",
+     "dokter jaga",
+     "dokter spesialis",
+     "staf klinik",
+     "staf apotek",
+     "petugas apotek",
+     "admin klinik",
+     "admin rumah sakit",
+     "apoteker",
+     "bidan"
+    ],
+    "entry": "G1-012",
+    "tempat": "klinik, rumah sakit, atau apotek"
+   },
+   {
+    "id": "salon",
+    "label": "kapster atau terapis",
+    "terms": [
+     "kapster",
+     "capster",
+     "hairstylist",
+     "hair stylist",
+     "penata rambut",
+     "beautician",
+     "terapis spa",
+     "terapis pijat",
+     "terapis salon",
+     "terapis refleksi",
+     "tukang pijat",
+     "pemijat",
+     "nail artist",
+     "lash artist",
+     "beauty therapist",
+     "pekerja salon",
+     "karyawan salon"
+    ],
+    "entry": "G1-018",
+    "tempat": "salon, barbershop, atau spa",
+    "bpu": "pekerja-salon"
+   },
+   {
+    "id": "resto",
+    "label": "kru rumah makan",
+    "terms": [
+     "koki",
+     "juru masak",
+     "chef",
+     "cook",
+     "cook helper",
+     "helper dapur",
+     "asisten koki",
+     "kitchen crew",
+     "crew dapur",
+     "kru dapur",
+     "pramusaji",
+     "waiter",
+     "waitress",
+     "pelayan cafe",
+     "pelayan kafe",
+     "pelayan rumah makan",
+     "pelayan warung",
+     "barista",
+     "bartender",
+     "crew restoran",
+     "crew cafe",
+     "kru restoran",
+     "kru kafe",
+     "dishwasher",
+     "tukang cuci piring",
+     "steward",
+     "kasir restoran",
+     "kasir cafe",
+     "kasir kafe",
+     "kasir rumah makan"
+    ],
+    "entry": "G2-024",
+    "tempat": "rumah makan, kafe, atau katering"
+   },
+   {
+    "id": "hotel",
+    "label": "karyawan hotel",
+    "terms": [
+     "resepsionis hotel",
+     "front office",
+     "front office hotel",
+     "front desk",
+     "room boy",
+     "roomboy",
+     "room attendant",
+     "room maid",
+     "bellboy",
+     "bell boy",
+     "bellman",
+     "concierge",
+     "housekeeping hotel",
+     "guest relation officer",
+     "staf hotel",
+     "kru hotel",
+     "kasir hotel"
+    ],
+    "entry": "G2-025",
+    "tempat": "hotel atau penginapan"
+   },
+   {
+    "id": "toko",
+    "label": "pramuniaga",
+    "terms": [
+     "pramuniaga",
+     "spg",
+     "spb",
+     "sales promotion girl",
+     "sales promotion boy",
+     "pelayan toko",
+     "penjaga toko",
+     "penunggu toko",
+     "crew toko",
+     "kru toko",
+     "crew minimarket",
+     "kru minimarket",
+     "pramuniaga minimarket",
+     "kasir toko",
+     "kasir minimarket",
+     "kasir swalayan",
+     "kasir supermarket",
+     "kasir alfamart",
+     "kasir indomaret",
+     "karyawan alfamart",
+     "karyawan indomaret",
+     "pegawai toko",
+     "penjaga konter",
+     "penjaga kios",
+     "staf toko",
+     "admin toko",
+     "admin olshop",
+     "admin online shop"
+    ],
+    "entry": "G1-008",
+    "tempat": "toko, minimarket, atau swalayan"
+   },
+   {
+    "id": "bank",
+    "label": "pegawai bank atau leasing",
+    "terms": [
+     "teller",
+     "teller bank",
+     "customer service bank",
+     "cs bank",
+     "frontliner bank",
+     "analis kredit",
+     "account officer",
+     "ao bank",
+     "marketing bank",
+     "marketing kredit",
+     "kolektor",
+     "debt collector",
+     "penagih utang",
+     "penagih hutang",
+     "petugas penagihan",
+     "collector",
+     "surveyor leasing",
+     "marketing leasing",
+     "sales leasing",
+     "staf leasing",
+     "admin leasing",
+     "kasir bank",
+     "pegawai bank"
+    ],
+    "entry": "G1-009",
+    "tempat": "bank, leasing, atau lembaga keuangan"
+   },
+   {
+    "id": "it",
+    "label": "pekerja TI atau kreatif",
+    "terms": [
+     "programmer",
+     "software engineer",
+     "web programmer",
+     "pengembang perangkat lunak",
+     "frontend developer",
+     "backend developer",
+     "fullstack developer",
+     "mobile developer",
+     "data analyst",
+     "ui ux designer",
+     "desainer ui ux",
+     "ui designer",
+     "ux designer",
+     "animator",
+     "ilustrator",
+     "illustrator",
+     "desainer",
+     "designer",
+     "desainer grafis",
+     "graphic designer",
+     "copywriter",
+     "social media specialist",
+     "admin media sosial",
+     "admin sosmed",
+     "content writer",
+     "motion designer"
+    ],
+    "entry": "G1-020",
+    "tempat": "software house, agensi, atau studio kreatif",
+    "bpu": "freelancer"
+   },
+   {
+    "id": "kreator",
+    "label": "content creator",
+    "terms": [
+     "konten kreator",
+     "content creator",
+     "kreator konten",
+     "youtuber",
+     "tiktoker",
+     "influencer",
+     "selebgram"
+    ],
+    "entry": "G1-020",
+    "tempat": "agensi atau rumah produksi konten",
+    "bpu": "content-creator"
+   },
+   {
+    "id": "satpam",
+    "label": "satpam",
+    "terms": [
+     "satpam",
+     "security",
+     "sekuriti",
+     "petugas keamanan",
+     "penjaga keamanan",
+     "penjaga malam",
+     "satpam perusahaan"
+    ],
+    "entry": "G1-017",
+    "note": "Satpam dari perusahaan jasa pengamanan (BUJP/alih daya) masuk kategori ini. Satpam yang digaji langsung oleh pabrik, toko, atau kantor mengikuti jenis usaha tempat ia bekerja."
+   },
+   {
+    "id": "cleaning",
+    "label": "cleaning service",
+    "terms": [
+     "cleaning service",
+     "cleaner",
+     "janitor",
+     "petugas kebersihan gedung"
+    ],
+    "entry": "G1-017",
+    "note": "Petugas kebersihan dari perusahaan jasa kebersihan atau alih daya masuk kategori ini. Yang digaji langsung oleh usaha lain mengikuti jenis usaha tempat ia bekerja."
+   },
+   {
+    "id": "desa",
+    "label": "perangkat desa atau honorer",
+    "terms": [
+     "perangkat desa",
+     "kepala desa",
+     "kades",
+     "sekretaris desa",
+     "sekdes",
+     "kaur",
+     "kepala dusun",
+     "kasun",
+     "kadus",
+     "bpd",
+     "anggota bpd",
+     "staf desa",
+     "operator desa",
+     "honorer",
+     "tenaga honorer",
+     "thl",
+     "ptt",
+     "pegawai tidak tetap",
+     "honorer pemda",
+     "linmas",
+     "satpol pp"
+    ],
+    "entry": "G1-011",
+    "tempat": "pemerintah desa atau instansi pemerintah"
+   },
+   {
+    "id": "angkutan",
+    "label": "sopir atau kru angkutan",
+    "terms": [
+     "sopir truk",
+     "sopir bus",
+     "sopir travel",
+     "sopir angkot",
+     "sopir taksi",
+     "pengemudi bus",
+     "pengemudi truk",
+     "kernet",
+     "kenek",
+     "kondektur",
+     "kenek truk"
+    ],
+    "entry": "G4-010",
+    "tempat": "perusahaan angkutan",
+    "bpu": "sopir-logistik"
+   },
+   {
+    "id": "montir",
+    "label": "montir",
+    "terms": [
+     "montir",
+     "mekanik",
+     "montir motor",
+     "montir mobil",
+     "mekanik motor",
+     "mekanik mobil",
+     "teknisi bengkel",
+     "tukang bengkel",
+     "teknisi motor",
+     "teknisi mobil"
+    ],
+    "tempat": "bengkel",
+    "bpu": "montir",
+    "note": "Montir di bengkel mengikuti kategori bengkel di bawah. Mekanik yang merawat mesin di pabrik atau tambang mengikuti jenis usaha tempat ia bekerja."
+   },
+   {
+    "id": "las",
+    "label": "tukang las",
+    "terms": [
+     "tukang las",
+     "welder",
+     "juru las",
+     "tukang las listrik"
+    ],
+    "entry": "G3-075",
+    "tempat": "bengkel las atau pabrik barang logam",
+    "bpu": "tukang-las"
+   },
+   {
+    "id": "penjahit",
+    "label": "penjahit",
+    "terms": [
+     "penjahit",
+     "tukang jahit",
+     "operator jahit",
+     "operator sewing",
+     "penjahit garmen",
+     "tukang obras"
+    ],
+    "entry": "G1-001",
+    "tempat": "konveksi atau usaha jahit",
+    "bpu": "penjahit"
+   }
+  ],
+  "suggest_boost": [
+   "jasa pendidikan",
+   "jasa kebersihan",
+   "jasa keamanan",
+   "jasa ekspedisi",
+   "jasa laundry",
+   "jasa konsultan",
+   "sekolah",
+   "universitas",
+   "rumah makan",
+   "toko kelontong",
+   "klinik",
+   "bengkel motor",
+   "pabrik roti",
+   "konveksi"
   ]
  },
  "entries": [
@@ -1210,7 +2212,12 @@ window.KAMUS_USAHA_PU = {
     "sablon kaos",
     "sablon pakaian",
     "kaos custom",
-    "jaket custom"
+    "jaket custom",
+    "operator jahit",
+    "operator sewing",
+    "penjahit garmen",
+    "tukang obras",
+    "tukang potong kain"
    ],
    "negative_terms": [
     "retail",
@@ -1226,7 +2233,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "menjahit",
     "jahitan",
@@ -1256,7 +2263,14 @@ window.KAMUS_USAHA_PU = {
     "jahit kebaya",
     "jahit gorden"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "operator jahit",
+    "operator sewing",
+    "penjahit garmen",
+    "tukang obras",
+    "tukang potong kain"
+   ]
   },
   {
    "id": "G1-002",
@@ -1843,7 +2857,35 @@ window.KAMUS_USAHA_PU = {
     "toko frozen food",
     "jual frozen food",
     "minimarket waralaba",
-    "franchise retail"
+    "franchise retail",
+    "pramuniaga",
+    "spg",
+    "spb",
+    "sales promotion girl",
+    "sales promotion boy",
+    "pelayan toko",
+    "penjaga toko",
+    "penunggu toko",
+    "crew toko",
+    "kru toko",
+    "crew minimarket",
+    "kru minimarket",
+    "pramuniaga minimarket",
+    "kasir toko",
+    "kasir minimarket",
+    "kasir swalayan",
+    "kasir supermarket",
+    "kasir alfamart",
+    "kasir indomaret",
+    "karyawan alfamart",
+    "karyawan indomaret",
+    "pegawai toko",
+    "penjaga konter",
+    "penjaga kios",
+    "staf toko",
+    "admin toko",
+    "admin olshop",
+    "admin online shop"
    ],
    "negative_terms": [
     "grosir",
@@ -1864,7 +2906,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "koperasi",
     "kopkar",
@@ -1999,7 +3041,37 @@ window.KAMUS_USAHA_PU = {
     "jualan pakaian",
     "toko pakaian anak"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "pramuniaga",
+    "spg",
+    "spb",
+    "sales promotion girl",
+    "sales promotion boy",
+    "pelayan toko",
+    "penjaga toko",
+    "penunggu toko",
+    "crew toko",
+    "kru toko",
+    "crew minimarket",
+    "kru minimarket",
+    "pramuniaga minimarket",
+    "kasir toko",
+    "kasir minimarket",
+    "kasir swalayan",
+    "kasir supermarket",
+    "kasir alfamart",
+    "kasir indomaret",
+    "karyawan alfamart",
+    "karyawan indomaret",
+    "pegawai toko",
+    "penjaga konter",
+    "penjaga kios",
+    "staf toko",
+    "admin toko",
+    "admin olshop",
+    "admin online shop"
+   ]
   },
   {
    "id": "G1-009",
@@ -2076,7 +3148,34 @@ window.KAMUS_USAHA_PU = {
     "perkantoran",
     "kantor administrasi",
     "back office",
-    "kantor pusat perusahaan"
+    "kantor pusat perusahaan",
+    "pemandu wisata",
+    "tour guide",
+    "tour leader",
+    "muthawif",
+    "teller",
+    "teller bank",
+    "customer service bank",
+    "cs bank",
+    "frontliner bank",
+    "analis kredit",
+    "account officer",
+    "ao bank",
+    "marketing bank",
+    "marketing kredit",
+    "kolektor",
+    "debt collector",
+    "penagih utang",
+    "penagih hutang",
+    "petugas penagihan",
+    "collector",
+    "surveyor leasing",
+    "marketing leasing",
+    "sales leasing",
+    "staf leasing",
+    "admin leasing",
+    "kasir bank",
+    "pegawai bank"
    ],
    "negative_terms": [
     "gudang",
@@ -2089,7 +3188,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "perbankan",
     "bpr",
@@ -2105,7 +3204,36 @@ window.KAMUS_USAHA_PU = {
     "kantor perwakilan dagang",
     "trading office"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "pemandu wisata",
+    "tour guide",
+    "tour leader",
+    "muthawif",
+    "teller",
+    "teller bank",
+    "customer service bank",
+    "cs bank",
+    "frontliner bank",
+    "analis kredit",
+    "account officer",
+    "ao bank",
+    "marketing bank",
+    "marketing kredit",
+    "kolektor",
+    "debt collector",
+    "penagih utang",
+    "penagih hutang",
+    "petugas penagihan",
+    "collector",
+    "surveyor leasing",
+    "marketing leasing",
+    "sales leasing",
+    "staf leasing",
+    "admin leasing",
+    "kasir bank",
+    "pegawai bank"
+   ]
   },
   {
    "id": "G1-010",
@@ -2137,7 +3265,13 @@ window.KAMUS_USAHA_PU = {
     "penilai kerugian asuransi",
     "loss adjuster"
    ],
-   "aliases_inferred": [],
+   "aliases_inferred": [
+    "marketing asuransi",
+    "sales asuransi",
+    "underwriter",
+    "staf asuransi",
+    "surveyor asuransi"
+   ],
    "negative_terms": [],
    "ambiguity_tags": [],
    "needs_confirmation": false,
@@ -2146,7 +3280,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "pertanggungan",
     "asuransi jiwa",
@@ -2162,7 +3296,14 @@ window.KAMUS_USAHA_PU = {
     "penilai kerugian asuransi",
     "loss adjuster"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "marketing asuransi",
+    "sales asuransi",
+    "underwriter",
+    "staf asuransi",
+    "surveyor asuransi"
+   ]
   },
   {
    "id": "G1-011",
@@ -2211,7 +3352,32 @@ window.KAMUS_USAHA_PU = {
     "pemerintah kabupaten",
     "pemerintah provinsi"
    ],
-   "aliases_inferred": [],
+   "aliases_inferred": [
+    "kepala desa",
+    "kades",
+    "sekretaris desa",
+    "sekdes",
+    "perangkat kelurahan",
+    "kaur",
+    "kasi pemerintahan",
+    "kepala dusun",
+    "kasun",
+    "kadus",
+    "bpd",
+    "anggota bpd",
+    "badan permusyawaratan desa",
+    "staf desa",
+    "operator desa",
+    "pegawai kelurahan",
+    "thl",
+    "tenaga harian lepas",
+    "ptt",
+    "pegawai tidak tetap",
+    "honorer pemda",
+    "staf kecamatan",
+    "linmas",
+    "satpol pp"
+   ],
    "negative_terms": [],
    "ambiguity_tags": [],
    "needs_confirmation": false,
@@ -2220,7 +3386,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "pemerintahan",
     "pemerintah daerah",
@@ -2251,7 +3417,33 @@ window.KAMUS_USAHA_PU = {
     "pemerintah kabupaten",
     "pemerintah provinsi"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "kepala desa",
+    "kades",
+    "sekretaris desa",
+    "sekdes",
+    "perangkat kelurahan",
+    "kaur",
+    "kasi pemerintahan",
+    "kepala dusun",
+    "kasun",
+    "kadus",
+    "bpd",
+    "anggota bpd",
+    "badan permusyawaratan desa",
+    "staf desa",
+    "operator desa",
+    "pegawai kelurahan",
+    "thl",
+    "tenaga harian lepas",
+    "ptt",
+    "pegawai tidak tetap",
+    "honorer pemda",
+    "staf kecamatan",
+    "linmas",
+    "satpol pp"
+   ]
   },
   {
    "id": "G1-012",
@@ -2325,7 +3517,37 @@ window.KAMUS_USAHA_PU = {
     "ambulans",
     "jasa ambulans",
     "klinik skincare",
-    "posyandu swasta"
+    "posyandu swasta",
+    "perawat",
+    "ners",
+    "perawat klinik",
+    "perawat rumah sakit",
+    "tenaga kesehatan",
+    "nakes",
+    "tenaga medis",
+    "paramedis",
+    "petugas medis",
+    "asisten apoteker",
+    "tenaga teknis kefarmasian",
+    "analis kesehatan",
+    "analis laboratorium",
+    "radiografer",
+    "fisioterapis",
+    "ahli gizi",
+    "nutrisionis",
+    "perekam medis",
+    "petugas rekam medis",
+    "sanitarian",
+    "elektromedis",
+    "dokter umum",
+    "dokter jaga",
+    "dokter spesialis",
+    "staf klinik",
+    "staf apotek",
+    "petugas apotek",
+    "admin klinik",
+    "admin rumah sakit",
+    "apoteker"
    ],
    "negative_terms": [],
    "ambiguity_tags": [],
@@ -2335,7 +3557,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "rumah sakit",
     "rsud",
@@ -2375,7 +3597,39 @@ window.KAMUS_USAHA_PU = {
     "apotek klinik",
     "optik klinik"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "perawat",
+    "ners",
+    "perawat klinik",
+    "perawat rumah sakit",
+    "tenaga kesehatan",
+    "nakes",
+    "tenaga medis",
+    "paramedis",
+    "petugas medis",
+    "asisten apoteker",
+    "tenaga teknis kefarmasian",
+    "analis kesehatan",
+    "analis laboratorium",
+    "radiografer",
+    "fisioterapis",
+    "ahli gizi",
+    "nutrisionis",
+    "perekam medis",
+    "petugas rekam medis",
+    "sanitarian",
+    "elektromedis",
+    "dokter umum",
+    "dokter jaga",
+    "dokter spesialis",
+    "staf klinik",
+    "staf apotek",
+    "petugas apotek",
+    "admin klinik",
+    "admin rumah sakit",
+    "apoteker"
+   ]
   },
   {
    "id": "G1-013",
@@ -2423,7 +3677,39 @@ window.KAMUS_USAHA_PU = {
     "ponpes",
     "madrasah diniyah",
     "tpq",
-    "taman pendidikan quran"
+    "taman pendidikan quran",
+    "taman pendidikan alquran",
+    "taman pendidikan al quran",
+    "rumah tahfidz",
+    "rumah quran",
+    "lembaga tahfidz",
+    "tahfidz",
+    "mahad",
+    "madin",
+    "diniyah",
+    "ustadz",
+    "ustaz",
+    "ustadzah",
+    "ustazah",
+    "guru ngaji",
+    "guru tpq",
+    "guru tpa",
+    "guru diniyah",
+    "guru madin",
+    "pengasuh pondok",
+    "pengasuh pesantren",
+    "musyrif",
+    "musyrifah",
+    "kiai",
+    "kyai",
+    "pengurus pesantren",
+    "marbot",
+    "imam masjid",
+    "muazin",
+    "muadzin",
+    "penjaga masjid",
+    "pengurus masjid",
+    "takmir"
    ],
    "negative_terms": [],
    "ambiguity_tags": [],
@@ -2433,7 +3719,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "masjid",
     "musholla",
@@ -2461,7 +3747,41 @@ window.KAMUS_USAHA_PU = {
     "kemasjidan",
     "keagamaan"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "taman pendidikan alquran",
+    "taman pendidikan al quran",
+    "rumah tahfidz",
+    "rumah quran",
+    "lembaga tahfidz",
+    "tahfidz",
+    "mahad",
+    "madin",
+    "diniyah",
+    "ustadz",
+    "ustaz",
+    "ustadzah",
+    "ustazah",
+    "guru ngaji",
+    "guru tpq",
+    "guru tpa",
+    "guru diniyah",
+    "guru madin",
+    "pengasuh pondok",
+    "pengasuh pesantren",
+    "musyrif",
+    "musyrifah",
+    "kiai",
+    "kyai",
+    "pengurus pesantren",
+    "marbot",
+    "imam masjid",
+    "muazin",
+    "muadzin",
+    "penjaga masjid",
+    "pengurus masjid",
+    "takmir"
+   ]
   },
   {
    "id": "G1-014",
@@ -2774,7 +4094,124 @@ window.KAMUS_USAHA_PU = {
     "lembaga bahasa",
     "sekolah alam",
     "boarding school",
-    "homeschooling"
+    "homeschooling",
+    "jasa pendidikan",
+    "jasa pendidikan dan pelatihan",
+    "penyelenggara pendidikan",
+    "satuan pendidikan",
+    "lembaga pendidikan swasta",
+    "lembaga pendidikan formal",
+    "pendidikan formal",
+    "pendidikan nonformal",
+    "pendidikan non formal",
+    "lembaga pendidikan nonformal",
+    "sekolah negeri",
+    "sekolah internasional",
+    "sekolah kejuruan",
+    "sekolah luar biasa",
+    "slb",
+    "sd",
+    "smp",
+    "sma",
+    "smk",
+    "sdit",
+    "smpit",
+    "mts",
+    "madrasah tsanawiyah",
+    "madrasah aliyah",
+    "madrasah ibtidaiyah",
+    "raudhatul athfal",
+    "tkit",
+    "pkbm",
+    "pusat kegiatan belajar masyarakat",
+    "sanggar belajar",
+    "rumah belajar",
+    "les",
+    "tempat kursus",
+    "kursus komputer",
+    "kursus menjahit",
+    "kursus kecantikan",
+    "kursus bahasa inggris",
+    "english course",
+    "kursus stir",
+    "sekolah mengemudi",
+    "sekolah pilot",
+    "sekolah penerbangan",
+    "akademi keperawatan",
+    "akper",
+    "akbid",
+    "stikes",
+    "stie",
+    "stai",
+    "sekolah tinggi ilmu kesehatan",
+    "universitas swasta",
+    "kampus swasta",
+    "perguruan tinggi swasta",
+    "lpk swasta",
+    "balai pelatihan",
+    "pusat pelatihan",
+    "diklat",
+    "lembaga diklat",
+    "lembaga edukasi",
+    "bimbingan belajar online",
+    "les online",
+    "kbli 85",
+    "kbli 85410",
+    "85410",
+    "85495",
+    "guru",
+    "guru sekolah",
+    "guru swasta",
+    "guru tk",
+    "guru paud",
+    "guru sd",
+    "guru smp",
+    "guru sma",
+    "guru smk",
+    "guru madrasah",
+    "guru bk",
+    "guru kelas",
+    "wali kelas",
+    "kepala sekolah",
+    "pendidik",
+    "tenaga pendidik",
+    "tenaga kependidikan",
+    "pengajar",
+    "staf sekolah",
+    "tata usaha sekolah",
+    "staf tu sekolah",
+    "operator sekolah",
+    "operator dapodik",
+    "pustakawan sekolah",
+    "laboran sekolah",
+    "guru honorer sekolah",
+    "dosen",
+    "dosen tetap",
+    "dosen tidak tetap",
+    "dosen luar biasa",
+    "dosen honorer",
+    "asisten dosen",
+    "rektor",
+    "dekan",
+    "staf kampus",
+    "tendik kampus",
+    "tenaga kependidikan kampus",
+    "peneliti kampus",
+    "tutor",
+    "tentor",
+    "pengajar bimbel",
+    "pengajar les",
+    "guru les",
+    "guru kursus",
+    "instruktur kursus",
+    "instruktur pelatihan",
+    "instruktur lpk",
+    "trainer",
+    "sekuriti",
+    "petugas keamanan",
+    "penjaga malam",
+    "satpam perusahaan",
+    "petugas kebersihan gedung"
    ],
    "negative_terms": [
     "sampah",
@@ -2788,7 +4225,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "jasa keamanan",
     "bujp",
@@ -2818,7 +4255,126 @@ window.KAMUS_USAHA_PU = {
     "rumah duka",
     "krematorium"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "jasa pendidikan",
+    "jasa pendidikan dan pelatihan",
+    "penyelenggara pendidikan",
+    "satuan pendidikan",
+    "lembaga pendidikan swasta",
+    "lembaga pendidikan formal",
+    "pendidikan formal",
+    "pendidikan nonformal",
+    "pendidikan non formal",
+    "lembaga pendidikan nonformal",
+    "sekolah negeri",
+    "sekolah internasional",
+    "sekolah kejuruan",
+    "sekolah luar biasa",
+    "slb",
+    "sd",
+    "smp",
+    "sma",
+    "smk",
+    "sdit",
+    "smpit",
+    "mts",
+    "madrasah tsanawiyah",
+    "madrasah aliyah",
+    "madrasah ibtidaiyah",
+    "raudhatul athfal",
+    "tkit",
+    "pkbm",
+    "pusat kegiatan belajar masyarakat",
+    "sanggar belajar",
+    "rumah belajar",
+    "les",
+    "tempat kursus",
+    "kursus komputer",
+    "kursus menjahit",
+    "kursus kecantikan",
+    "kursus bahasa inggris",
+    "english course",
+    "kursus stir",
+    "sekolah mengemudi",
+    "sekolah pilot",
+    "sekolah penerbangan",
+    "akademi keperawatan",
+    "akper",
+    "akbid",
+    "stikes",
+    "stie",
+    "stai",
+    "sekolah tinggi ilmu kesehatan",
+    "universitas swasta",
+    "kampus swasta",
+    "perguruan tinggi swasta",
+    "lpk swasta",
+    "balai pelatihan",
+    "pusat pelatihan",
+    "diklat",
+    "lembaga diklat",
+    "lembaga edukasi",
+    "bimbingan belajar online",
+    "les online",
+    "kbli 85",
+    "kbli 85410",
+    "85410",
+    "85495",
+    "guru",
+    "guru sekolah",
+    "guru swasta",
+    "guru tk",
+    "guru paud",
+    "guru sd",
+    "guru smp",
+    "guru sma",
+    "guru smk",
+    "guru madrasah",
+    "guru bk",
+    "guru kelas",
+    "wali kelas",
+    "kepala sekolah",
+    "pendidik",
+    "tenaga pendidik",
+    "tenaga kependidikan",
+    "pengajar",
+    "staf sekolah",
+    "tata usaha sekolah",
+    "staf tu sekolah",
+    "operator sekolah",
+    "operator dapodik",
+    "pustakawan sekolah",
+    "laboran sekolah",
+    "guru honorer sekolah",
+    "dosen",
+    "dosen tetap",
+    "dosen tidak tetap",
+    "dosen luar biasa",
+    "dosen honorer",
+    "asisten dosen",
+    "rektor",
+    "dekan",
+    "staf kampus",
+    "tendik kampus",
+    "tenaga kependidikan kampus",
+    "peneliti kampus",
+    "tutor",
+    "tentor",
+    "pengajar bimbel",
+    "pengajar les",
+    "guru les",
+    "guru kursus",
+    "instruktur kursus",
+    "instruktur pelatihan",
+    "instruktur lpk",
+    "trainer",
+    "sekuriti",
+    "petugas keamanan",
+    "penjaga malam",
+    "satpam perusahaan",
+    "petugas kebersihan gedung"
+   ]
   },
   {
    "id": "G1-018",
@@ -2879,7 +4435,24 @@ window.KAMUS_USAHA_PU = {
     "panti pijat",
     "spa pria",
     "salon hewan",
-    "grooming kucing"
+    "grooming kucing",
+    "kapster",
+    "capster",
+    "hairstylist",
+    "hair stylist",
+    "penata rambut",
+    "beautician",
+    "terapis spa",
+    "terapis pijat",
+    "terapis salon",
+    "terapis refleksi",
+    "tukang pijat",
+    "pemijat",
+    "nail artist",
+    "lash artist",
+    "beauty therapist",
+    "pekerja salon",
+    "karyawan salon"
    ],
    "negative_terms": [
     "pabrik",
@@ -2892,7 +4465,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "potong rambut",
     "tukang cukur",
@@ -2930,7 +4503,26 @@ window.KAMUS_USAHA_PU = {
     "facial",
     "salon kecantikan muslimah"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "kapster",
+    "capster",
+    "hairstylist",
+    "hair stylist",
+    "penata rambut",
+    "beautician",
+    "terapis spa",
+    "terapis pijat",
+    "terapis salon",
+    "terapis refleksi",
+    "tukang pijat",
+    "pemijat",
+    "nail artist",
+    "lash artist",
+    "beauty therapist",
+    "pekerja salon",
+    "karyawan salon"
+   ]
   },
   {
    "id": "G1-019",
@@ -3129,7 +4721,46 @@ window.KAMUS_USAHA_PU = {
     "kantor berita",
     "studio rekaman",
     "manajemen artis",
-    "data center"
+    "data center",
+    "perusahaan software",
+    "perusahaan aplikasi",
+    "perusahaan digital",
+    "media siber",
+    "situs berita",
+    "redaksi online",
+    "programmer",
+    "software engineer",
+    "web programmer",
+    "pengembang perangkat lunak",
+    "frontend developer",
+    "backend developer",
+    "fullstack developer",
+    "mobile developer",
+    "data analyst",
+    "ui ux designer",
+    "desainer ui ux",
+    "ui designer",
+    "ux designer",
+    "animator",
+    "ilustrator",
+    "illustrator",
+    "desainer",
+    "designer",
+    "desainer grafis",
+    "graphic designer",
+    "copywriter",
+    "social media specialist",
+    "admin media sosial",
+    "admin sosmed",
+    "content writer",
+    "motion designer",
+    "konten kreator",
+    "content creator",
+    "kreator konten",
+    "youtuber",
+    "tiktoker",
+    "influencer",
+    "selebgram"
    ],
    "negative_terms": [],
    "ambiguity_tags": [
@@ -3141,7 +4772,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "industri kreatif",
     "ekonomi kreatif",
@@ -3181,7 +4812,48 @@ window.KAMUS_USAHA_PU = {
     "studio animasi",
     "multimedia"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "perusahaan software",
+    "perusahaan aplikasi",
+    "perusahaan digital",
+    "media siber",
+    "situs berita",
+    "redaksi online",
+    "programmer",
+    "software engineer",
+    "web programmer",
+    "pengembang perangkat lunak",
+    "frontend developer",
+    "backend developer",
+    "fullstack developer",
+    "mobile developer",
+    "data analyst",
+    "ui ux designer",
+    "desainer ui ux",
+    "ui designer",
+    "ux designer",
+    "animator",
+    "ilustrator",
+    "illustrator",
+    "desainer",
+    "designer",
+    "desainer grafis",
+    "graphic designer",
+    "copywriter",
+    "social media specialist",
+    "admin media sosial",
+    "admin sosmed",
+    "content writer",
+    "motion designer",
+    "konten kreator",
+    "content creator",
+    "kreator konten",
+    "youtuber",
+    "tiktoker",
+    "influencer",
+    "selebgram"
+   ]
   },
   {
    "id": "G1-021",
@@ -4268,7 +5940,11 @@ window.KAMUS_USAHA_PU = {
     "kok bulu tangkis",
     "matras",
     "alat fitness produksi",
-    "sarung tinju"
+    "sarung tinju",
+    "alat olah raga",
+    "pabrik alat olah raga",
+    "kok",
+    "pabrik kok"
    ],
    "aliases_inferred": [],
    "negative_terms": [
@@ -4296,7 +5972,13 @@ window.KAMUS_USAHA_PU = {
     "alat fitness produksi",
     "sarung tinju"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4_1": [
+    "alat olah raga",
+    "pabrik alat olah raga",
+    "kok",
+    "pabrik kok"
+   ]
   },
   {
    "id": "G2-015",
@@ -4408,7 +6090,11 @@ window.KAMUS_USAHA_PU = {
     "rental kamera",
     "sewa kamera",
     "sewa baju pengantin",
-    "rental kostum"
+    "rental kostum",
+    "sewa gudang",
+    "gudang sewa",
+    "menyewakan gudang",
+    "persewaan gudang"
    ],
    "aliases_inferred": [
     "developer perumahan",
@@ -4479,7 +6165,13 @@ window.KAMUS_USAHA_PU = {
     "sewa baju pengantin",
     "rental kostum"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4_1": [
+    "sewa gudang",
+    "gudang sewa",
+    "menyewakan gudang",
+    "persewaan gudang"
+   ]
   },
   {
    "id": "G2-017",
@@ -4801,7 +6493,19 @@ window.KAMUS_USAHA_PU = {
     "esports arena",
     "wisata alam",
     "camping ground",
-    "bumi perkemahan"
+    "bumi perkemahan",
+    "personal trainer",
+    "instruktur gym",
+    "instruktur fitness",
+    "instruktur senam",
+    "instruktur yoga",
+    "pelatih gym",
+    "pelatih fitness",
+    "instruktur zumba",
+    "lifeguard",
+    "penjaga kolam renang",
+    "penjaga loket wisata",
+    "pengelola tempat wisata"
    ],
    "negative_terms": [
     "pabrik",
@@ -4814,7 +6518,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "hiburan",
     "tempat hiburan",
@@ -4844,7 +6548,21 @@ window.KAMUS_USAHA_PU = {
     "trampoline park",
     "escape room"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "personal trainer",
+    "instruktur gym",
+    "instruktur fitness",
+    "instruktur senam",
+    "instruktur yoga",
+    "pelatih gym",
+    "pelatih fitness",
+    "instruktur zumba",
+    "lifeguard",
+    "penjaga kolam renang",
+    "penjaga loket wisata",
+    "pengelola tempat wisata"
+   ]
   },
   {
    "id": "G2-021",
@@ -5028,7 +6746,15 @@ window.KAMUS_USAHA_PU = {
     "tv lokal",
     "tv kabel",
     "tv berlangganan",
-    "penyiaran televisi"
+    "penyiaran televisi",
+    "presenter tv",
+    "reporter tv",
+    "kameramen tv",
+    "crew tv",
+    "penyiar",
+    "penyiar radio",
+    "announcer",
+    "penyiar tv"
    ],
    "negative_terms": [
     "servis",
@@ -5041,7 +6767,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "radio fm",
     "radio am",
@@ -5052,7 +6778,17 @@ window.KAMUS_USAHA_PU = {
     "radio swasta",
     "streaming radio"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "presenter tv",
+    "reporter tv",
+    "kameramen tv",
+    "crew tv",
+    "penyiar",
+    "penyiar radio",
+    "announcer",
+    "penyiar tv"
+   ]
   },
   {
    "id": "G2-024",
@@ -5164,7 +6900,37 @@ window.KAMUS_USAHA_PU = {
     "dapur umum mbg",
     "katering industri",
     "catering pabrik",
-    "catering sekolah"
+    "catering sekolah",
+    "koki",
+    "juru masak",
+    "chef",
+    "cook",
+    "cook helper",
+    "helper dapur",
+    "asisten koki",
+    "kitchen crew",
+    "crew dapur",
+    "kru dapur",
+    "pramusaji",
+    "waiter",
+    "waitress",
+    "pelayan cafe",
+    "pelayan kafe",
+    "pelayan rumah makan",
+    "pelayan warung",
+    "barista",
+    "bartender",
+    "crew restoran",
+    "crew cafe",
+    "kru restoran",
+    "kru kafe",
+    "dishwasher",
+    "tukang cuci piring",
+    "steward",
+    "kasir restoran",
+    "kasir cafe",
+    "kasir kafe",
+    "kasir rumah makan"
    ],
    "negative_terms": [
     "pabrik",
@@ -5183,7 +6949,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "resto",
     "rumah makan padang",
@@ -5266,7 +7032,39 @@ window.KAMUS_USAHA_PU = {
     "foodtruck",
     "food truck"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "koki",
+    "juru masak",
+    "chef",
+    "cook",
+    "cook helper",
+    "helper dapur",
+    "asisten koki",
+    "kitchen crew",
+    "crew dapur",
+    "kru dapur",
+    "pramusaji",
+    "waiter",
+    "waitress",
+    "pelayan cafe",
+    "pelayan kafe",
+    "pelayan rumah makan",
+    "pelayan warung",
+    "barista",
+    "bartender",
+    "crew restoran",
+    "crew cafe",
+    "kru restoran",
+    "kru kafe",
+    "dishwasher",
+    "tukang cuci piring",
+    "steward",
+    "kasir restoran",
+    "kasir cafe",
+    "kasir kafe",
+    "kasir rumah makan"
+   ]
   },
   {
    "id": "G2-025",
@@ -5323,7 +7121,24 @@ window.KAMUS_USAHA_PU = {
    "aliases_inferred": [
     "airbnb",
     "sewa kamar harian",
-    "kontrakan harian"
+    "kontrakan harian",
+    "resepsionis hotel",
+    "front office",
+    "front office hotel",
+    "front desk",
+    "room boy",
+    "roomboy",
+    "room attendant",
+    "room maid",
+    "bellboy",
+    "bell boy",
+    "bellman",
+    "concierge",
+    "housekeeping hotel",
+    "guest relation officer",
+    "staf hotel",
+    "kru hotel",
+    "kasir hotel"
    ],
    "negative_terms": [
     "kontrakan",
@@ -5340,7 +7155,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "kost",
     "kosan",
@@ -5373,7 +7188,26 @@ window.KAMUS_USAHA_PU = {
     "ballroom",
     "sewa gedung pernikahan"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "resepsionis hotel",
+    "front office",
+    "front office hotel",
+    "front desk",
+    "room boy",
+    "roomboy",
+    "room attendant",
+    "room maid",
+    "bellboy",
+    "bell boy",
+    "bellman",
+    "concierge",
+    "housekeeping hotel",
+    "guest relation officer",
+    "staf hotel",
+    "kru hotel",
+    "kasir hotel"
+   ]
   },
   {
    "id": "G3-001",
@@ -8886,14 +10720,7 @@ window.KAMUS_USAHA_PU = {
     "garam halus",
     "produksi garam"
    ],
-   "aliases_inferred": [
-    "tambak garam",
-    "petani garam",
-    "ladang garam",
-    "usaha garam",
-    "garam krosok",
-    "petambak garam"
-   ],
+   "aliases_inferred": [],
    "negative_terms": [],
    "ambiguity_tags": [],
    "needs_confirmation": false,
@@ -8914,7 +10741,15 @@ window.KAMUS_USAHA_PU = {
     "garam halus",
     "produksi garam"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "removed_v0_4_1": [
+    "tambak garam",
+    "petani garam",
+    "ladang garam",
+    "usaha garam",
+    "garam krosok",
+    "petambak garam"
+   ]
   },
   {
    "id": "G3-056",
@@ -10088,7 +11923,12 @@ window.KAMUS_USAHA_PU = {
     "konstruksi baja fabrikasi",
     "bengkel las listrik"
    ],
-   "aliases_inferred": [],
+   "aliases_inferred": [
+    "tukang las",
+    "welder",
+    "juru las",
+    "tukang las listrik"
+   ],
    "negative_terms": [
     "pemasangan",
     "pasang"
@@ -10100,7 +11940,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "barang logam",
     "barang dari logam",
@@ -10134,7 +11974,13 @@ window.KAMUS_USAHA_PU = {
     "konstruksi baja fabrikasi",
     "bengkel las listrik"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "tukang las",
+    "welder",
+    "juru las",
+    "tukang las listrik"
+   ]
   },
   {
    "id": "G3-076",
@@ -10982,7 +12828,14 @@ window.KAMUS_USAHA_PU = {
     "tempat pembuangan sampah",
     "kebersihan kota"
    ],
-   "aliases_inferred": [],
+   "aliases_inferred": [
+    "tukang sampah",
+    "petugas sampah",
+    "pengangkut sampah",
+    "sopir truk sampah",
+    "petugas kebersihan kota",
+    "pasukan kuning"
+   ],
    "negative_terms": [
     "housekeeping",
     "cleaning kantor",
@@ -11000,7 +12853,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "sampah",
     "pengangkutan sampah",
@@ -11024,7 +12877,15 @@ window.KAMUS_USAHA_PU = {
     "tempat pembuangan sampah",
     "kebersihan kota"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "tukang sampah",
+    "petugas sampah",
+    "pengangkut sampah",
+    "sopir truk sampah",
+    "petugas kebersihan kota",
+    "pasukan kuning"
+   ]
   },
   {
    "id": "G3-090",
@@ -11155,7 +13016,14 @@ window.KAMUS_USAHA_PU = {
     "spklu",
     "charging station",
     "stasiun pengisian kendaraan listrik",
-    "pengisian mobil listrik"
+    "pengisian mobil listrik",
+    "operator spbu",
+    "petugas spbu",
+    "pengisi bbm",
+    "petugas pom bensin",
+    "operator pom bensin",
+    "kasir spbu",
+    "pengawas spbu"
    ],
    "negative_terms": [
     "gas",
@@ -11169,7 +13037,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "pom",
     "pom mini",
@@ -11180,7 +13048,16 @@ window.KAMUS_USAHA_PU = {
     "stasiun bbm",
     "pengisian bbm"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "operator spbu",
+    "petugas spbu",
+    "pengisi bbm",
+    "petugas pom bensin",
+    "operator pom bensin",
+    "kasir spbu",
+    "pengawas spbu"
+   ]
   },
   {
    "id": "G3-092",
@@ -11543,7 +13420,10 @@ window.KAMUS_USAHA_PU = {
     "wasit",
     "sekolah sepak bola",
     "ssb",
-    "akademi sepak bola"
+    "akademi sepak bola",
+    "pelatih klub",
+    "pelatih sepak bola",
+    "pemain sepak bola"
    ],
    "negative_terms": [],
    "ambiguity_tags": [],
@@ -11553,7 +13433,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "klub sepak bola",
     "klub olahraga",
@@ -11571,7 +13451,12 @@ window.KAMUS_USAHA_PU = {
     "klub voli",
     "tim olahraga"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "pelatih klub",
+    "pelatih sepak bola",
+    "pemain sepak bola"
+   ]
   },
   {
    "id": "G4-001",
@@ -11700,8 +13585,6 @@ window.KAMUS_USAHA_PU = {
     "bengkel mesin",
     "reparasi mesin",
     "overhaul mesin",
-    "bengkel motor",
-    "bengkel mobil",
     "pabrik mesin",
     "pembuatan mesin",
     "rekayasa mesin",
@@ -11732,7 +13615,8 @@ window.KAMUS_USAHA_PU = {
     "alsintan",
     "mesin pengolahan",
     "bengkel otomotif berat",
-    "bengkel teknik"
+    "bengkel teknik",
+    "bubut mesin"
    ],
    "aliases_inferred": [],
    "negative_terms": [
@@ -11785,7 +13669,14 @@ window.KAMUS_USAHA_PU = {
     "bengkel otomotif berat",
     "bengkel teknik"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "removed_v0_4_1": [
+    "bengkel motor",
+    "bengkel mobil"
+   ],
+   "added_v0_4_1": [
+    "bubut mesin"
+   ]
   },
   {
    "id": "G4-004",
@@ -12003,7 +13894,10 @@ window.KAMUS_USAHA_PU = {
    ],
    "aliases_inferred": [
     "produksi drone",
-    "perakitan drone"
+    "perakitan drone",
+    "teknisi pesawat",
+    "mekanik pesawat",
+    "aircraft engineer"
    ],
    "negative_terms": [],
    "ambiguity_tags": [],
@@ -12013,7 +13907,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "perawatan pesawat",
     "mro pesawat",
@@ -12026,7 +13920,12 @@ window.KAMUS_USAHA_PU = {
     "komponen pesawat",
     "pembuatan pesawat"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "teknisi pesawat",
+    "mekanik pesawat",
+    "aircraft engineer"
+   ]
   },
   {
    "id": "G4-008",
@@ -12055,7 +13954,13 @@ window.KAMUS_USAHA_PU = {
     "monorel"
    ],
    "aliases_inferred": [
-    "kereta gantung"
+    "kereta gantung",
+    "masinis",
+    "asisten masinis",
+    "kondektur kereta",
+    "petugas stasiun",
+    "teknisi kereta",
+    "pegawai kereta api"
    ],
    "negative_terms": [],
    "ambiguity_tags": [],
@@ -12065,7 +13970,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "kereta",
     "perkeretaapian",
@@ -12077,7 +13982,15 @@ window.KAMUS_USAHA_PU = {
     "angkutan kereta",
     "monorel"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "masinis",
+    "asisten masinis",
+    "kondektur kereta",
+    "petugas stasiun",
+    "teknisi kereta",
+    "pegawai kereta api"
+   ]
   },
   {
    "id": "G4-009",
@@ -12224,7 +14137,22 @@ window.KAMUS_USAHA_PU = {
     "sewa mobil",
     "rental motor",
     "sewa motor",
-    "rental kendaraan"
+    "rental kendaraan",
+    "sopir truk",
+    "sopir bus",
+    "sopir travel",
+    "sopir angkot",
+    "sopir taksi",
+    "pengemudi bus",
+    "pengemudi truk",
+    "kernet",
+    "kenek",
+    "kondektur",
+    "kondektur bus",
+    "helper sopir",
+    "kenek truk",
+    "kru bus",
+    "crew bus"
    ],
    "negative_terms": [
     "freight forwarding",
@@ -12242,7 +14170,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "angkutan",
     "transportasi",
@@ -12292,7 +14220,24 @@ window.KAMUS_USAHA_PU = {
     "angkutan sawit",
     "travel"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "sopir truk",
+    "sopir bus",
+    "sopir travel",
+    "sopir angkot",
+    "sopir taksi",
+    "pengemudi bus",
+    "pengemudi truk",
+    "kernet",
+    "kenek",
+    "kondektur",
+    "kondektur bus",
+    "helper sopir",
+    "kenek truk",
+    "kru bus",
+    "crew bus"
+   ]
   },
   {
    "id": "G4-011",
@@ -12318,8 +14263,6 @@ window.KAMUS_USAHA_PU = {
     "gudang penyimpanan",
     "penyimpanan barang",
     "jasa gudang",
-    "sewa gudang",
-    "gudang sewa",
     "cold storage",
     "gudang pendingin",
     "depo kontainer",
@@ -12380,7 +14323,11 @@ window.KAMUS_USAHA_PU = {
     "penumpukan barang",
     "stockpile"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "removed_v0_4_1": [
+    "sewa gudang",
+    "gudang sewa"
+   ]
   },
   {
    "id": "G4-012",
@@ -12916,7 +14863,11 @@ window.KAMUS_USAHA_PU = {
     "tangkahan",
     "nelayan tangkap"
    ],
-   "aliases_inferred": [],
+   "aliases_inferred": [
+    "abk kapal ikan",
+    "abk kapal penangkap ikan",
+    "awak kapal ikan"
+   ],
    "negative_terms": [
     "budidaya",
     "kolam",
@@ -12935,7 +14886,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "nelayan",
     "perikanan tangkap",
@@ -12959,7 +14910,12 @@ window.KAMUS_USAHA_PU = {
     "tangkahan",
     "nelayan tangkap"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "abk kapal ikan",
+    "abk kapal penangkap ikan",
+    "awak kapal ikan"
+   ]
   },
   {
    "id": "G4-021",
@@ -13543,7 +15499,16 @@ window.KAMUS_USAHA_PU = {
     "angkutan danau",
     "kapal wisata",
     "speedboat wisata",
-    "perahu wisata"
+    "perahu wisata",
+    "nahkoda",
+    "nakhoda",
+    "mualim",
+    "kelasi",
+    "pelaut",
+    "kapten kapal",
+    "awak kapal niaga",
+    "abk kapal barang",
+    "abk kapal penumpang"
    ],
    "negative_terms": [
     "freight forwarding",
@@ -13562,7 +15527,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "pelayaran",
     "perusahaan pelayaran",
@@ -13589,7 +15554,18 @@ window.KAMUS_USAHA_PU = {
     "angkutan laut penumpang",
     "pelayaran rakyat"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "nahkoda",
+    "nakhoda",
+    "mualim",
+    "kelasi",
+    "pelaut",
+    "kapten kapal",
+    "awak kapal niaga",
+    "abk kapal barang",
+    "abk kapal penumpang"
+   ]
   },
   {
    "id": "G5-007",
@@ -13623,7 +15599,16 @@ window.KAMUS_USAHA_PU = {
    "aliases_inferred": [
     "ground handling",
     "operator drone",
-    "pengelola bandara"
+    "pengelola bandara",
+    "pilot",
+    "kopilot",
+    "co pilot",
+    "pramugari",
+    "pramugara",
+    "awak kabin",
+    "flight attendant",
+    "awak pesawat",
+    "ground staff maskapai"
    ],
    "negative_terms": [
     "freight forwarding",
@@ -13642,7 +15627,7 @@ window.KAMUS_USAHA_PU = {
     "attachment": "Lampiran I",
     "title": "Pembagian Kelompok Tingkat Risiko Lingkungan Kerja"
    },
-   "alias_review_status": "draft_v0_3",
+   "alias_review_status": "draft_v0_4",
    "added_v0_3": [
     "maskapai penerbangan",
     "penerbangan",
@@ -13655,7 +15640,18 @@ window.KAMUS_USAHA_PU = {
     "air charter",
     "kargo udara operator"
    ],
-   "removed_v0_3": []
+   "removed_v0_3": [],
+   "added_v0_4": [
+    "pilot",
+    "kopilot",
+    "co pilot",
+    "pramugari",
+    "pramugara",
+    "awak kabin",
+    "flight attendant",
+    "awak pesawat",
+    "ground staff maskapai"
+   ]
   },
   {
    "id": "G5-008",
@@ -14632,15 +16628,10 @@ window.KAMUS_USAHA_PU = {
    "id": "vehicle_repair_overlap",
    "triggers": [
     "bengkel",
-    "bengkel motor",
-    "bengkel mobil",
-    "bengkel mesin",
-    "bengkel kendaraan",
-    "bengkel otomotif",
-    "reparasi mesin",
     "bengkel umum",
-    "reparasi kendaraan",
-    "bengkel motor dan mobil"
+    "mekanik",
+    "teknisi bengkel",
+    "tukang bengkel"
    ],
    "question": "Pekerjaan utama bengkel Anda paling mendekati yang mana?",
    "options": [
@@ -14657,7 +16648,7 @@ window.KAMUS_USAHA_PU = {
      ]
     }
    ],
-   "note": "Lampiran I menyebut \"bengkel motor, mobil\" pada dua kelompok berbeda. Pilih sesuai pekerjaan yang paling dominan."
+   "note": "Bengkel servis kendaraan masuk Kelompok III; pabrik atau reparasi mesin (bubut, overhaul) masuk Kelompok IV. Keputusan KC Pamekasan 20 Des 2026."
   },
   {
    "id": "food_service_vs_manufacturing",
@@ -14763,7 +16754,12 @@ window.KAMUS_USAHA_PU = {
     "cleaning",
     "jasa cleaning",
     "pembersihan",
-    "usaha kebersihan"
+    "usaha kebersihan",
+    "cleaning service",
+    "jasa cleaning service",
+    "cleaning servis",
+    "cleaning services",
+    "jasa cleaning servis"
    ],
    "question": "Layanan kebersihan utama Anda?",
    "options": [
@@ -14779,7 +16775,8 @@ window.KAMUS_USAHA_PU = {
       "G3-089"
      ]
     }
-   ]
+   ],
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-13)"
   },
   {
    "id": "freight_forwarder_vs_transport_operator",
@@ -14933,7 +16930,6 @@ window.KAMUS_USAHA_PU = {
     "perbaikan rumah",
     "pembangunan",
     "tukang bangunan",
-    "instalasi listrik",
     "jembatan",
     "proyek",
     "bangunan",
@@ -14941,7 +16937,19 @@ window.KAMUS_USAHA_PU = {
     "perbaikan bangunan",
     "pembangunan rumah",
     "sumur bor",
-    "instalasi"
+    "instalasi",
+    "kuli bangunan",
+    "buruh bangunan",
+    "tukang batu",
+    "mandor",
+    "mandor bangunan",
+    "mandor proyek",
+    "pelaksana proyek",
+    "site manager",
+    "tukang cor",
+    "tukang aspal",
+    "kuli proyek",
+    "buruh proyek"
    ],
    "question": "Apakah ini kegiatan atau proyek jasa konstruksi?",
    "options": [
@@ -15177,6 +17185,528 @@ window.KAMUS_USAHA_PU = {
      "activity": "perdagangan"
     }
    ]
+  },
+  {
+   "id": "occupation_cashier",
+   "triggers": [
+    "kasir",
+    "cashier",
+    "juru kasir"
+   ],
+   "question": "Kasir ini bekerja di usaha apa?",
+   "ignore_signals": true,
+   "options": [
+    {
+     "label": "Toko, minimarket, atau swalayan",
+     "prefer": [
+      "G1-008"
+     ]
+    },
+    {
+     "label": "Rumah makan, kafe, atau katering",
+     "prefer": [
+      "G2-024"
+     ]
+    },
+    {
+     "label": "Hotel atau penginapan",
+     "prefer": [
+      "G2-025"
+     ]
+    },
+    {
+     "label": "SPBU",
+     "prefer": [
+      "G3-091"
+     ]
+    },
+    {
+     "label": "Apotek atau klinik",
+     "prefer": [
+      "G1-012"
+     ]
+    },
+    {
+     "label": "Usaha lain (pabrik, bengkel, kantor, dan lain-lain)",
+     "action": "ketik_usaha"
+    }
+   ],
+   "note": "Kelompok risiko mengikuti jenis usaha tempat kasir bekerja, bukan jabatannya."
+  },
+  {
+   "id": "occupation_driver",
+   "triggers": [
+    "sopir",
+    "pengemudi",
+    "sopir pribadi",
+    "sopir kantor",
+    "sopir perusahaan",
+    "sopir mobil",
+    "sopir operasional",
+    "pengemudi mobil"
+   ],
+   "question": "Sopir ini bekerja di usaha apa?",
+   "ignore_signals": true,
+   "options": [
+    {
+     "label": "Perusahaan angkutan: bus, travel antarkota, taksi, truk, rental dengan sopir",
+     "prefer": [
+      "G4-010"
+     ]
+    },
+    {
+     "label": "Ekspedisi, kurir, atau logistik",
+     "prefer": [
+      "G3-090"
+     ]
+    },
+    {
+     "label": "Usaha lain (pabrik, toko, kantor, sekolah, dan lain-lain)",
+     "action": "ketik_usaha"
+    }
+   ],
+   "note": "Kelompok risiko mengikuti jenis usaha tempat sopir bekerja, bukan jabatannya."
+  },
+  {
+   "id": "occupation_media",
+   "triggers": [
+    "wartawan",
+    "jurnalis",
+    "reporter",
+    "redaktur",
+    "editor berita",
+    "pemimpin redaksi",
+    "kameramen",
+    "kameraman",
+    "kontributor berita",
+    "awak media",
+    "pers",
+    "redaksi"
+   ],
+   "question": "Media tempat bekerjanya yang mana?",
+   "ignore_signals": true,
+   "options": [
+    {
+     "label": "Koran, majalah, atau tabloid (media cetak)",
+     "prefer": [
+      "G3-049"
+     ]
+    },
+    {
+     "label": "Media online atau portal berita",
+     "prefer": [
+      "G1-020"
+     ]
+    },
+    {
+     "label": "Radio atau televisi",
+     "prefer": [
+      "G2-023"
+     ]
+    }
+   ],
+   "note": "Kelompok risiko mengikuti jenis usaha tempat wartawan bekerja, bukan jabatannya."
+  },
+  {
+   "id": "occupation_abk",
+   "triggers": [
+    "abk",
+    "anak buah kapal",
+    "awak kapal",
+    "abk kapal",
+    "kru kapal"
+   ],
+   "question": "Kapal tempat bekerjanya kapal apa?",
+   "ignore_signals": true,
+   "options": [
+    {
+     "label": "Kapal penangkap ikan",
+     "prefer": [
+      "G4-020"
+     ]
+    },
+    {
+     "label": "Kapal barang atau penumpang",
+     "prefer": [
+      "G5-006"
+     ]
+    }
+   ],
+   "note": "Awak kapal yang bekerja di luar negeri lewat agen penempatan didaftarkan sebagai Pekerja Migran (PMI)."
+  },
+  {
+   "id": "occupation_warehouse",
+   "triggers": [
+    "staf gudang",
+    "helper gudang",
+    "admin gudang",
+    "kepala gudang",
+    "checker gudang",
+    "buruh gudang",
+    "kuli gudang",
+    "checker",
+    "picker",
+    "packer"
+   ],
+   "question": "Gudang tempat bekerjanya milik usaha apa?",
+   "ignore_signals": true,
+   "options": [
+    {
+     "label": "Perusahaan pergudangan: gudang sewa, cold storage, bongkar muat",
+     "prefer": [
+      "G4-011"
+     ]
+    },
+    {
+     "label": "Distributor, agen, atau grosir",
+     "prefer": [
+      "G1-007"
+     ]
+    },
+    {
+     "label": "Pabrik atau usaha lain",
+     "action": "ketik_usaha"
+    }
+   ],
+   "note": "Kelompok risiko mengikuti jenis usaha tempat pekerja gudang bekerja, bukan jabatannya."
+  },
+  {
+   "id": "kc_bengkel_kendaraan",
+   "direct": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-01)",
+   "triggers": [
+    "bengkel motor",
+    "bengkel mobil",
+    "bengkel truk",
+    "bengkel kendaraan",
+    "bengkel otomotif",
+    "bengkel motor dan mobil",
+    "bengkel mobil dan motor",
+    "reparasi kendaraan",
+    "servis motor",
+    "servis mobil",
+    "service motor",
+    "service mobil",
+    "montir",
+    "montir motor",
+    "montir mobil",
+    "mekanik motor",
+    "mekanik mobil",
+    "teknisi motor",
+    "teknisi mobil",
+    "bengkel sepeda motor",
+    "bengkel ganti oli",
+    "bengkel cat mobil",
+    "bengkel body repair"
+   ],
+   "question": "",
+   "options": [
+    {
+     "label": "Reparasi kendaraan bermotor",
+     "prefer": [
+      "G3-095"
+     ]
+    }
+   ],
+   "note": "Bengkel servis kendaraan masuk Kelompok III (JKK 0,89%). Bila pekerjaannya pabrik atau reparasi mesin (bubut, overhaul), kelompoknya IV."
+  },
+  {
+   "id": "kc_reparasi_mesin",
+   "direct": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-01)",
+   "triggers": [
+    "reparasi mesin",
+    "bengkel mesin",
+    "overhaul mesin",
+    "turun mesin",
+    "rekondisi mesin",
+    "bengkel bubut",
+    "bubut",
+    "bubut mesin",
+    "pabrik mesin"
+   ],
+   "question": "",
+   "options": [
+    {
+     "label": "Pabrik dan reparasi mesin",
+     "prefer": [
+      "G4-003"
+     ]
+    }
+   ],
+   "note": "Pabrik dan reparasi mesin (bubut, overhaul) masuk Kelompok IV (JKK 1,27%)."
+  },
+  {
+   "id": "kc_sewa_gudang",
+   "direct": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-29)",
+   "triggers": [
+    "sewa gudang",
+    "gudang sewa",
+    "menyewakan gudang",
+    "persewaan gudang",
+    "penyewaan gudang"
+   ],
+   "question": "",
+   "options": [
+    {
+     "label": "Penyewaan bangunan gudang",
+     "prefer": [
+      "G2-016"
+     ]
+    }
+   ],
+   "note": "Menyewakan bangunan gudang termasuk penyewaan properti (Kelompok II). Bila Anda menyimpan barang milik orang lain (jasa pergudangan), kelompoknya IV."
+  },
+  {
+   "id": "kc_batik",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-06)",
+   "triggers": [
+    "batik",
+    "usaha batik",
+    "pengrajin batik",
+    "perajin batik",
+    "pembatik",
+    "industri batik",
+    "produksi batik",
+    "batik tulis",
+    "batik cap",
+    "batik madura",
+    "batik pamekasan",
+    "sentra batik",
+    "home industri batik",
+    "home industry batik"
+   ],
+   "question": "Usaha batik Anda paling mendekati yang mana?",
+   "options": [
+    {
+     "label": "Membatik atau memproduksi kain batik (tulis, cap, printing, pewarnaan)",
+     "prefer": [
+      "G3-038"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Menenun kain (tenun, songket) sebagai bahan batik",
+     "prefer": [
+      "G3-034"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Menjahit pakaian dari kain batik (konveksi batik)",
+     "prefer": [
+      "G1-001"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Membuat aksesori dari batik (ikat pinggang, payung, aksesori pakaian)",
+     "prefer": [
+      "G1-003"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Menjual batik (toko, butik, online shop)",
+     "prefer": [
+      "G1-008"
+     ],
+     "activity": "perdagangan"
+    }
+   ],
+   "note": "Batik bisa masuk Kelompok III (0,89%) atau Kelompok I (0,24%) menurut kegiatan utamanya. Petugas KC memastikannya saat pendaftaran."
+  },
+  {
+   "id": "kc_garam_rakyat",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-07)",
+   "triggers": [
+    "garam",
+    "tambak garam",
+    "petani garam",
+    "ladang garam",
+    "usaha garam",
+    "garam krosok",
+    "petambak garam",
+    "garam rakyat",
+    "pegaraman",
+    "pembuatan garam",
+    "buruh garam"
+   ],
+   "question": "Usaha garam Anda yang mana?",
+   "options": [
+    {
+     "label": "Mengolah garam di pabrik (pencucian, iodisasi, garam halus/beryodium)",
+     "prefer": [
+      "G3-055"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Membuat garam di tambak atau ladang garam (garam rakyat)",
+     "prefer": [
+      "G2-001"
+     ]
+    },
+    {
+     "label": "Mengumpulkan hasil laut selain ikan",
+     "prefer": [
+      "G4-022"
+     ],
+     "activity": "ekstraksi"
+    }
+   ],
+   "note": "Tarif JKK berbeda untuk pabrik garam (Kelompok III), garam rakyat (Kelompok II), dan pengumpulan hasil laut (Kelompok IV). Petugas KC memastikannya saat pendaftaran."
+  },
+  {
+   "id": "kc_rumput_laut",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-09)",
+   "triggers": [
+    "rumput laut",
+    "usaha rumput laut",
+    "petani rumput laut",
+    "rumput laut kering",
+    "pembudidaya rumput laut"
+   ],
+   "question": "Usaha rumput laut Anda yang mana?",
+   "options": [
+    {
+     "label": "Membudidayakan rumput laut (tanam di laut atau tambak)",
+     "prefer": [
+      "G3-007"
+     ],
+     "activity": "budidaya"
+    },
+    {
+     "label": "Mengumpulkan rumput laut alam atau hasil laut lain",
+     "prefer": [
+      "G4-022"
+     ],
+     "activity": "ekstraksi"
+    }
+   ],
+   "note": "Budidaya rumput laut masuk Kelompok III; pengumpulan hasil laut alam masuk Kelompok IV."
+  },
+  {
+   "id": "kc_panglong_kayu",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-11)",
+   "triggers": [
+    "panglong",
+    "toko kayu",
+    "usaha kayu",
+    "jual kayu",
+    "depo kayu",
+    "toko panglong",
+    "kayu bangunan",
+    "usaha panglong",
+    "toko bahan kayu"
+   ],
+   "question": "Usaha kayu Anda paling mendekati yang mana?",
+   "options": [
+    {
+     "label": "Menebang atau memotong kayu dari hutan/kebun",
+     "prefer": [
+      "G5-001"
+     ],
+     "activity": "ekstraksi"
+    },
+    {
+     "label": "Menggergaji kayu menjadi balok atau papan (sawmill)",
+     "prefer": [
+      "G3-042"
+     ],
+     "activity": "produksi"
+    },
+    {
+     "label": "Menjual kayu dan bahan bangunan kayu (toko kayu)",
+     "prefer": [
+      "G1-008"
+     ],
+     "activity": "perdagangan"
+    }
+   ],
+   "note": "\"Panglong\" dipakai untuk beberapa jenis usaha kayu dengan tarif JKK berbeda (Kelompok V, III, atau I)."
+  },
+  {
+   "id": "kc_elpiji",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-12)",
+   "triggers": [
+    "elpiji",
+    "lpg",
+    "gas elpiji",
+    "agen elpiji",
+    "pangkalan elpiji",
+    "agen gas",
+    "pangkalan gas",
+    "toko gas",
+    "jual gas",
+    "agen lpg",
+    "pangkalan lpg",
+    "agen gas elpiji",
+    "pangkalan gas elpiji",
+    "penjual gas"
+   ],
+   "question": "Usaha elpiji Anda yang mana?",
+   "options": [
+    {
+     "label": "Pengisian tabung elpiji atau gas (SPBE/SPPBE)",
+     "prefer": [
+      "G4-013"
+     ],
+     "activity": "utilitas"
+    },
+    {
+     "label": "Menjual tabung elpiji (agen, pangkalan, toko gas)",
+     "prefer": [
+      "G1-008"
+     ],
+     "activity": "perdagangan"
+    },
+    {
+     "label": "Distribusi gas melalui jaringan",
+     "prefer": [
+      "G3-068"
+     ],
+     "activity": "utilitas"
+    }
+   ],
+   "note": "Tarif JKK berbeda: pengisian gas Kelompok IV, penjualan eceran Kelompok I, distribusi gas Kelompok III."
+  },
+  {
+   "id": "kc_instalasi_listrik",
+   "ignore_signals": true,
+   "source": "Keputusan KC Pamekasan 20 Des 2026 (A-15)",
+   "triggers": [
+    "instalasi listrik",
+    "jasa instalasi listrik",
+    "pemasangan listrik",
+    "pasang listrik",
+    "kontraktor listrik",
+    "teknisi instalasi listrik",
+    "instalatir listrik",
+    "biro teknik listrik"
+   ],
+   "question": "Pekerjaan listrik Anda yang mana?",
+   "options": [
+    {
+     "label": "Memasang atau memperbaiki instalasi listrik bangunan (kontraktor listrik)",
+     "prefer": [
+      "G5-005"
+     ]
+    },
+    {
+     "label": "Membangkitkan, menyalurkan, atau mendistribusikan tenaga listrik",
+     "prefer": [
+      "G4-017"
+     ]
+    }
+   ],
+   "note": "Bila dikerjakan sebagai proyek jasa konstruksi, iuran pekerja proyek memakai skema Jasa Konstruksi."
   }
  ],
  "search_config": {
@@ -15325,10 +17855,6 @@ window.KAMUS_USAHA_PU = {
   },
   {
    "q": "toko emas",
-   "top": "G1-008"
-  },
-  {
-   "q": "pangkalan gas",
    "top": "G1-008"
   },
   {
@@ -15636,10 +18162,6 @@ window.KAMUS_USAHA_PU = {
    "top": "G3-024"
   },
   {
-   "q": "garam",
-   "top": "G3-055"
-  },
-  {
    "q": "pabrik teh",
    "top": "G2-006"
   },
@@ -15722,24 +18244,12 @@ window.KAMUS_USAHA_PU = {
    "ask": "fisheries_activity"
   },
   {
-   "q": "rumput laut",
-   "top": "G3-007"
-  },
-  {
    "q": "hutan tanaman industri",
    "top": "G3-002"
   },
   {
-   "q": "penebangan kayu",
-   "top": "G5-001"
-  },
-  {
    "q": "logging",
    "top": "G5-001"
-  },
-  {
-   "q": "sawmill",
-   "top": "G3-042"
   },
   {
    "q": "arang kayu",
@@ -15777,10 +18287,6 @@ window.KAMUS_USAHA_PU = {
   {
    "q": "kaos",
    "ask": "tshirt_sewing_vs_knitting"
-  },
-  {
-   "q": "batik tulis",
-   "top": "G3-038"
   },
   {
    "q": "tenun ikat",
@@ -16049,10 +18555,6 @@ window.KAMUS_USAHA_PU = {
   {
    "q": "perakitan motor",
    "top": "G4-006"
-  },
-  {
-   "q": "bengkel bubut",
-   "top": "G4-003"
   },
   {
    "q": "servis alat berat",
@@ -16456,10 +18958,6 @@ window.KAMUS_USAHA_PU = {
    "top": "G1-017"
   },
   {
-   "q": "cleaning service",
-   "top": "G1-017"
-  },
-  {
    "q": "sekolah",
    "group": 1
   },
@@ -16490,10 +18988,6 @@ window.KAMUS_USAHA_PU = {
   {
    "q": "outsourcing",
    "group": 1
-  },
-  {
-   "q": "jasa kebersihan",
-   "ask": "cleaning_general_vs_waste"
   },
   {
    "q": "desain grafis",
@@ -16588,10 +19082,6 @@ window.KAMUS_USAHA_PU = {
    "top": "G4-010"
   },
   {
-   "q": "gudang",
-   "top": "G4-011"
-  },
-  {
    "q": "cold storage",
    "top": "G4-011"
   },
@@ -16652,10 +19142,6 @@ window.KAMUS_USAHA_PU = {
    "top": "G4-013"
   },
   {
-   "q": "pengisian elpiji",
-   "top": "G4-013"
-  },
-  {
    "q": "pdam",
    "top": "G3-088"
   },
@@ -16685,10 +19171,6 @@ window.KAMUS_USAHA_PU = {
   },
   {
    "q": "pltu",
-   "top": "G4-017"
-  },
-  {
-   "q": "pembangkit listrik",
    "top": "G4-017"
   },
   {
@@ -16785,28 +19267,12 @@ window.KAMUS_USAHA_PU = {
    "ask": "construction_special_route"
   },
   {
-   "q": "instalasi listrik",
-   "ask": "construction_special_route"
-  },
-  {
    "q": "developer perumahan",
    "ask": "developer_property_vs_construction"
   },
   {
    "q": "sumur bor",
    "ask": "construction_special_route"
-  },
-  {
-   "q": "bengkel motor",
-   "ask": "vehicle_repair_overlap"
-  },
-  {
-   "q": "bengkel",
-   "ask": "vehicle_repair_overlap"
-  },
-  {
-   "q": "servis motor",
-   "top": "G3-095"
   },
   {
    "q": "cuci mobil",
@@ -16905,10 +19371,6 @@ window.KAMUS_USAHA_PU = {
    "generic": true
   },
   {
-   "q": "gudang penyimpanan",
-   "top": "G4-011"
-  },
-  {
    "q": "kebun kopi arabika",
    "top": "G2-005"
   },
@@ -16919,6 +19381,402 @@ window.KAMUS_USAHA_PU = {
   {
    "q": "qwerty zzz",
    "none": true
+  },
+  {
+   "q": "guru",
+   "top": "G1-017"
+  },
+  {
+   "q": "dosen",
+   "top": "G1-017"
+  },
+  {
+   "q": "jasa pendidikan",
+   "top": "G1-017"
+  },
+  {
+   "q": "univ",
+   "top": "G1-017"
+  },
+  {
+   "q": "universitas",
+   "top": "G1-017"
+  },
+  {
+   "q": "guru sd",
+   "top": "G1-017"
+  },
+  {
+   "q": "kepala sekolah",
+   "top": "G1-017"
+  },
+  {
+   "q": "tutor",
+   "top": "G1-017"
+  },
+  {
+   "q": "sekolah dasar swasta",
+   "top": "G1-017"
+  },
+  {
+   "q": "daycare",
+   "group": 1
+  },
+  {
+   "q": "ustadz",
+   "top": "G1-013"
+  },
+  {
+   "q": "guru ngaji",
+   "top": "G1-013"
+  },
+  {
+   "q": "marbot",
+   "top": "G1-013"
+  },
+  {
+   "q": "perawat",
+   "top": "G1-012"
+  },
+  {
+   "q": "fisioterapis",
+   "top": "G1-012"
+  },
+  {
+   "q": "kapster",
+   "top": "G1-018"
+  },
+  {
+   "q": "koki",
+   "top": "G2-024"
+  },
+  {
+   "q": "chef",
+   "top": "G2-024"
+  },
+  {
+   "q": "waiter",
+   "top": "G2-024"
+  },
+  {
+   "q": "barista",
+   "top": "G2-024"
+  },
+  {
+   "q": "room boy",
+   "top": "G2-025"
+  },
+  {
+   "q": "pramuniaga",
+   "top": "G1-008"
+  },
+  {
+   "q": "spg",
+   "top": "G1-008"
+  },
+  {
+   "q": "teller",
+   "top": "G1-009"
+  },
+  {
+   "q": "debt collector",
+   "top": "G1-009"
+  },
+  {
+   "q": "tour guide",
+   "top": "G1-009"
+  },
+  {
+   "q": "operator spbu",
+   "top": "G3-091"
+  },
+  {
+   "q": "programmer",
+   "top": "G1-020"
+  },
+  {
+   "q": "youtuber",
+   "top": "G1-020"
+  },
+  {
+   "q": "penyiar",
+   "top": "G2-023"
+  },
+  {
+   "q": "personal trainer",
+   "top": "G2-020"
+  },
+  {
+   "q": "kernet",
+   "top": "G4-010"
+  },
+  {
+   "q": "masinis",
+   "top": "G4-008"
+  },
+  {
+   "q": "pilot",
+   "top": "G5-007"
+  },
+  {
+   "q": "pramugari",
+   "top": "G5-007"
+  },
+  {
+   "q": "nahkoda",
+   "top": "G5-006"
+  },
+  {
+   "q": "tukang sampah",
+   "top": "G3-089"
+  },
+  {
+   "q": "kepala desa",
+   "top": "G1-011"
+  },
+  {
+   "q": "sekdes",
+   "top": "G1-011"
+  },
+  {
+   "q": "tukang las",
+   "top": "G3-075"
+  },
+  {
+   "q": "satpam",
+   "top": "G1-017"
+  },
+  {
+   "q": "kasir",
+   "ask": "occupation_cashier"
+  },
+  {
+   "q": "sopir",
+   "ask": "occupation_driver"
+  },
+  {
+   "q": "supir",
+   "ask": "occupation_driver"
+  },
+  {
+   "q": "wartawan",
+   "ask": "occupation_media"
+  },
+  {
+   "q": "abk",
+   "ask": "occupation_abk"
+  },
+  {
+   "q": "staf gudang",
+   "ask": "occupation_warehouse"
+  },
+  {
+   "q": "kuli bangunan",
+   "ask": "construction_special_route"
+  },
+  {
+   "q": "admin",
+   "generic": true
+  },
+  {
+   "q": "operator mesin",
+   "generic": true
+  },
+  {
+   "q": "desainer grafis",
+   "top": "G1-020"
+  },
+  {
+   "q": "pabrik mesin",
+   "in3": "G3-080"
+  },
+  {
+   "q": "marketing",
+   "generic": true
+  },
+  {
+   "q": "buruh pabrik",
+   "generic": true
+  },
+  {
+   "q": "operator",
+   "generic": true
+  },
+  {
+   "q": "hrd",
+   "generic": true
+  },
+  {
+   "q": "kasir toko",
+   "top": "G1-008"
+  },
+  {
+   "q": "kasir restoran",
+   "top": "G2-024"
+  },
+  {
+   "q": "sopir truk",
+   "top": "G4-010"
+  },
+  {
+   "q": "sales office",
+   "top": "G1-009"
+  },
+  {
+   "q": "jasa it",
+   "top": "G1-020"
+  },
+  {
+   "q": "buruh tani",
+   "in3": "G2-001"
+  },
+  {
+   "q": "bengkel motor",
+   "top": "G3-095"
+  },
+  {
+   "q": "bengkel mobil",
+   "top": "G3-095"
+  },
+  {
+   "q": "montir",
+   "top": "G3-095"
+  },
+  {
+   "q": "mekanik motor",
+   "top": "G3-095"
+  },
+  {
+   "q": "servis motor",
+   "top": "G3-095"
+  },
+  {
+   "q": "reparasi mesin",
+   "top": "G4-003"
+  },
+  {
+   "q": "overhaul mesin",
+   "top": "G4-003"
+  },
+  {
+   "q": "bengkel bubut",
+   "top": "G4-003"
+  },
+  {
+   "q": "bengkel",
+   "ask": "vehicle_repair_overlap"
+  },
+  {
+   "q": "sewa gudang",
+   "top": "G2-016"
+  },
+  {
+   "q": "gudang",
+   "top": "G4-011"
+  },
+  {
+   "q": "jasa pergudangan",
+   "top": "G4-011"
+  },
+  {
+   "q": "gudang penyimpanan",
+   "top": "G4-011"
+  },
+  {
+   "q": "batik",
+   "ask": "kc_batik"
+  },
+  {
+   "q": "batik tulis",
+   "ask": "kc_batik"
+  },
+  {
+   "q": "pengrajin batik",
+   "ask": "kc_batik"
+  },
+  {
+   "q": "toko batik",
+   "top": "G1-008"
+  },
+  {
+   "q": "garam",
+   "ask": "kc_garam_rakyat"
+  },
+  {
+   "q": "tambak garam",
+   "ask": "kc_garam_rakyat"
+  },
+  {
+   "q": "pabrik garam",
+   "top": "G3-055"
+  },
+  {
+   "q": "garam beryodium",
+   "top": "G3-055"
+  },
+  {
+   "q": "rumput laut",
+   "ask": "kc_rumput_laut"
+  },
+  {
+   "q": "budidaya rumput laut",
+   "top": "G3-007"
+  },
+  {
+   "q": "panglong",
+   "ask": "kc_panglong_kayu"
+  },
+  {
+   "q": "toko kayu",
+   "ask": "kc_panglong_kayu"
+  },
+  {
+   "q": "penebangan kayu",
+   "top": "G5-001"
+  },
+  {
+   "q": "sawmill",
+   "top": "G3-042"
+  },
+  {
+   "q": "agen elpiji",
+   "ask": "kc_elpiji"
+  },
+  {
+   "q": "pangkalan gas",
+   "ask": "kc_elpiji"
+  },
+  {
+   "q": "pengisian elpiji",
+   "top": "G4-013"
+  },
+  {
+   "q": "cleaning service",
+   "ask": "cleaning_general_vs_waste"
+  },
+  {
+   "q": "jasa kebersihan",
+   "ask": "cleaning_general_vs_waste"
+  },
+  {
+   "q": "instalasi listrik",
+   "ask": "kc_instalasi_listrik"
+  },
+  {
+   "q": "pembangkit listrik",
+   "top": "G4-017"
+  },
+  {
+   "q": "kok",
+   "top": "G2-014"
+  },
+  {
+   "q": "shuttlecock",
+   "top": "G2-014"
+  },
+  {
+   "q": "pabrik alat olah raga",
+   "top": "G2-014"
   }
  ]
 };

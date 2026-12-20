@@ -209,6 +209,7 @@
           <button type="button" class="jht-opt" onclick="setJht(500000)">Rp500 rb</button>
           <button type="button" class="jht-opt" onclick="setJht(600000)">Rp600 rb</button>
         </div>
+        <div class="helper">Tingkat iuran JHT dipastikan petugas saat pendaftaran.</div>
         <div id="jhtError" class="error-msg">Pilih nominal JHT per bulan atau hapus JHT.</div>
         <button type="button" class="outline" style="margin-top:12px;padding:10px 12px" onclick="disableJHT()">Hapus JHT</button>
       </div>
@@ -239,7 +240,7 @@
             <div class="claim-step"><strong>2 · Bila melebihi batas</strong><span>Simpan resume medis, bukti biaya, dan keterangan pembayaran asuransi setempat.</span></div>
             <div class="claim-step"><strong>3 · Ajukan manfaat JKK</strong><span>Selisih biaya yang memenuhi syarat dapat dimintakan penggantian ke BPJS Ketenagakerjaan.</span></div>
           </div>
-          <div class="helper">Lampiran Permenaker 4/2023 menetapkan bantuan biaya perawatan/pengobatan JKK selama bekerja di negara penempatan paling banyak Rp50.000.000 per kasus.</div>
+          <div class="helper">Besaran bantuan biaya perawatan/pengobatan mengikuti Lampiran II Permen P2MI/BP2MI Nomor 9 Tahun 2026. Tanyakan angka terbaru kepada petugas KC.</div>
         </div>
       </details>
 
@@ -247,9 +248,14 @@
         <summary>Dasar hukum perhitungan PMI</summary>
         <div class="legal-content">
           <div class="legal-item">
-            <strong>Permenaker Nomor 4 Tahun 2023 tentang Jaminan Sosial Pekerja Migran Indonesia</strong><br>
-            <span>Mengatur kepesertaan CPMI/PMI, masa perlindungan, besaran iuran JKK/JKM, pilihan iuran JHT, manfaat, dan mekanisme perlindungan sebelum, selama, serta setelah bekerja.</span><br>
-            <a href="https://jdih.kemnaker.go.id/asset/data_puu/2023pmnaker004.pdf" target="_blank" rel="noopener noreferrer">Buka / unduh PDF resmi ↗</a>
+            <strong>Permen P2MI/BP2MI Nomor 9 Tahun 2026 tentang Jaminan Sosial Pekerja Migran Indonesia</strong><br>
+            <span>Berlaku sejak 28 Agustus 2026. Mengatur kepesertaan CPMI/PMI, masa pelindungan, iuran JKK/JKM (Lampiran I), pilihan iuran JHT, dan manfaat (Lampiran II).</span><br>
+            <a href="https://jdih.kemnaker.go.id/asset/data_puu/2026pmp2mi009.pdf" target="_blank" rel="noopener noreferrer">Buka / unduh PDF resmi ↗</a>
+          </div>
+          <div class="legal-item">
+            <strong>Permenaker Nomor 17 Tahun 2026</strong><br>
+            <span>Mencabut Permenaker Nomor 4 Tahun 2023 (aturan lama jaminan sosial PMI) per 17 November 2026.</span><br>
+            <a href="https://jdih.kemnaker.go.id/peraturan/detail/3128/peraturan-menteri-ketenagakerjaan-nomor-17-tahun-2026" target="_blank" rel="noopener noreferrer">Lihat di JDIH Kemnaker ↗</a>
           </div>
         </div>
       </details>
@@ -278,7 +284,8 @@
           <div class="faq-answer">Tidak selalu. Jika PMI memiliki jaminan sosial atau asuransi di negara penempatan, manfaat tersebut digunakan terlebih dahulu. Jika biaya perawatan melebihi batasnya, biaya yang memenuhi ketentuan dapat dibayar terlebih dahulu lalu dimintakan penggantian kepada BPJS Ketenagakerjaan. Bila jaminan sosial/asuransi setempat belum aktif, BPJS Ketenagakerjaan menjadi penjamin biaya perawatan akibat kecelakaan kerja.</div>
         </details>
 
-        <details class="faq-item">
+        <!-- DRAF: angka dari lampiran Permenaker 4/2023; tampilkan lagi setelah Lampiran II Permen P2MI/BP2MI 9/2026 diperiksa -->
+        <details class="faq-item" hidden data-status="draf">
           <summary>Berapa maksimal bantuan biaya pengobatan JKK saat bekerja di luar negeri?</summary>
           <div class="faq-answer">Lampiran Permenaker 4 Tahun 2023 menetapkan bantuan biaya perawatan dan pengobatan akibat kecelakaan kerja di negara tujuan penempatan sesuai biaya yang dikeluarkan, paling banyak Rp50.000.000 per kasus.</div>
         </details>
@@ -288,13 +295,15 @@
           <div class="faq-answer">Ya. Manfaat JKK selama bekerja juga mencakup kecelakaan kerja pada perjalanan pulang ke Indonesia dan/atau kembali ke negara tujuan dalam rangka cuti. Pada akhir masa kerja, perlindungan juga mencakup persiapan kepulangan dan perjalanan sampai debarkasi di Indonesia sesuai ketentuan.</div>
         </details>
 
-        <details class="faq-item">
+        <!-- DRAF: angka dari lampiran Permenaker 4/2023; tampilkan lagi setelah Lampiran II Permen P2MI/BP2MI 9/2026 diperiksa -->
+        <details class="faq-item" hidden data-status="draf">
           <summary>Apakah ada manfaat bila PMI mengalami kekerasan fisik atau pemerkosaan?</summary>
           <div class="faq-answer">Ada. Permenaker 4 Tahun 2023 menyatakan pelayanan kesehatan JKK juga berlaku bagi PMI yang terbukti mengalami tindak kekerasan fisik dan/atau pemerkosaan. Untuk PMI yang terbukti mengalami pemerkosaan, Lampiran Permenaker juga menetapkan bantuan uang Rp50.000.000. Ketentuan klaim dan dokumen pembuktian tetap berlaku.</div>
           <div class="sensitive-note">Topik ini ditampilkan karena merupakan hak/manfaat yang diatur resmi dan penting diketahui peserta. Penyajiannya sengaja dibuat singkat dan non-grafis.</div>
         </details>
 
-        <details class="faq-item">
+        <!-- DRAF: angka dari lampiran Permenaker 4/2023; tampilkan lagi setelah Lampiran II Permen P2MI/BP2MI 9/2026 diperiksa -->
+        <details class="faq-item" hidden data-status="draf">
           <summary>Apa manfaat JKM jika PMI meninggal bukan karena kecelakaan kerja?</summary>
           <div class="faq-answer">Untuk PMI yang meninggal pada masa selama bekerja, manfaat JKM berupa santunan kematian, santunan berkala, dan biaya pemakaman yang dibayarkan sekaligus sebesar Rp85.000.000, serta manfaat beasiswa pendidikan/pelatihan bagi paling banyak 2 anak yang memenuhi syarat. Besaran pada fase sebelum dan setelah bekerja berbeda.</div>
         </details>
@@ -320,11 +329,15 @@
 
 <script src="assets/js/sim-report.js"></script>
 <script>
+/* Iuran PMI — Permen P2MI/BP2MI Nomor 9 Tahun 2026 Lampiran I (hlm. cetak 48–51); PMI perseorangan nominal sama */
 const CFG={
   beforeAgency:37500,
   packages:{6:108000,12:189000,24:332500},
   extensionMonthly:13500,
-  verified:'2026-09-24'
+  rincian:{ before:{jkk:17500,jkm:20000}, 6:{jkk:45500,jkm:62500}, 12:{jkk:82000,jkm:107000}, 24:{jkk:156500,jkm:176000}, ext:{jkk:6000,jkm:7500} },
+  aturan:'Permen P2MI/BP2MI Nomor 9 Tahun 2026',
+  pdf:'https://jdih.kemnaker.go.id/asset/data_puu/2026pmp2mi009.pdf',
+  verified:'2026-12-20'
 };
 let route=null, baseMonths=null, jhtEnabled=false, jhtMonthly=0, last=null;
 
@@ -395,26 +408,42 @@ function fmtDateID(iso){
 /* Satu model hasil → tampilan layar, cetak, PDF, dan teks bagikan (assets/js/sim-report.js) */
 function buildModel(){
   const L=last,agency=L.route==='agency',months=L.baseMonths+(L.extra?` + ${L.extra}`:'');
+  const RC=CFG.rincian,pk=RC[L.baseMonths];
+  const jkkB=agency?RC.before.jkk:0,jkmB=agency?RC.before.jkm:0;
+  const jkkTot=jkkB+pk.jkk+L.extra*RC.ext.jkk, jkmTot=jkmB+pk.jkm+L.extra*RC.ext.jkm;
   const prog=[];
   if(agency)prog.push({kode:'Pra',nama:'Sebelum bekerja (JKK + JKM)',ket:'Sejak pendaftaran & pembayaran iuran sampai embarkasi, paling lama 5 bulan',nilai:L.before,unit:'sekali bayar'});
-  prog.push({kode:'Kerja',nama:`Selama & setelah bekerja · paket ${L.baseMonths} bulan`,ket:'Dari embarkasi sampai akhir perjanjian kerja, ditambah paling lama 1 bulan untuk perjalanan pulang',nilai:L.packageFee,unit:'sekali bayar'});
+  prog.push({kode:'Kerja',nama:`Selama & setelah bekerja · paket ${L.baseMonths} bulan`,ket:'Dari embarkasi sampai akhir perjanjian kerja, ditambah paling lama 1 bulan untuk persiapan pulang',nilai:L.packageFee,unit:'sekali bayar'});
   if(L.extra)prog.push({kode:'+'+L.extra,nama:`Tambahan masa ${L.extra} bulan`,ket:'Rp13.500 per bulan kelebihan masa perjanjian kerja',nilai:L.extraFee,unit:'sekali bayar'});
   if(L.jhtEnabled)prog.push({kode:'JHT',nama:'Jaminan Hari Tua (pilihan)',ket:'Iuran bulanan tersendiri, tidak termasuk angka utama',nilai:L.jhtMonthly,unit:'per bulan'});
   const catatan=['Perlindungan selama bekerja berlangsung sejak keberangkatan dari embarkasi sampai akhir perjanjian kerja, ditambah paling lama 1 bulan untuk persiapan dan perjalanan pulang sampai debarkasi Indonesia.'];
-  if(L.jhtEnabled)catatan.push('JHT merupakan iuran bulanan tersendiri dan tidak digabung ke tagihan sekali bayar JKK + JKM.');
+  if(L.jhtEnabled)catatan.push('JHT merupakan iuran bulanan tersendiri dan tidak digabung ke tagihan sekali bayar JKK + JKM. Tingkat iurannya dipastikan petugas.');
+  const baris=[];
+  if(agency)baris.push(['Sebelum bekerja (paling lama 5 bulan)',RC.before.jkk,RC.before.jkm,L.before]);
+  baris.push([`Selama & setelah bekerja · ${L.baseMonths} bulan`,pk.jkk,pk.jkm,L.packageFee]);
+  if(L.extra)baris.push([`Tambahan masa ${L.extra} bulan`,L.extra*RC.ext.jkk,L.extra*RC.ext.jkm,L.extraFee]);
   return {
     kode:'PMI',segmen:'Pekerja Migran Indonesia (PMI)',berkas:'simulasi-iuran-pmi',
     label:'Total iuran JKK + JKM',total:L.total,
     sub:`Dibayar sekali untuk masa perjanjian kerja ${months} bulan`,
     split:agency?[{label:'Sebelum bekerja',nilai:L.before},{label:'Selama & setelah bekerja',nilai:L.during}]:null,splitJudul:'Menurut masa perlindungan',
-    banner:{nada:'info',judul:'Dihitung sesuai Permenaker Nomor 4 Tahun 2023',
-      teks:(agency?'Penempatan melalui Pelaksana Penempatan: komponen perlindungan sebelum bekerja Rp37.500 ikut dihitung.':'PMI perseorangan: tidak ada iuran sebelum bekerja, tetapi ada tambahan perlindungan JKM paling lama 1 bulan sampai tiba di embarkasi Indonesia.')+` Ketentuan diperiksa ${fmtDateID(CFG.verified)}.`,
-      tautan:{label:'PDF Permenaker 4/2023',url:'https://jdih.kemnaker.go.id/asset/data_puu/2023pmnaker004.pdf'}},
+    banner:{nada:'info',judul:`Dihitung sesuai ${CFG.aturan}`,
+      teks:'Berlaku sejak 28 Agustus 2026, menggantikan Permenaker 4/2023. '+(agency?'Penempatan melalui Pelaksana Penempatan: komponen perlindungan sebelum bekerja Rp37.500 ikut dihitung.':'PMI perseorangan: tidak ada iuran sebelum bekerja; nominal paket sama.')+` Diperiksa ${fmtDateID(CFG.verified)}.`,
+      tautan:{label:'PDF Permen P2MI 9/2026',url:CFG.pdf}},
     masukan:[['Cara penempatan',agency?'Melalui Pelaksana Penempatan':'PMI perseorangan'],['Paket masa perlindungan',`${L.baseMonths} bulan`],['Tambahan masa',L.extra?`${L.extra} bulan`:'Tidak ada'],['JHT',L.jhtEnabled?`${rupiah(L.jhtMonthly)} per bulan`:'Tidak dipilih']],
     program:prog,programTotal:{label:'Total JKK + JKM',nilai:L.total,unit:'sekali bayar'},
-    catatan,dasar:['Permenaker Nomor 4 Tahun 2023 tentang Jaminan Sosial Pekerja Migran Indonesia — paket iuran JKK & JKM (6 bulan Rp108.000, 12 bulan Rp189.000, 24 bulan Rp332.500), tambahan masa Rp13.500 per bulan, dan pilihan JHT'],
+    tabel:{judul:'Rincian menurut masa perlindungan',kolom:['Masa perlindungan','JKK','JKM','Jumlah'],baris,layar:false},
+    catatan,dasar:[`${CFG.aturan} tentang Jaminan Sosial Pekerja Migran Indonesia, Lampiran I — iuran JKK & JKM: sebelum bekerja Rp37.500; paket 6 bulan Rp108.000, 12 bulan Rp189.000, 24 bulan Rp332.500; perpanjangan Rp13.500 per bulan; pilihan JHT`,'Permenaker Nomor 17 Tahun 2026 — mencabut Permenaker Nomor 4 Tahun 2023'],
     tautan:location.href.split(/[?#]/)[0]+`?jalur=${agency?'penempatan':'perseorangan'}&paket=${L.baseMonths}`,
-    ubah:backToForm,extraHtml:L.jhtEnabled?jhtPlanHtml():''
+    ubah:backToForm,extraHtml:L.jhtEnabled?jhtPlanHtml():'',
+    /* PDF & cetak */
+    judulPdf:'Pekerja Migran Indonesia',labelPdf:'Total iuran JKK + JKM · sekali bayar',satuanTotal:'sekali bayar',
+    konteks:`${agency?'Melalui Pelaksana Penempatan':'PMI perseorangan'} · masa perjanjian kerja ${months} bulan · dibayar sekali di awal`,
+    fakta:[['Sebelum bekerja',agency?rupiah(L.before):'Tidak ada iuran'],['Selama & setelah bekerja',rupiah(L.during)],['JHT (pilihan)',L.jhtEnabled?`${rupiah(L.jhtMonthly)} / bulan, terpisah`:'Tidak dipilih']],
+    porsi:[{kode:'JKK',nama:'Jaminan Kecelakaan Kerja',nilai:jkkTot},{kode:'JKM',nama:'Jaminan Kematian',nilai:jkmTot}],
+    langkah:[['Daftar lewat portal PMI','Kanal resmi untuk pekerja migran, atau melalui Pelaksana Penempatan.'],['Bayar iuran sekali di awal','Sesuai paket masa perjanjian kerja yang dipilih.'],['Butuh bantuan?','Datang ke kantor cabang atau hubungi Contact Center 175.']],
+    catatanPdf:catatan,
+    dasarSingkat:'Permen P2MI/BP2MI 9/2026 Lampiran I (iuran JKK, JKM PMI) · Permenaker 4/2023 sudah dicabut'
   };
 }
 function jhtPlanHtml(){

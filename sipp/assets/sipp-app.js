@@ -263,23 +263,16 @@
   var GAB = {};
   function langkahOf(tid) {
     if (GAB[tid]) return GAB[tid];
-    var t = T[tid], spec = (V7.gabung || {})[tid] || t.langkah.map(function (_, i) { return [i + 1]; });
-    GAB[tid] = spec.map(function (g) {
-      var nums = g.filter(function (x) { return typeof x === 'number'; }), judul = g.filter(function (x) { return typeof x === 'string'; })[0];
-      var ss = nums.map(function (n) { return t.langkah[n - 1]; }).filter(Boolean), s0 = ss[0] || {};
-      var utama = s0.foto ? s0 : (ss.filter(function (s) { return s.foto; })[0] || s0);
-      return {
-        judul: judul || s0.judul, lama: nums, foto: utama.foto, sorot: utama.sorot, tanpaGambar: !utama.foto && s0.tanpaGambar, tautan: s0.tautan,
-        teks: ss.map(function (s) { return s.teks || ''; }).filter(Boolean).join(' '),
-        awas: ss.map(function (s) { return s.awas || ''; }).filter(Boolean).join(' '),
-        trik: ss.map(function (s) { return s.trik; }).filter(Boolean)[0], pembina: ss.some(function (s) { return s.pembina; }),
-        cabang: ss.map(function (s) { return s.cabang; }).filter(Boolean)[0],
-        lalu: ss.filter(function (s) { return s.foto && s !== utama; }).map(function (s) { return { foto: s.foto, sorot: s.sorot, judul: s.judul }; })
-      };
+    var t = T[tid], spec = (V7.gabung || {})[tid];
+    var nums = spec ? [].concat.apply([], spec.map(function (g) { return g.filter(function (x) { return typeof x === 'number'; }); })) : t.langkah.map(function (_, i) { return i + 1; });
+    GAB[tid] = nums.map(function (n) {
+      var s = t.langkah[n - 1] || {};
+      return { judul: s.judul, lama: [n], foto: s.foto, sorot: s.sorot, tanpaGambar: !s.foto && s.tanpaGambar, tautan: s.tautan, teks: s.teks || '', awas: s.awas || '',
+        lihat: s.lihat || '', trik: s.trik, pembina: !!s.pembina, cabang: s.cabang, lalu: [] };
     });
     return GAB[tid];
   }
-  /* nomor langkah lama (sebelum V7) -> nomor baru, atau 'selesai' */
+  /* nomor langkah asli -> nomor kartu, atau 'selesai' (V7.3: kartu = langkah asli, jadi biasanya sama) */
   function petaLama(tid, n) {
     if ((V7.selesai || {})[tid] === n) return 'selesai';
     var ls = langkahOf(tid);
@@ -433,7 +426,7 @@
       return '<li class="rk-item ' + cls + '"><span class="rk-no">' + (x.ok && !x.lewat ? ic('check') : x.lewat ? ic('chev') : i + 1) + '</span><div class="rk-isi"><h2>' + esc(th.judul) + '</h2>' + isi + '</div></li>';
     }).join('');
     return '<div class="wrap halaman sempit v7-rekap"><header class="hal-head"><p class="eyebrow">Rekap bulanan</p><h1>Rekap ' + BULAN[RK.m] + ' ' + RK.y + '</h1>' +
-      '<p class="lead">Kerjakan berurutan. Bayar paling lambat <b>' + batasBayar(RK.y, RK.m) + '</b>; lewat dari itu kena denda 2%.</p></header>' +
+      '<p class="lead">Kerjakan berurutan. Bayar paling lambat <b>' + batasBayar(RK.y, RK.m) + '</b>; lewat dari itu kena denda 2% per bulan.</p></header>' +
       '<div class="rk-bulan"><button type="button" class="ib garis" data-act="bulan" data-d="-1" aria-label="Bulan sebelumnya">' + ic('back') + '</button>' +
       '<div class="rk-prog"><b>' + r.selesai + ' dari ' + r.daftar.length + ' tahap selesai</b><div class="prog"><i style="width:' + (r.selesai / r.daftar.length * 100) + '%"></i></div></div>' +
       '<button type="button" class="ib garis" data-act="bulan" data-d="1" aria-label="Bulan berikutnya">' + ic('chev') + '</button></div>' +
@@ -495,61 +488,191 @@
       return '<div class="cabang-k cabang-' + ci + '"><b>' + esc(x.judul) + '</b><p>' + rich(x.isi) + '</p><div class="alur-link">' + x.ke.map(function (k) { return '<a href="#' + pref + k[1] + '/1">' + esc(k[0]) + ic('chev') + '</a>'; }).join('') + '</div></div>';
     }).join('') + '</div>';
   }
-  function topBar(t, sub, pip, tid) {
-    return '<header class="lv-top">' + (pip ? '<span class="lv-ib-kosong"></span>' : '<a class="ib" href="' + asal(tid) + '" aria-label="Tutup panduan">' + ic('x') + '</a>') +
-      '<div class="lv-ttl"><b>' + esc(t.judul) + '</b><small>' + sub + '</small></div>' +
-      '<a class="ib" href="#s-' + tid + '"' + (pip ? ' target="_blank" rel="noopener"' : '') + ' aria-label="Semua langkah di satu halaman">' + ic('list') + '</a></header>';
+  /* =====================================================================
+     MODE FOKUS (V7.3) — satu layar SIPP per kartu, di lembar yang menutup halaman
+     seperti tutorial aplikasi bank: gambar terfokus + tangan penunjuk, satu kalimat,
+     titik halaman, geser kiri/kanan. Kartu: [Siapkan dulu] + langkah + [Selesai].
+     Ilustrasi sampul, tangan, OTP, email, dan selesai dibuat dengan Recraft.
+     ===================================================================== */
+  var FK_DIR = 'assets/img/fokus/', FW = 1920, FH = 1031, FK_KARTU = 320;
+  var SAMPUL = { 'buat-akun': 'akun', login: 'akun', kenali: 'akun', 'tambah-pkbu': 'akun', profil: 'akun',
+    'karyawan-masuk': 'masuk', 'batal-nonaktif': 'masuk', 'karyawan-keluar': 'keluar', 'hapus-tk-baru': 'keluar',
+    finalisasi: 'bayar', 'batal-finalisasi': 'bayar', bayar: 'bayar', 'cek-bayar': 'bayar', laporan: 'dokumen', kartu: 'dokumen' };
+  var ILUS = { 'buat-akun|5': 'ilus-otp', 'buat-akun|6': 'ilus-email' };
+  function sampulSrc(tid) { var s = SAMPUL[tid]; return FK_DIR + 'sampul-' + (s || 'iuran') + '.webp'; }
+  function fullSrc(f) { return f.src.replace(/\.webp$/, '-full.webp') + VER; }
+  /* bingkai kamera per kotak sorotan (piksel layar penuh 1920x1031): tombol kecil diperbesar supaya terbaca,
+     area besar (formulir, tabel) dimuat utuh bila bisa atau dimulai dari pojok kiri atasnya */
+  function fkBingkai(b) {
+    var CW = FK_KARTU, CH = CW * 0.75, sc;
+    var area = b[2] > FW * 0.3 || b[3] > FH * 0.3 || b[2] * b[3] > FW * FH * 0.05;
+    if (!area) sc = Math.min(1.0, Math.max(0.62, Math.min(0.6 * CW / b[2], 0.45 * CH / b[3])));
+    else sc = Math.min(0.9, Math.max(0.5, Math.min(0.92 * CW / b[2], 0.92 * CH / b[3])));
+    var ww = Math.min(FW, CW / sc), wh = ww * 0.75; if (wh > FH) { wh = FH; ww = wh / 0.75; }
+    var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, x0, y0;
+    if (!area) { x0 = cx - ww * 0.46; y0 = cy - wh * 0.44; }
+    else { x0 = b[2] <= ww * 0.92 ? cx - ww / 2 : b[0] - ww * 0.04; y0 = b[3] <= wh * 0.92 ? cy - wh / 2 : b[1] - wh * 0.07; }
+    x0 = Math.max(0, Math.min(FW - ww, x0)); y0 = Math.max(0, Math.min(FH - wh, y0));
+    var fr = { w: FW / ww * 100, l: -x0 / ww * 100, t: -y0 / wh * 100, sc: sc, area: area };
+    if (!area) { /* ujung jari sedikit ke kanan-bawah tengah tombol supaya labelnya tetap terbaca */
+      var tx = (b[0] + Math.min(b[2] * 0.9, b[2] - 4) - x0) / ww * 100, ty = (b[1] + b[3] * 0.96 - y0) / wh * 100;
+      fr.tx = Math.max(3, Math.min(97, tx)); fr.ty = Math.max(5, Math.min(95, ty));
+      fr.hx = 7 + 0.86 * fr.tx; fr.hy = 10.65 + 0.787 * fr.ty;
+    }
+    return fr;
   }
-  function vLangkah(tid, kArg, pip) {
+  function fkJendela(f, keys) {
+    var bs = boxesOf(f, keys).map(function (b) { return [b[0] * FW / 100, b[1] * FH / 100, b[2] * FW / 100, b[3] * FH / 100]; });
+    return { bs: bs, frames: bs.map(fkBingkai) };
+  }
+  function fkF(x) { return x.toFixed(2) + '%'; }
+  function fkGaya(fr) { return 'width:' + fkF(fr.w) + ';left:' + fkF(fr.l) + ';top:' + fkF(fr.t); }
+  /* panggung kartu: lingkaran lembut + kartu layar SIPP + sorotan + tangan.
+     Langkah dengan beberapa sorotan: kamera berpindah dari sorotan 1 ke 2 ke 3 (tangan ikut), bisa dipilih manual. */
+  function fkPanggung(s, tid, n, lazy) {
+    var il = ILUS[tid + '|' + n];
+    if (!s.foto || il) return fkIlus(il ? FK_DIR + il + '.webp' : sampulSrc(tid), '');
+    var f = F[s.foto]; if (!f) return fkIlus(sampulSrc(tid), '');
+    var j = fkJendela(f, s.sorot), multi = j.bs.length > 1, fr0 = j.frames[0] || { w: 100, l: 0, t: 0 };
+    var data = JSON.stringify(j.frames.map(function (fr) { return [+fr.w.toFixed(2), +fr.l.toFixed(2), +fr.t.toFixed(2), fr.hx == null ? -1 : +fr.hx.toFixed(2), fr.hy == null ? -1 : +fr.hy.toFixed(2), fr.tx == null ? -1 : +fr.tx.toFixed(2), fr.ty == null ? -1 : +fr.ty.toFixed(2)]; }));
+    var sor = (f.sorot ? boxesOf(f, s.sorot) : []).map(function (b, i) {
+      return '<span class="fk-sorot' + (i === 0 ? ' kini' : '') + '" data-b="' + i + '" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + '%;height:' + b[3] + '%">' + (multi ? '<i>' + (i + 1) + '</i>' : '') + '</span>';
+    }).join('');
+    var nomor = multi ? '<div class="fk-bingkai-no" role="group" aria-label="Bagian layar">' + j.bs.map(function (_, i) { return '<button type="button" data-act="fk-bingkai" data-b="' + i + '"' + (i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Sorotan ' + (i + 1) + '">' + (i + 1) + '</button>'; }).join('') + '</div>' : '';
+    return '<div class="fk-panggung' + (fr0.hx == null ? ' tanpa-tangan' : '') + '" data-frames="' + esc(data) + '"><span class="fk-lingkar" aria-hidden="true"></span>' +
+      '<button type="button" class="fk-kartu" data-act="zoom" data-foto="' + esc(s.foto) + '" data-sorot="' + esc((s.sorot || []).join(',')) + '" aria-label="Lihat layar penuh">' +
+      '<span class="fk-dunia" style="' + fkGaya(fr0) + '"><img class="fk-layar" ' + (lazy ? 'data-src' : 'src') + '="' + fullSrc(f) + '" alt="' + esc('Layar SIPP: ' + polos(s.judul)) + '" decoding="async">' + sor + '</span>' +
+      '<span class="fk-riak" style="left:' + fkF(fr0.tx == null ? 50 : fr0.tx) + ';top:' + fkF(fr0.ty == null ? 50 : fr0.ty) + '" aria-hidden="true"></span>' +
+      '<span class="fk-penuh" aria-hidden="true">' + ic('zoom') + '</span></button>' +
+      '<img class="fk-tangan" src="' + FK_DIR + 'tangan.webp" alt="" aria-hidden="true" style="left:' + fkF(fr0.hx == null ? 60 : fr0.hx) + ';top:' + fkF(fr0.hy == null ? 60 : fr0.hy) + '">' + nomor + '</div>';
+  }
+  /* kamera: tampilkan bingkai ke-b */
+  function fkKeBingkai(pg, b) {
+    var fs = JSON.parse(pg.getAttribute('data-frames') || '[]'); if (!fs.length) return;
+    b = ((b % fs.length) + fs.length) % fs.length; var fr = fs[b];
+    pg.setAttribute('data-b', b);
+    var dn = pg.querySelector('.fk-dunia'); dn.style.width = fr[0] + '%'; dn.style.left = fr[1] + '%'; dn.style.top = fr[2] + '%';
+    pg.classList.toggle('tanpa-tangan', fr[3] < 0);
+    var th = pg.querySelector('.fk-tangan'), rk = pg.querySelector('.fk-riak');
+    if (fr[3] >= 0) { th.style.left = fr[3] + '%'; th.style.top = fr[4] + '%'; rk.style.left = fr[5] + '%'; rk.style.top = fr[6] + '%'; }
+    pg.querySelectorAll('.fk-sorot').forEach(function (x) { x.classList.toggle('kini', +x.getAttribute('data-b') === b); });
+    pg.querySelectorAll('.fk-bingkai-no button').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-b') === b)); });
+    pg.classList.remove('ketuk'); void pg.offsetWidth; pg.classList.add('ketuk');
+  }
+  var FK_KAM = null;
+  function fkKameraJalan(sl) {
+    clearInterval(FK_KAM); FK_KAM = null;
+    document.querySelectorAll('.fk-slide:not(.aktif) .fk-panggung[data-frames]').forEach(function (pg) { if (pg.getAttribute('data-b') && pg.getAttribute('data-b') !== '0') fkKeBingkai(pg, 0); });
+    var pg = sl && sl.querySelector('.fk-panggung[data-frames]'); if (!pg) return;
+    var n = JSON.parse(pg.getAttribute('data-frames')).length;
+    fkKeBingkai(pg, 0);
+    if (n > 1 && !reduce) FK_KAM = setInterval(function () { if (!document.body.contains(pg) || !pg.closest('.fk-slide.aktif')) { clearInterval(FK_KAM); return; } fkKeBingkai(pg, (+pg.getAttribute('data-b') || 0) + 1); }, 2800);
+  }
+  function fkIlus(src, cls) {
+    return '<div class="fk-panggung fk-ilus ' + (cls || '') + '"><span class="fk-lingkar" aria-hidden="true"></span><img src="' + src + '" alt="" aria-hidden="true" decoding="async"></div>';
+  }
+  function fkSlides(tid) { return langkahOf(tid); }
+  function fkKap(s, k, n) {
+    var lih = s.lihat ? '<p class="fk-lihat">' + ic('mata') + '<span><b>Lalu muncul:</b> ' + esc(polos(s.lihat)) + '</span></p>' : '';
+    var pills = '';
+    if (s.awas) pills += '<details class="fk-pil fk-awas"><summary>' + ic('alert') + 'Penting</summary><p>' + istilahkan(rich(s.awas), 1) + '</p></details>';
+    if (s.trik && D.trik[s.trik]) pills += '<details class="fk-pil fk-trik"><summary>' + ic('bulb') + 'Trik</summary><p>' + rich(D.trik[s.trik].isi) + (D.trik[s.trik].latihan ? ' <a href="#l-' + D.trik[s.trik].latihan + '">Coba latihannya</a>' : '') + '</p></details>';
+    if (s.pembina) pills += '<a class="fk-pil-a" href="#pembina">' + ic('headset') + 'Hubungi pembina</a>';
+    var cab = s.cabang ? '<div class="fk-cabang">' + s.cabang.map(function (c) {
+      return '<details class="fk-pil"><summary>' + esc(c.judul) + '</summary><p>' + rich(c.isi) + '</p><p class="fk-ke">' + c.ke.map(function (x) { return '<a href="#t-' + x[1] + '">' + esc(x[0]) + ic('chev') + '</a>'; }).join('') + '</p></details>';
+    }).join('') + '</div>' : '';
+    return '<div class="fk-kap"><p class="fk-no">Langkah ' + k + tombolSuara(k - 1) + '</p>' +
+      '<h2 class="fk-teks">' + istilahkan(rich(s.teks || polos(s.judul)), 2) + '</h2>' + lih + cab + (pills ? '<div class="fk-pils">' + pills + '</div>' : '') + '</div>';
+  }
+  function vFokus(tid, kArg, pip) {
     var t = T[tid]; if (!t) return v404();
-    if (kArg === 'selesai') return vSelesai(tid, pip);
-    var ls = langkahOf(tid), n = ls.length, k = parseInt(kArg, 10);
-    if (!(k >= 1)) k = 1; k = Math.min(k, n);
-    store.set('sipp7-pos-' + tid, k);
-    var done = store.get('sipp7-done-' + tid, []), s = ls[k - 1], pref = pip ? 'p-' : 't-';
-    var seg = ls.map(function (_, i) { return '<i class="' + (i + 1 < k || done[i] ? 'done' : '') + (i + 1 === k ? ' now' : '') + '"></i>'; }).join('');
-    var hsteps = ls.map(function (x, i) {
-      return '<li><a class="' + (i + 1 === k ? 'now' : (done[i] || i + 1 < k ? 'done' : '')) + '" href="#' + pref + tid + '/' + (i + 1) + '"' + (i + 1 === k ? ' aria-current="step"' : '') + '><i>' + (done[i] && i + 1 !== k ? ic('check') : i + 1) + '</i><span>' + esc(polos(x.judul)) + '</span></a></li>';
-    }).join('') + '<li><a class="akhir" href="#' + pref + tid + '/selesai"><i>' + ic('check') + '</i><span>Selesai</span></a></li>';
-    var siap = k === 1 && t.sebelum && t.sebelum.length ? '<details class="lv-siap"><summary>' + ic('check') + 'Siapkan dulu (' + t.sebelum.length + ')</summary><ul>' + t.sebelum.map(function (x) { return '<li>' + ic('check') + esc(x) + '</li>'; }).join('') + '</ul></details>' : '';
-    var lanjut = k < n ? '#' + pref + tid + '/' + (k + 1) : '#' + pref + tid + '/selesai';
-    var v = videoOf(tid);
-    return '<article class="lv' + (pip ? ' lv-pip' : '') + '" data-tid="' + tid + '" data-k="' + k + '">' +
-      topBar(t, 'Langkah ' + k + ' dari ' + n, pip, tid) +
-      '<div class="lv-seg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))" role="img" aria-label="Langkah ' + k + ' dari ' + n + '">' + seg + '</div>' +
-      '<div class="lv-badan"><ol class="lv-hsteps" aria-label="Daftar langkah">' + hsteps + '</ol>' +
-      '<div class="lv-grid"><div class="lv-media">' + siap + ilustrasi(s) + '</div>' +
-      '<div class="lv-panel"><section class="lv-step" aria-labelledby="judul-lv"><div class="lv-kick"><span>Langkah ' + k + (n > 1 ? '' : '') + '</span>' + tombolSuara(k - 1) + '</div>' +
-      '<h1 id="judul-lv">' + esc(polos(s.judul)) + '</h1>' + (s.teks ? '<p class="lv-teks">' + istilahkan(rich(s.teks), 2) + '</p>' : '') +
-      s.lalu.map(lalaHtml).join('') +
-      (s.awas ? '<p class="s-awas">' + ic('alert') + '<span>' + istilahkan(rich(s.awas), 1) + '</span></p>' : '') +
-      (s.trik ? trikHtml(s.trik) : '') + (s.cabang ? cabangHtml(s.cabang, pref) : '') + '</section>' +
-      '<nav class="lv-bar" aria-label="Pindah langkah">' +
-      (k > 1 ? '<a class="btn btn-ghost" href="#' + pref + tid + '/' + (k - 1) + '">' + ic('back') + 'Sebelumnya</a>' : (pip ? '<span></span>' : '<a class="btn btn-ghost" href="' + asal(tid) + '">' + ic('back') + 'Kembali</a>')) +
-      '<button type="button" class="btn btn-ghost" data-act="tersangkut">' + ic('help') + 'Tersangkut?</button>' +
-      '<a class="btn btn-utama lv-lanjut" data-act="sudah" data-i="' + (k - 1) + '" href="' + lanjut + '">' + (k < n ? 'Sudah, lanjut ke langkah ' + (k + 1) : 'Sudah, selesai') + ic('chev') + '</a></nav>' +
-      (pip ? '<p class="lv-kaki"><a href="https://sipp.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener">' + ic('external') + 'Buka SIPP</a></p>' :
-        '<div class="lv-samping hanya-laptop"><span class="v7-ic">' + ic('samping') + '</span><div><b>Buka di samping SIPP</b><p>Panduan pindah ke jendela kecil yang tetap di atas SIPP, jadi tidak perlu bolak-balik tab.</p>' +
-        '<button type="button" class="btn btn-teks" data-act="samping">Buka jendela kecil ' + ic('chev') + '</button></div></div>' +
-        '<p class="lv-tautan"><a href="#s-' + tid + '">' + ic('list') + 'Semua langkah di satu halaman</a>' + (v ? '<a href="' + ytUrl(v) + '" target="_blank" rel="noopener">' + ic('video') + 'Video</a>' : '') + (t.latihan ? '<a href="#l-' + t.latihan + '">' + ic('target') + 'Latihan</a>' : '') + '</p>') +
-      '</div></div></div></article>';
+    var ls = fkSlides(tid), n = ls.length, v = videoOf(tid), cek = cekOf(tid), lj = t.lanjut ? T[t.lanjut] : null;
+    var i0 = kArg === 'selesai' ? n + 1 : Math.max(0, Math.min(n, parseInt(kArg, 10) || 0));
+    var near = function (i) { return Math.abs(i - i0) > 1; };
+    var slides = [];
+    /* 0 — siapkan dulu */
+    slides.push('<section class="fk-slide fk-awal" data-i="0" aria-label="Sebelum mulai">' + fkIlus(sampulSrc(tid), 'sampul') +
+      '<div class="fk-kap"><p class="fk-no">Sebelum mulai · ' + n + ' langkah · ±' + t.menit + ' menit</p><h2 class="fk-teks">' + esc(t.ringkas) + '</h2>' +
+      (t.sebelum && t.sebelum.length ? '<ul class="fk-siap">' + t.sebelum.map(function (x) { return '<li>' + ic('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<div class="fk-pils">' + (v ? '<a class="fk-pil-a" href="' + ytUrl(v) + '" target="_blank" rel="noopener">' + ic('video') + 'Video</a>' : '') +
+      '<a class="fk-pil-a" href="#s-' + tid + '"' + (pip ? ' target="_blank" rel="noopener"' : '') + '>' + ic('list') + 'Semua langkah</a>' +
+      (t.latihan ? '<a class="fk-pil-a" href="#l-' + t.latihan + '">' + ic('target') + 'Latihan</a>' : '') +
+      (pip ? '' : '<button type="button" class="fk-pil-a hanya-laptop" data-act="samping">' + ic('samping') + 'Di samping SIPP</button>') + '</div></div></section>');
+    ls.forEach(function (s, i) {
+      slides.push('<section class="fk-slide" data-i="' + (i + 1) + '" aria-label="Langkah ' + (i + 1) + ' dari ' + n + '">' + fkPanggung(s, tid, s.lama[0], near(i + 1)) + fkKap(s, i + 1, n) + '</section>');
+    });
+    /* n+1 — selesai: cek hasil + Berhasil? */
+    slides.push('<section class="fk-slide fk-akhir" data-i="' + (n + 1) + '" aria-label="Selesai">' +
+      fkIlus(FK_DIR + 'ilus-selesai.webp', 'selesai') +
+      '<div class="fk-kap"><p class="fk-no fk-ok">' + ic('check') + 'Selesai</p><h2 class="fk-teks">' + (cek ? 'Cek hasilnya: ' + istilahkan(rich(cek.teks), 2) : rich(t.hasil)) + '</h2>' +
+      (cek ? '<p class="fk-lihat">' + ic('mata') + '<span>' + rich(cek.lihat || t.hasil) + '</span></p>' +
+        (cek.foto ? '<button type="button" class="fk-pil-a" data-act="zoom" data-foto="' + esc(cek.foto) + '" data-sorot="' + esc((cek.sorot || []).join(',')) + '">' + ic('image') + 'Lihat contoh layarnya</button>' : '') : '') +
+      umpanHtml() + '<div class="fk-pils">' + (lj ? '<a class="fk-pil-a fk-berikut" href="#' + (pip ? 'p-' : 't-') + lj.id + '">' + ic('maju') + 'Berikutnya: ' + esc(lj.judul) + '</a>' : '') +
+      (t.bagian === 'B' && !pip ? '<a class="fk-pil-a" href="#siklus">' + ic('cycle') + 'Rekap bulanan</a>' : '') +
+      '<button type="button" class="fk-pil-a" data-act="fk-ke" data-i="0">' + ic('undo') + 'Ulangi</button></div></div></section>');
+    var dots = '';
+    for (var d = 0; d <= n + 1; d++) dots += '<button type="button" class="fk-dot" data-act="fk-ke" data-i="' + d + '" aria-label="' + (d === 0 ? 'Sebelum mulai' : d === n + 1 ? 'Selesai' : 'Langkah ' + d) + '"></button>';
+    return '<div class="fk-wadah' + (pip ? ' fk-pip' : '') + '" data-tid="' + tid + '" data-n="' + n + '" data-i0="' + i0 + '">' +
+      (pip ? '' : '<div class="fk-bg" data-act="fk-tutup" aria-hidden="true"></div>') +
+      '<section class="fk-lembar" role="dialog" aria-modal="' + (pip ? 'false' : 'true') + '" aria-labelledby="fk-judul">' +
+      '<header class="fk-kepala"><div class="fk-ttl"><h1 id="fk-judul">' + esc(t.judul) + '</h1><small class="fk-sub" aria-live="polite"></small></div>' +
+      '<button type="button" class="fk-ib fk-tolong" data-act="tersangkut" aria-label="Tersangkut? Bantuan">' + ic('help') + '<span>Tersangkut?</span></button>' +
+      (pip ? '<a class="fk-ib" href="https://sipp.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener" aria-label="Buka SIPP">' + ic('external') + '</a>' : '<button type="button" class="fk-ib" data-act="fk-tutup" aria-label="Tutup panduan">' + ic('x') + '</button>') + '</header>' +
+      '<div class="fk-trek" tabindex="-1">' + slides.join('') + '</div>' +
+      '<footer class="fk-kaki"><div class="fk-dots">' + dots + '</div><div class="fk-tombol">' +
+      '<button type="button" class="fk-mundur" data-act="fk-mundur" aria-label="Kembali">' + ic('back') + '</button>' +
+      '<button type="button" class="btn btn-utama fk-maju" data-act="fk-maju"><span>Mulai</span>' + ic('chev') + '</button></div></footer></section></div>';
   }
-  function vSelesai(tid, pip) {
-    var t = T[tid], ls = langkahOf(tid), n = ls.length, pref = pip ? 'p-' : 't-';
-    var done = ls.map(function () { return true; }); store.set('sipp7-done-' + tid, done); store.set('sipp7-pos-' + tid, 1);
-    tandaiRekap(tid);
-    var cek = cekOf(tid), lj = t.lanjut ? T[t.lanjut] : null, v = videoOf(tid);
-    return '<article class="lv lv-selesai' + (pip ? ' lv-pip' : '') + '" data-tid="' + tid + '">' + topBar(t, 'Selesai', pip, tid) +
-      '<div class="lv-seg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))" role="img" aria-label="Semua langkah selesai">' + ls.map(function () { return '<i class="done"></i>'; }).join('') + '</div>' +
-      '<div class="lv-selesai-isi"><div class="ok-head"><span class="ok-ic">' + ic('check') + '</span><h1>' + esc(t.judul) + ': selesai</h1><p class="lead">' + rich(t.hasil) + '</p></div>' +
-      (cek ? '<section class="cek" aria-labelledby="judul-cek"><h2 id="judul-cek">' + esc(polos(cek.judul)) + '</h2>' + ilustrasi(cek) +
-        '<p>' + istilahkan(rich([cek.teks, cek.lihat].filter(Boolean).join(' ')), 2) + '</p>' + (cek.pembina ? '<a class="btn btn-ghost" href="#pembina">' + ic('headset') + 'Hubungi pembina</a>' : '') + '</section>' : '') +
-      umpanHtml() +
-      '<div class="lv-lanjut-blok">' + (lj ? '<a class="lanjut" href="#' + pref + lj.id + '/1"><small>Berikutnya</small><b>' + esc(lj.judul) + '</b>' + ic('chev') + '</a>' : '') +
-      (t.bagian === 'B' && !pip ? '<a class="btn btn-ghost" href="#siklus">' + ic('cycle') + 'Kembali ke Rekap bulanan</a>' : '') +
-      (v ? aksiVideo(v) : '') + (t.latihan ? '<a class="btn btn-teks" href="#l-' + t.latihan + '">' + ic('target') + 'Ulangi di Mode latihan</a>' : '') +
-      '<a class="btn btn-teks" href="#' + pref + tid + '/1">' + ic('undo') + 'Ulangi dari awal</a></div></div></article>';
+  /* ---------- perilaku lembar ---------- */
+  var FK = { i: 0, t: null };
+  function fkWadah() { return document.querySelector('.fk-wadah'); }
+  function fkMuat(w, i) {
+    [i - 1, i, i + 1].forEach(function (x) {
+      var sl = w.querySelector('.fk-slide[data-i="' + x + '"]'); if (!sl) return;
+      sl.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+    });
   }
+  function fkAktif(i, dariGeser) {
+    var w = fkWadah(); if (!w) return;
+    var tid = w.getAttribute('data-tid'), n = +w.getAttribute('data-n'), pip = w.classList.contains('fk-pip');
+    i = Math.max(0, Math.min(n + 1, i));
+    var ganti = i !== FK.i || !w.classList.contains('siap');
+    FK.i = i; w.setAttribute('data-k', String(Math.max(1, Math.min(n, i))));
+    if (ganti) diam();
+    w.querySelectorAll('.fk-slide').forEach(function (sl) { var on = +sl.getAttribute('data-i') === i; sl.classList.toggle('aktif', on); sl.setAttribute('aria-hidden', on ? 'false' : 'true'); if ('inert' in sl) sl.inert = !on; });
+    w.querySelectorAll('.fk-dot').forEach(function (b) { var di = +b.getAttribute('data-i'); b.classList.toggle('now', di === i); b.classList.toggle('done', di < i); if (di === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    var sub = w.querySelector('.fk-sub'); if (sub) sub.textContent = i === 0 ? 'Sebelum mulai' : i === n + 1 ? 'Selesai' : 'Langkah ' + i + ' dari ' + n;
+    var maju = w.querySelector('.fk-maju span'); if (maju) maju.textContent = i === 0 ? 'Mulai' : i < n ? 'Lanjut' : i === n ? 'Selesai' : (w.querySelector('.fk-berikut') ? 'Berikutnya' : 'Tutup');
+    w.querySelector('.fk-mundur').disabled = i === 0;
+    fkMuat(w, i);
+    if (ganti || !FK_KAM) fkKameraJalan(w.querySelector('.fk-slide[data-i="' + i + '"]'));
+    if (!dariGeser) { var tr = w.querySelector('.fk-trek'); tr.scrollTo({ left: i * tr.clientWidth, behavior: w.classList.contains('siap') && !reduce ? 'smooth' : 'auto' }); }
+    w.classList.add('siap');
+    store.set('sipp8-pos-' + tid, i > n ? 0 : i);
+    if (i >= 1 && i <= n) { var dn = store.get('sipp8-done-' + tid, []); for (var x = 0; x < i - 1; x++) dn[x] = true; store.set('sipp8-done-' + tid, dn); }
+    if (i === n + 1) { store.set('sipp8-done-' + tid, langkahOf(tid).map(function () { return true; })); tandaiRekap(tid); }
+    var h = '#' + (pip ? 'p-' : 't-') + tid + (i === 0 ? '' : '/' + (i === n + 1 ? 'selesai' : i));
+    if (location.hash !== h) try { history.replaceState(null, '', h); } catch (e) { /* abaikan */ }
+  }
+  function fkPasang() {
+    var w = fkWadah(); if (!w) return;
+    var tr = w.querySelector('.fk-trek'), tm = null;
+    FK.i = -1; w.classList.remove('siap');
+    fkAktif(+w.getAttribute('data-i0'));
+    tr.addEventListener('scroll', function () {
+      clearTimeout(tm);
+      tm = setTimeout(function () { var i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); if (i !== FK.i) fkAktif(i, true); }, 90);
+    }, { passive: true });
+    if (!w.classList.contains('fk-pip')) document.body.classList.add('fk-on');
+    var fokus = w.querySelector('.fk-maju'); if (fokus) fokus.focus({ preventScroll: true });
+  }
+  function fkMaju() {
+    var w = fkWadah(), n = +w.getAttribute('data-n');
+    if (FK.i <= n) { fkAktif(FK.i + 1); return; }
+    var b = w.querySelector('.fk-berikut'); if (b) { location.hash = b.getAttribute('href').slice(1); return; }
+    fkTutup();
+  }
+  function fkTutup() { var w = fkWadah(); if (!w) return; diam(); location.hash = asal(w.getAttribute('data-tid')).slice(1); }
 
   /* ---------- lembar Tersangkut? ---------- */
   function tutupSheet() { var s = document.querySelector('.sheet-wadah'); if (s) { s.remove(); document.body.classList.remove('sheet-on'); var b = document.querySelector('[data-act="tersangkut"]'); if (b) b.focus({ preventScroll: true }); } }
@@ -768,7 +891,7 @@
   }
   function bacakan(btn) {
     var wadah = btn.closest('[data-tid]'), t = T[wadah.getAttribute('data-tid')], i = +btn.getAttribute('data-i');
-    var step = btn.closest('.step, .lv-step');
+    var step = btn.closest('.step, .lv-step, .fk-slide');
     if (step.classList.contains('membaca')) { diam(); return; }
     diam();
     step.classList.add('membaca');
@@ -843,7 +966,7 @@
      RUTE
      ===================================================================== */
   function rute() {
-    tutupZoom(); tutupSheet(); diam();
+    tutupZoom(); tutupSheet(); diam(); document.body.classList.remove('fk-on'); clearInterval(FK_KAM); FK_KAM = null;
     var h = decodeURIComponent((location.hash || '').slice(1)) || 'beranda';
     var ALIAS = { 'tambah-tk': 't-karyawan-masuk', 'nonaktif-tk': 't-karyawan-keluar', 'upah': 't-ubah-upah', 'npp': 't-tambah-pkbu', 'akun': 't-buat-akun', 'iuran': 't-hitung-iuran', 'bayar': 't-bayar', 'periksa': 'panduan', 'alat': 'panduan', 'ceklis': 'siklus', 'rekap': 'siklus', 'bantuan': 'pembina', 'cari': 'beranda' };
     if (ALIAS[h]) { history.replaceState(null, '', '#' + ALIAS[h]); h = ALIAS[h]; }
@@ -858,8 +981,9 @@
     else if (h === 'panduan') { v = vPanduan(); nav = 'panduan'; judul = 'Semua panduan'; }
     else if (h.indexOf('t-') === 0 || h.indexOf('p-') === 0) {
       var pip = h.charAt(0) === 'p', bg = h.slice(2).split('/'), tid = bg[0];
-      var k = bg[1] || (T[tid] ? Math.min(store.get('sipp7-pos-' + tid, 1), langkahOf(tid).length) : 1);
-      v = vLangkah(tid, k, pip); nav = T[tid] && T[tid].bagian === 'B' ? 'siklus' : 'panduan'; judul = (T[tid] || {}).judul; mode = pip ? 'mode-d' : 'mode-lv';
+      var k = bg[1] != null ? bg[1] : (T[tid] ? Math.min(store.get('sipp8-pos-' + tid, 0), langkahOf(tid).length) : 0);
+      var latar = !pip && T[tid] ? '<div class="fk-latar" aria-hidden="true" inert>' + (asal(tid) === '#siklus' ? vSiklus() : vPanduan()) + '</div>' : '';
+      v = latar + vFokus(tid, k, pip); nav = T[tid] && T[tid].bagian === 'B' ? 'siklus' : 'panduan'; judul = (T[tid] || {}).judul; mode = pip ? 'mode-d' : 'mode-fk';
     }
     else if (h.indexOf('s-') === 0) { v = vSemua(h.slice(2)); nav = 'panduan'; judul = (T[h.slice(2)] || {}).judul; }
     else if (h === 'latihan') { v = vLatihanDaftar(); nav = 'panduan'; judul = 'Mode latihan'; }
@@ -870,13 +994,14 @@
     else if (h === 'pembina') { v = vPembina(); nav = ''; judul = 'Hubungi pembina'; }
     else { v = v404(); judul = 'Tidak ditemukan'; }
     document.body.classList.toggle('mode-d', mode === 'mode-d');
-    document.body.classList.toggle('mode-lv', mode === 'mode-lv');
+    document.body.classList.toggle('mode-fk', mode === 'mode-fk');
     app.innerHTML = v;
     document.title = (judul ? judul + ' · ' : '') + C.namaSitus;
     document.querySelectorAll('[data-nav]').forEach(function (a) { var on = a.getAttribute('data-nav') === nav; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
     pasangKamera();
-    var h1 = app.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+    if (fkWadah()) fkPasang();
+    else { var h1 = app.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } }
     if (h === 'beranda' && FOKUS_CARI) { FOKUS_CARI = false; var c = document.getElementById('cari'); if (c) c.focus(); }
   }
   var FOKUS_CARI = false;
@@ -896,6 +1021,11 @@
     else if (act === 'samping') { var wd = a.closest('[data-tid]'); bukaSamping(wd.getAttribute('data-tid'), +(wd.getAttribute('data-k') || 1)); }
     else if (act === 'tersangkut') { var ws = a.closest('[data-tid]'); bukaSheet(ws.getAttribute('data-tid'), +(ws.getAttribute('data-k') || 1)); }
     else if (act === 'tutup-sheet') tutupSheet();
+    else if (act === 'fk-maju') fkMaju();
+    else if (act === 'fk-mundur') fkAktif(FK.i - 1);
+    else if (act === 'fk-ke') fkAktif(+a.getAttribute('data-i'));
+    else if (act === 'fk-tutup') fkTutup();
+    else if (act === 'fk-bingkai') { clearInterval(FK_KAM); FK_KAM = 0; fkKeBingkai(a.closest('.fk-panggung'), +a.getAttribute('data-b')); }
     else if (act === 'sudah') { var wl = a.closest('[data-tid]'), dt = wl.getAttribute('data-tid'), dn = store.get('sipp7-done-' + dt, []); dn[+a.getAttribute('data-i')] = true; store.set('sipp7-done-' + dt, dn); }
     else if (act === 'istilah') { e.preventDefault(); bukaIstilah(a); }
     else if (act === 'tema') temaGanti();
@@ -958,6 +1088,11 @@
     if (e.key === 'Escape' && document.querySelector('.lb')) { tutupZoom(); return; }
     if (e.key === 'Escape' && document.querySelector('.sheet-wadah')) { tutupSheet(); return; }
     if (e.key === 'Escape' && document.querySelector('.ist-pop')) { document.querySelectorAll('.ist-pop').forEach(function (el) { el.remove(); }); return; }
+    if (fkWadah() && !document.querySelector('.sheet-wadah, .lb') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); fkAktif(FK.i + 1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); fkAktif(FK.i - 1); return; }
+      if (e.key === 'Escape' && !document.querySelector('.ist-pop') && !fkWadah().classList.contains('fk-pip')) { fkTutup(); return; }
+    }
     var lv = document.querySelector('.lv');
     if (lv && !document.querySelector('.sheet-wadah') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       var nx = e.key === 'ArrowRight' ? lv.querySelector('.lv-lanjut') : lv.querySelector('.lv-bar a.btn-ghost');
@@ -977,6 +1112,6 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) { /* abaikan */ } }
   temaTerap(temaKini());
   window.addEventListener('hashchange', rute);
-  window.__sippTest = { cari: cari, langkahOf: langkahOf, petaLama: petaLama };
+  window.__sippTest = { cari: cari, langkahOf: langkahOf, petaLama: petaLama, fkJendela: fkJendela, fk: FK };
   rute();
 })();

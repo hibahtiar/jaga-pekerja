@@ -296,7 +296,7 @@ SIPP.tutorial = [
     ],
     hasil: 'Pembayaran diterima. Status bulan ini akan berubah menjadi Posting.',
     tips: [
-      { jenis: 'awas', judul: 'Bayar tepat waktu', isi: 'Bayar paling lambat tanggal 15 bulan berikutnya. Keterlambatan dikenai denda 2%.', sumber: 'Dikonfirmasi BPJS Ketenagakerjaan KC Pamekasan, 22 Nov 2026' },
+      { jenis: 'awas', judul: 'Bayar tepat waktu', isi: 'Bayar paling lambat tanggal 15 bulan berikutnya. Keterlambatan dikenai denda 2% per bulan.', sumber: 'Dikonfirmasi BPJS Ketenagakerjaan KC Pamekasan, 22 Nov 2026' },
       { jenis: 'info', judul: 'Pastikan kode iuran sudah ditetapkan', isi: 'Untuk memastikan pembayaran iuran lancar, mohon dipastikan kode iuran telah ditetapkan melalui EPS atau telah difinalisasi melalui SIPP. Kode iuran ini berlaku untuk perusahaan (Penerima Upah) dan sama persis dengan kode di SIPP.' },
       { jenis: 'trik', judul: 'Bayar beberapa bulan sekaligus', isi: 'Finalisasi semua bulan yang mau dibayar lebih dulu. Total tagihan menjumlahkan semua bulan itu, jadi cukup bayar sekali.' }
     ],

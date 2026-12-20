@@ -4,8 +4,8 @@
    program: jkk, jkm, jht, jp, jkp, bpu, pmi, jakon, pu
    ===================================================================== */
 window.PERATURAN = {
-  version: '1.1.0',
-  diperiksa: '2026-09-25',   // Perpres 109/2013 ditambahkan dan tautannya dicek 27 Sep 2026
+  version: '1.2.0',
+  diperiksa: '2026-12-20',   // V7.4: PMI kini Permen P2MI/BP2MI 9/2026; Permenaker 4/2023 dicabut (Permenaker 17/2026)
   programs: {
     pu:'Penerima Upah', bpu:'Bukan Penerima Upah', jakon:'Jasa Konstruksi', pmi:'Pekerja Migran',
     jkk:'JKK', jkm:'JKM', jht:'JHT', jp:'JP', jkp:'JKP'
@@ -59,9 +59,13 @@ window.PERATURAN = {
       ringkas:'Perubahan tata cara penyelenggaraan, termasuk konteks kepesertaan Jasa Konstruksi.',
       program:['jkk','jkm','jht','pu','jakon'], dipakai:['pu'],
       tautan:[ {label:'PDF (JDIH Kemnaker)', url:'https://jdih.kemnaker.go.id/asset/data_puu/2025pmnaker001.pdf'} ] },
-    { id:'permenaker-4-2023', nomor:'Permenaker Nomor 4 Tahun 2023', judul:'Jaminan Sosial Pekerja Migran Indonesia',
-      ringkas:'Kepesertaan CPMI/PMI, masa perlindungan, besaran iuran JKK/JKM, pilihan iuran JHT, manfaat, dan perlindungan sebelum, selama, serta setelah bekerja.',
+    { id:'permen-p2mi-9-2026', nomor:'Permen P2MI/BP2MI Nomor 9 Tahun 2026', judul:'Jaminan Sosial Pekerja Migran Indonesia',
+      ringkas:'Berlaku sejak 28 Agustus 2026, menggantikan Permenaker 4/2023. Kepesertaan CPMI/PMI, masa pelindungan, iuran JKK/JKM (Lampiran I), pilihan iuran JHT, dan manfaat (Lampiran II).',
       program:['pmi','jkk','jkm','jht'], dipakai:['pmi'],
-      tautan:[ {label:'PDF (JDIH Kemnaker)', url:'https://jdih.kemnaker.go.id/asset/data_puu/2023pmnaker004.pdf'} ] }
+      tautan:[ {label:'PDF (JDIH Kemnaker)', url:'https://jdih.kemnaker.go.id/asset/data_puu/2026pmp2mi009.pdf'} ] },
+    { id:'permenaker-17-2026', nomor:'Permenaker Nomor 17 Tahun 2026', judul:'Pencabutan Permenaker 4/2023 tentang Jaminan Sosial PMI',
+      ringkas:'Mencabut Permenaker Nomor 4 Tahun 2023 per 17 November 2026; jaminan sosial PMI kini mengikuti Permen P2MI/BP2MI 9/2026.',
+      program:['pmi'], dipakai:[],
+      tautan:[ {label:'JDIH Kemnaker', url:'https://jdih.kemnaker.go.id/peraturan/detail/3128/peraturan-menteri-ketenagakerjaan-nomor-17-tahun-2026'} ] }
   ]
 };

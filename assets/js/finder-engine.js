@@ -128,7 +128,27 @@ function createFinderEngine(DB){
   const GENERIC_TOK=new Set(); for(const g of GENERIC) for(const p of g.phrases) for(const t of p) GENERIC_TOK.add(t);
   const SIGNAL_TOK=new Set(); for(const sgl of Object.values(L.activity_signals||{})) for(const t of sgl){ const c=canon(t); if(c.length===1) SIGNAL_TOK.add(c[0]); }
   const GQ=(L.generic_queries||[]).map(g=>Object.assign({},g,{set:new Set(g.terms.map(t=>canon(t).join(' ')))}));
-  const GQ_TOK=new Set(); for(const g of GQ) for(const t of g.terms) for(const x of canon(t)) GQ_TOK.add(x);
+  // kueri umum: frasa persis, atau semua kata adalah istilah umum satu kata (kata di dalam frasa umum tidak dihitung sendiri)
+  const GQ_TOK=new Set(); for(const g of GQ) for(const t of g.terms){ const c=canon(t); if(c.length===1) GQ_TOK.add(c[0]); }
+  const EXACT=new Set(); for(const d of docs) for(const ph of d.phrases) if(ph.kind!=='official'&&ph.mtext) EXACT.add(ph.mtext);
+  // klaster inferensi: nama yang mudah dimengerti untuk sekumpulan alias inferensi (mis. "Jasa pendidikan")
+  const CLUSTERS=(L.inferred_clusters||[]).map(c=>({id:c.id,entry:c.entry,label:c.label,desc:c.desc||'',set:new Set((c.terms||[]).map(t=>canon(t).join(' ')))}));
+  function clusterOf(entryId,raw){ if(!raw) return null; const k=canon(raw).join(' '); const c=CLUSTERS.find(x=>x.entry===entryId&&x.set.has(k)); return c?{id:c.id,label:c.label,desc:c.desc}:null; }
+  // pekerjaan → tempat kerja yang umum
+  const OCC=(L.occupations||[]).map(o=>Object.assign({},o,{phrases:(o.terms||[]).map(canon).filter(p=>p.length)}));
+  function detectOccupation(toks){ let best=null,bl=0; for(const o of OCC) for(const p of o.phrases) if(p.length>bl&&containsSeq(toks,p)){best=o;bl=p.length;} return best; }
+  // kata yang dikenal walau bukan alias (pemicu aturan, pekerjaan, kueri umum): jangan dikoreksi ejaannya
+  const XV=new Set();
+  for(const r of RULES) for(const t of (r.triggers||[])) for(const x of canon(t)) XV.add(x);
+  for(const o of OCC) for(const p of o.phrases) for(const x of p) XV.add(x);
+  for(const g of GQ) for(const t of g.terms) for(const x of canon(t)) XV.add(x);
+  // pelengkap ketikan: "univ" → universitas (bukan dikoreksi menjadi "unit")
+  const VSORT=[...new Set([...DF.keys(),...XV])].sort();
+  function prefixes(t){
+    let lo=0,hi=VSORT.length; while(lo<hi){ const m=(lo+hi)>>1; if(VSORT[m]<t) lo=m+1; else hi=m; }
+    const out=[]; for(let i=lo;i<VSORT.length&&out.length<12;i++){ const v=VSORT[i]; if(!v.startsWith(t)) break; if(v.length>t.length&&DF.has(v)) out.push(v); }
+    return out;
+  }
 
   /* ---------- analisis query ---------- */
   function detectSignals(toks){
@@ -141,7 +161,7 @@ function createFinderEngine(DB){
     }
     return found;
   }
-  function isKnown(t){ if(DF.has(t)||SDF.has(t)) return true; for(const s of stems(t)) if(s!==t&&(DF.has(s)||SDF.has(s))) return true; return false; }
+  function isKnown(t){ if(DF.has(t)||SDF.has(t)||XV.has(t)) return true; for(const s of stems(t)) if(s!==t&&(DF.has(s)||SDF.has(s))) return true; return false; }
   function hasPhrase(toks,p){ return p.length===1?toks.some(t=>t===p[0]||stems(t).has(p[0])):containsSeq(toks,p); }
   function analyze(q){
     let toks=canon(q);
@@ -149,6 +169,7 @@ function createFinderEngine(DB){
     const corrected=[];
     toks=toks.map(t=>{
       if(STOP.has(t)||isKnown(t)||t.length<4||/\d/.test(t)) return t;
+      if(prefixes(t).length) return t; // ketikan belum selesai: dilengkapi, bukan dikoreksi
       const fz=fuzzy(t); if(!fz.length) return t;
       const lim=t.length>=8?2:1; if(fz[0].d>lim) return t;
       corrected.push({from:t,to:fz[0].tok}); return fz[0].tok;
@@ -157,11 +178,12 @@ function createFinderEngine(DB){
     const qt=mean.map((t,i)=>{
       const st=[...stems(t)].filter(s=>s!==t);
       const known=isKnown(t);
-      const fz=(!known&&t.length>=4&&!/^\d+$/.test(t))?fuzzy(t):[];
-      let w0=Math.max(idf(t),...st.map(idf),...fz.map(f=>idf(f.tok)),0);
+      const pre=(!known&&t.length>=3&&!/^\d+$/.test(t))?prefixes(t):[];
+      const fz=(!known&&!pre.length&&t.length>=4&&!/^\d+$/.test(t))?fuzzy(t):[];
+      let w0=Math.max(idf(t),...st.map(idf),...fz.map(f=>idf(f.tok)),...pre.map(idf),0);
       if(!w0) w0=0.5;
       const w=w0*(Object.prototype.hasOwnProperty.call(WEAK,t)?WEAK[t]:1);
-      return {t,stems:st,fuzzy:fz,w,known:known||fz.length>0,isLast:i===mean.length-1,generic:GENERIC_TOK.has(t),signal:SIGNAL_TOK.has(t)||[...st].some(x=>SIGNAL_TOK.has(x))};
+      return {t,stems:st,fuzzy:fz,pre:pre.length>0,w,known:known||fz.length>0,isLast:i===mean.length-1,generic:GENERIC_TOK.has(t),signal:SIGNAL_TOK.has(t)||[...st].some(x=>SIGNAL_TOK.has(x))};
     });
     const generic=new Set(GENERIC.filter(g=>g.phrases.some(p=>hasPhrase(toks,p))).map(g=>g.entry));
     return {raw:q,toks,mean,mtext:mean.join(' '),qt,signals:detectSignals(toks),corrected,generic,knownCount:qt.filter(x=>x.known).length||mean.length};
@@ -176,7 +198,7 @@ function createFinderEngine(DB){
       const g2=d.stem.get(q.t); if(g2&&g2*W.stem_factor>m){m=g2*W.stem_factor;kind=kind||'alias';}
     }
     if(m===0) for(const fz of q.fuzzy){ const g=d.tok.get(fz.tok); if(g){ const v=g*W.fuzzy_factor*(fz.d===1&&q.t.length>=6?1.25:1); if(v>m){m=v;kind=d.tokKind.get(fz.tok);} } }
-    if(m===0&&q.isLast&&q.t.length>=3&&!q.known){ for(const [tok,g] of d.tok){ if(tok.length>q.t.length&&tok.startsWith(q.t)&&g*W.prefix_factor>m){m=g*W.prefix_factor;kind=d.tokKind.get(tok);} } }
+    if(m===0&&(q.isLast||q.pre)&&q.t.length>=3&&!q.known){ for(const [tok,g] of d.tok){ if(tok.length>q.t.length&&tok.startsWith(q.t)&&g*W.prefix_factor>m){m=g*W.prefix_factor;kind=d.tokKind.get(tok);} } }
     return {m,kind};
   }
   function scoreDoc(d,A){
@@ -228,7 +250,8 @@ function createFinderEngine(DB){
       for(const ph of d.phrases){ if(ph.kind==='official')continue; let o=0; for(const t of ph.m) if(A.mean.some(q=>eqTok(q,t)))o++; if(o>bo||(o===bo&&o>0&&label&&ph.raw.length<label.length)){bo=o;label=ph.raw;} }
       if(!bo) label=null;
     }
-    return {score:Math.round(score),parts,viaInferred,label,coverage:cov,matchedTok};
+    const cluster=viaInferred?clusterOf(d.e.id,label):null;
+    return {score:Math.round(score),parts,viaInferred,label,cluster,coverage:cov,matchedTok};
   }
 
   /* ---------- keputusan ---------- */
@@ -261,15 +284,38 @@ function createFinderEngine(DB){
     const out={query:q,analysis:A,corrected:A.corrected,status:null,candidates:[],near:[],question:null,hints:[],tips:[],route:null,consensusGroup:null,generic:false};
     out.hints=HINTS.filter(h=>h.phrases.some(p=>p.length&&containsSeq(A.toks,p)));
     out.tips=TIPS.filter(t=>t.phrases.some(p=>p.length&&containsSeq(A.toks,p)));
+    const occ=detectOccupation(A.toks);
+    if(occ){
+      out.occupation={id:occ.id,label:occ.label,tempat:occ.tempat||'',entry:occ.entry||null,bpu:occ.bpu||null};
+      out.tips=out.tips.concat([{id:'pekerjaan_'+occ.id,message:occ.note||('Kelompok risiko mengikuti jenis usaha tempat '+occ.label+' bekerja, bukan jabatannya'+(occ.tempat?'. Umumnya: '+occ.tempat:'')+'.')}]);
+    }
     if(!A.mean.length){out.status='empty';return out;}
     if(!opt.skipRoute&&CROUTE.some(p=>containsSeq(A.toks,p))){out.status='route';out.route='constructionGate';return out;}
-    if(A.mean.every(t=>GQ_TOK.has(t))){
+    if(!EXACT.has(A.mtext)&&(GQ.some(x=>x.set.has(A.mtext))||A.mean.every(t=>GQ_TOK.has(t)))){
       const g=GQ.find(x=>x.set.has(A.mtext))||GQ.find(x=>A.mean.some(t=>x.set.has(t)));
       if(g){out.status='generic';out.generic={message:g.message,examples:g.examples};return out;}
     }
     let scored=[];
     for(const d of docs){ if(opt.exclude&&opt.exclude.includes(d.e.id)) continue; const r=scoreDoc(d,A); if(r&&r.score>=P.min_candidate_score) scored.push(Object.assign({e:d.e},r)); }
     scored.sort((a,b)=>b.score-a.score||b.coverage-a.coverage||a.e.group-b.e.group);
+    const trig=opt.noQuestion?null:triggeredRule(A,opt.skipRules);
+    // aturan "direct": keputusan KC — kata kunci ini langsung ke satu kategori tanpa pertanyaan (mis. bengkel motor → III-95)
+    if(trig&&trig.direct){
+      const id=((trig.options[0]||{}).prefer||[])[0], e=BYID.get(id);
+      if(e){
+        const i=scored.findIndex(x=>x.e.id===id);
+        const top=i>=0?Object.assign({},scored.splice(i,1)[0]):{e,parts:{rule:1},viaInferred:false,label:null,cluster:null,coverage:1,matchedTok:1};
+        top.score=Math.max(top.score||0,P.strong_min_score); top.rule=trig.id;
+        out.candidates=[top].concat(scored.slice(0,P.max_candidates-1)); out.near=[top]; out.status='strong'; out.directRule=trig.id;
+        if(trig.note) out.tips=out.tips.concat([{id:'aturan_'+trig.id,message:trig.note}]);
+        return out;
+      }
+    }
+    if(!scored.length&&trig){ // pemicu aturan dikenali walau belum ada alias (mis. "wartawan", "kasir")
+      const qn=ruleQuestion(trig,A,[]);
+      if(qn&&!qn.skip){out.question=qn;out.status='question';return out;}
+      if(qn&&qn.skip&&BYID.get(qn.entry)) scored.push({e:BYID.get(qn.entry),score:P.strong_min_score,parts:{rule:1},viaInferred:false,label:null,cluster:null,coverage:1,matchedTok:1});
+    }
     if(!scored.length){out.status='none';return out;}
     const topS=scored[0].score;
     scored=scored.filter(x=>x.score>=topS*P.relative_cutoff).slice(0,P.max_candidates);
@@ -277,7 +323,7 @@ function createFinderEngine(DB){
     let near=scored.filter(x=>topS-x.score<P.near_gap&&(x===scored[0]||x.matchedTok>=scored[0].matchedTok));
     // 1) aturan eksplisit (trigger)
     if(!opt.noQuestion){
-      const r=triggeredRule(A,opt.skipRules);
+      const r=trig;
       if(r){
         const qn=ruleQuestion(r,A,scored);
         if(qn&&!qn.skip){out.question=qn;out.status='question';out.near=near;return out;}
@@ -335,6 +381,7 @@ function createFinderEngine(DB){
     if(q.type==='facet'){ if(o.entries.length===1||o.group!=null) return {entry:o.entries[0],alternatives:o.entries.slice(1)}; return {pick:o.entries}; }
     return {entry:o.entry,alternatives:(o.prefer||[]).filter(x=>x!==o.entry)};
   }
+  const SBOOST=new Set((L.suggest_boost||[]).map(t=>canon(t).join(' ')));
   function suggest(q,limit){
     limit=limit||6;
     const t=canon(q).join(' '); if(t.length<2) return [];
@@ -344,13 +391,15 @@ function createFinderEngine(DB){
       let r=0;
       if(ph.text===t) r=100; else if(ph.text.startsWith(t)) r=80-Math.min(30,ph.text.length-t.length); else if(ph.text.includes(' '+t)) r=45-Math.min(20,ph.text.length-t.length);
       if(!r) continue;
-      if(ph.kind==='official') r-=12; else if(ph.kind==='inferred') r-=4;
+      if(SBOOST.has(ph.text)) r+=14; else if(ph.kind==='official') r-=12; else if(ph.kind==='inferred') r-=4;
       const key=ph.text, cur=seen.get(key);
-      if(!cur) seen.set(key,{label:ph.kind==='official'?d.e.official_name:ph.raw,r,ids:[d.e.id],kind:ph.kind});
+      if(!cur) seen.set(key,{label:ph.kind==='official'?d.e.official_name:ph.raw,r,ids:[d.e.id],kind:ph.kind,cluster:ph.kind==='inferred'?clusterOf(d.e.id,ph.raw):null});
       else{ if(!cur.ids.includes(d.e.id)) cur.ids.push(d.e.id); if(r>cur.r) cur.r=r; }
     }
-    return [...seen.values()].sort((a,b)=>b.r-a.r||a.label.length-b.label.length).slice(0,limit)
-      .map(x=>({label:x.label,ids:x.ids,entries:x.ids.map(id=>BYID.get(id)),multi:x.ids.length>1}));
+    const per=new Map();
+    return [...seen.values()].sort((a,b)=>b.r-a.r||a.label.length-b.label.length)
+      .filter(x=>{ const k=x.ids.join(',')+(x.cluster?'|'+x.cluster.id:''), n=per.get(k)||0; if(n>=2) return false; per.set(k,n+1); return true; }).slice(0,limit)
+      .map(x=>({label:x.label,ids:x.ids,entries:x.ids.map(id=>BYID.get(id)),multi:x.ids.length>1,cluster:x.cluster}));
   }
   function sectorEntries(sectorId){ return ENTRIES.filter(e=>(e.sectors||[]).includes(sectorId)); }
   function audit(){

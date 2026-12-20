@@ -214,15 +214,16 @@
     return out;
   }
   function plain(t){ return String(t || '').replace(/\[\[|\]\]/g, ''); }
-  /* Panduan SIPP V7: langkah lama digabung (SIPP.v7.gabung); nomor yang tampil memakai nomor baru */
+  /* Panduan SIPP V7.3 (mode fokus): satu langkah asli = satu kartu. SIPP.v7.gabung hanya menentukan langkah yang tampil;
+     langkah "cek hasil" (SIPP.v7.selesai) menjadi kartu Selesai. */
   function sippV7(){ return (window.SIPP && window.SIPP.v7) || { gabung:{}, selesai:{} }; }
-  function sippJumlah(t){ var g = sippV7().gabung[t.id]; return g ? g.length : t.langkah.length; }
+  function sippKartu(t){ var g = sippV7().gabung[t.id]; return g ? [].concat.apply([], g.map(function(x){ return x.filter(function(y){ return typeof y === 'number'; }); })) : t.langkah.map(function(_, i){ return i + 1; }); }
+  function sippJumlah(t){ return sippKartu(t).length; }
   function sippNomor(t, n){
-    var v = sippV7(), g = v.gabung[t.id];
-    if(!g) return n;
+    var v = sippV7(), k = sippKartu(t);
     if(v.selesai && v.selesai[t.id] === n) return 'selesai';
-    for(var i = 0; i < g.length; i++) if(g[i].indexOf(n) > -1) return i + 1;
-    return g.length;
+    var i = k.indexOf(n);
+    return i > -1 ? i + 1 : k.length;
   }
   function sippItem(x, score, exact){
     var t = x.t, P = function(h){ return { page:'sipp', hash:h }; };
@@ -287,7 +288,7 @@
       return { type:'hitung', card:true, kat:'Hitung iuran · Penerima Upah', judul:'Perkiraan iuran: ' + u.text, icon:'calculator', score:400,
         href:SH.url('pu', qp), desc:'',
         teks:e.official_name + ' · kelompok risiko ' + ROMAN[e.group] + ' · JKK ' + String(e.jkk_percent).replace('.', ',') + (ang.tk ? ' · ' + ang.tk + ' pekerja' : '') + (upah ? ' · upah ' + rp(upah) + ' sebulan' : '') + '.' +
-          catHarian + (u.viaInferred ? ' Kategori terdekat, perlu konfirmasi petugas.' : '') + ' Skala usaha dipilih di simulasi.',
+          catHarian + (u.viaInferred ? ' Kategori terdekat, perlu dipastikan petugas KC.' : '') + ' Skala usaha dipilih di simulasi.',
         tombol:[ { label:'Lihat perkiraan iuran', page:'pu', query:qp }, { label:'Ganti jenis usaha', page:'pu', query:{ q:u.text } } ] };
     }
     return null;
@@ -371,21 +372,29 @@
       if(k === 0){ seg.bpu = h.s >= 95 ? 1 : 0.7; segScore.bpu = h.s; out.job = h.x.j; out.jobScore = h.s; }
     });
 
-    if(res && res.status === 'route'){
+    if(res && res.status === 'generic' && res.generic){
+      out.items.push({ type:'pu', kat:'Jenis usaha · Penerima Upah', judul:'Sebutkan jenis usahanya', entity:true, icon:'building',
+        desc:res.generic.message.replace(/\s*Contohnya:?$/, '') + ' Contoh: ' + res.generic.examples.slice(0, 4).join(', ') + '.', score:50, href:SH.url('pu', {q:res.text}) });
+    } else if(res && res.status === 'route'){
       out.items.push({ type:'pu', kat:'Jasa Konstruksi', judul:'Proyek jasa konstruksi', entity:true, icon:'helmet',
         desc:'Bedakan pekerja proyek dan karyawan tetap, lalu hitung iurannya.', score:90, href:SH.url('pu', {view:'konstruksi'}) });
       seg.jakon = 1; segScore.jakon = 90;
-    } else if(res && ['strong','consensus','weak','question'].indexOf(res.status) >= 0 && res.candidates.length){
-      var top = res.candidates[0], e = top.e, pu;
+    } else if(res && ['strong','consensus','weak','question'].indexOf(res.status) >= 0 && (res.candidates.length || res.question)){
+      var top = res.candidates[0] || {}, e = top.e, pu;
       var fix = (res.corrected || []).length ? ' Ejaan disesuaikan: ' + res.corrected.map(function(c){ return c.from + ' → ' + c.to; }).join(', ') + '.' : '';
       var base = { type:'pu', kat:'Jenis usaha · Penerima Upah', href:SH.url('pu', {q:res.text}), entity:true, status:res.status, icon:'building' };
+      var kerja = /^occupation_/.test((res.question || {}).rule || '');
       if(res.status === 'question'){
-        pu = Object.assign(base, { judul:'“' + res.text + '” — pilih kegiatan usahanya', desc:res.question.title + ' Jawab satu pertanyaan untuk menentukan kelompok risiko.' + fix, score:74 });
+        pu = Object.assign(base, { judul:'“' + res.text + '” — ' + (kerja ? 'pilih tempat kerjanya' : 'pilih kegiatan usahanya'),
+          desc:res.question.title + (kerja ? ' Kelompok risiko mengikuti jenis usaha tempat bekerja.' : ' Jawab satu pertanyaan untuk menentukan kelompok risiko.') + fix, score:74 });
       } else {
         var sameAll = res.candidates.length > 1 && res.candidates.every(function(c){ return c.e.group === e.group; });
-        pu = Object.assign(base, { judul:e.official_name,
-          desc:(top.label ? 'Dikenali dari “' + top.label + '”. ' : '') + 'Kelompok risiko ' + ROMAN[e.group] + ' · JKK ' + String(e.jkk_percent).replace('.', ',') +
-               (top.viaInferred ? ' · kategori terdekat, perlu konfirmasi' : '') + (sameAll ? ' · kandidat lain bertarif sama' : '') + '.' + fix,
+        var kl = top.cluster;   // klaster inferensi, mis. "Jasa pendidikan" → kategori terdekat di Lampiran I
+        pu = Object.assign(base, { judul:kl ? kl.label : e.official_name,
+          desc:(top.label ? 'Dikenali dari “' + top.label + '”. ' : '') +
+               'Kelompok risiko ' + ROMAN[e.group] + ' · JKK ' + String(e.jkk_percent).replace('.', ',') +
+               (top.viaInferred ? ' · perlu konfirmasi' : '') + (sameAll ? ' · kandidat lain bertarif sama' : '') + '.' +
+               (kl ? ' Kategori Lampiran I terdekat: ' + (e.official_name.length > 44 ? e.official_name.slice(0, 42).replace(/\s+\S*$/, '') + '…' : e.official_name + '.') : '') + fix,
           score: res.status === 'strong' ? 88 : res.status === 'consensus' ? 82 : 52 });
       }
       var bpuFirst = !!(hint.bpu && jobHits.length);   // kueri bernuansa pekerja mandiri: PU jadi alternatif
@@ -402,6 +411,16 @@
         else if(!bpuFirst && !mixedWeak) out.usahaRagu = { text:res.text };
         if(!bpuFirst && !mixedWeak){ seg.pu = { strong:0.9, consensus:0.8, question:0.6, weak:0.4 }[res.status]; segScore.pu = pu.score; }
       }
+    }
+
+    // 3b) pekerjaan yang juga bisa dijalani mandiri (mis. guru → guru les privat): tawarkan simulasi BPU sebagai alternatif
+    var occ = res && res.occupation;
+    if(occ && occ.bpu && !jobHits.some(function(h){ return h.x.j.id === occ.bpu; })){
+      var bj = JOBS.filter(function(x){ return x.j.id === occ.bpu; })[0];
+      var puTop = out.items.filter(function(i){ return i.type === 'pu'; })[0];
+      if(bj) out.items.push({ type:'bpu', kat:'Pekerja mandiri (BPU)', judul:bj.j.label, entity:true, icon:'user',
+        desc:'Bila bekerja sendiri tanpa pemberi kerja. Simulasi iuran BPU dengan pekerjaan ini sudah terpilih.',
+        score:puTop ? puTop.score - 8 : 56, href:SH.url('bpu', {pekerjaan:bj.j.id}) });
     }
 
     // 4) arahan segmen sebagai hasil bila belum terwakili

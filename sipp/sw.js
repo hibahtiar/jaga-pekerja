@@ -2,12 +2,13 @@
    Halaman & kode: ambil versi terbaru dulu, kalau sinyal putus pakai simpanan.
    Gambar: pakai simpanan dulu (cepat), unduh hanya sekali.
    Naikkan VERSI setiap kali ada perubahan besar agar simpanan lama dibersihkan. */
-var VERSI = 'sipp-v4';
+var VERSI = 'sipp-v6';
 var INTI = [
   './', 'index.html',
   'assets/sipp.css', 'assets/sipp-app.js',
   'data/sipp-data.js', 'data/sipp-foto.js',
   'assets/img/logo-mark.png', 'assets/img/favicon-32.png', 'assets/img/penyusun.webp',
+  'assets/img/fokus/tangan.webp', 'assets/img/fokus/ilus-selesai.webp',
   '../assets/css/jp-tokens.css', '../assets/fonts/inter-latin-var.woff2',
   '../assets/fonts/plus-jakarta-sans-600.woff2', '../assets/fonts/plus-jakarta-sans-700.woff2', '../assets/fonts/plus-jakarta-sans-800.woff2'
 ];

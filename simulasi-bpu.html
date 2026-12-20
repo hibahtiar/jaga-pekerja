@@ -632,8 +632,10 @@ function buildModel(){
   if(last.withJht)prog.push({kode:'JHT',nama:'Jaminan Hari Tua',ket:isBpuEmployerOccupation()?'2% dari dasar penghasilan · wajib untuk pemilik usaha':'2% dari dasar penghasilan · tabungan hari tua',nilai:last.jht,unit,total:n>1?last.jht*n:null,totalLabel:tl});
   const masukan=[['Pekerjaan',last.occupation],['Bidang pekerjaan',last.occupationGroup],['Penghasilan sebulan',rupiah(last.income)+' / bulan'],['Rentang pada tabel resmi',formatRange(last.tier)],['Dasar penghasilan resmi',rupiah(last.tier.base)],['Jumlah peserta',n>1?`${n} orang (kondisi sama)`:'1 orang'],['Program',last.withJht?'JKK, JKM, JHT':'JKK, JKM']];
   if(last.govPaid)masukan.push(['Iuran dibayar APBN/APBD','Ya']);
-  const catatan=['Iuran dihitung dari dasar penghasilan resmi untuk rentang penghasilan Anda, bukan dari angka penghasilan persis.'];
+  const catatan=['Iuran dihitung dari dasar penghasilan resmi untuk rentang penghasilan Anda, bukan dari angka penghasilan persis.',
+    'Manfaat JKM bagi peserta BPU berlaku setelah iuran dibayar 3 bulan berturut-turut.'];
   if(!last.withJht)catatan.push('JHT belum dipilih. Bila ditambahkan, iurannya 2% dari dasar penghasilan dan menjadi tabungan hari tua.');
+  const catatanPdf=[catatan[0],catatan[1],'Iuran dibayar paling lambat tanggal 15 bulan berjalan. Tunggakan lebih dari 3 bulan berturut-turut membuat manfaat JKK dan JKM tidak dapat dibayarkan.'];
   const dasar=['Permenaker Nomor 5 Tahun 2021 (Pasal 31–32) — cakupan peserta BPU','PP Nomor 44 Tahun 2015 Lampiran II — tabel dasar penghasilan dan iuran JKK BPU','PP Nomor 46 Tahun 2015 jo. PP Nomor 60 Tahun 2015 — iuran JHT 2%'];
   if(p)dasar.push(`${p.regulation} — ${p.title}`);
   const u=location.href.split(/[?#]/)[0]+(selectedJobId?'?pekerjaan='+encodeURIComponent(selectedJobId):'');
@@ -649,7 +651,14 @@ function buildModel(){
     masukan,program:prog,
     programTotal:{label:n>1?`Total ${n} peserta`:'Total per peserta',nilai:per*n,unit:'per bulan'},
     catatan,dasar,tautan:u,ubah:backToForm,
-    extraHtml:last.withJht?jhtProjectionHtml():''
+    extraHtml:last.withJht?jhtProjectionHtml():'',
+    /* PDF & cetak */
+    judulPdf:'Bukan Penerima Upah',labelPdf:n>1?`Total iuran per bulan · ${n} peserta`:'Iuran per bulan',
+    konteks:`${last.occupation} · penghasilan ${rupiah(last.income)} · dasar penghasilan resmi ${rupiah(last.tier.base)}`+(n>1?` · ${n} peserta`:''),
+    fakta:[['Dibayar oleh',last.govPaid?'APBN/APBD':'Peserta sendiri'],p?['Hemat per peserta',`${rupiah(normalPer-per)} / bulan`]:['Per peserta',`${rupiah(per)} / bulan`],['Jatuh tempo','Tanggal 15 bulan berjalan']],
+    langkah:[['Daftar sebagai peserta BPU','Lewat kanal resmi BPJS Ketenagakerjaan atau aplikasi JMO.'],['Bayar iuran tiap bulan','Paling lambat tanggal 15 bulan berjalan; bisa sekaligus 2, 3, 6, atau 12 bulan.'],['Jaga iuran tetap rutin','Manfaat JKM berlaku setelah iuran dibayar 3 bulan berturut-turut.']],
+    catatanPdf,
+    dasarSingkat:'PP 44/2015 Lampiran II (JKK, JKM BPU) · PP 46/2015 (JHT) · Permenaker 5/2021 jo. 1/2025'+(p?` · ${p.regulation}`:'')
   };
 }
 

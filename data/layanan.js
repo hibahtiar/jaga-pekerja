@@ -223,8 +223,8 @@ window.LAYANAN_INDEX = {
       kata:['pp 6 2025','pp 37 2021','peraturan jkp','aturan jkp','dasar hukum jkp'] },
     { id:'per-bpu', kat:'Dasar hukum', judul:'Aturan BPU & penyesuaian iuran', desc:'Termasuk PP 50/2025 tentang penyesuaian iuran BPU.', page:'program', query:{program:'bpu'}, hash:'dasar-hukum', ikon:'scale',
       kata:['pp 50','pp 50 2025','aturan bpu','peraturan bpu','dasar hukum bpu','permenaker 5 2021'] },
-    { id:'per-pmi', kat:'Dasar hukum', judul:'Aturan jaminan sosial PMI', desc:'Permenaker 4/2023.', page:'program', query:{program:'pmi'}, hash:'dasar-hukum', ikon:'scale',
-      kata:['permenaker 4 2023','aturan pmi','peraturan pmi','dasar hukum pmi'] },
+    { id:'per-pmi', kat:'Dasar hukum', judul:'Aturan jaminan sosial PMI', desc:'Permen P2MI/BP2MI 9/2026 (pengganti Permenaker 4/2023).', page:'program', query:{program:'pmi'}, hash:'dasar-hukum', ikon:'scale',
+      kata:['permen p2mi 9 2026','p2mi','bp2mi','permenaker 4 2023','aturan pmi','peraturan pmi','dasar hukum pmi'] },
     { id:'per-jakon', kat:'Dasar hukum', judul:'Aturan Jasa Konstruksi', desc:'Permenaker 5/2021 dan perubahannya (Permenaker 1/2025).', page:'program', query:{program:'jakon'}, hash:'dasar-hukum', ikon:'scale',
       kata:['permenaker 1 2025','aturan jakon','peraturan jakon','aturan jasa konstruksi','peraturan jasa konstruksi'] },
 

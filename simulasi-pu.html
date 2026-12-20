@@ -72,6 +72,11 @@
 .gchip.g4{background:#FDEEDC;color:#8A4B08;border-color:#F3D2AC}
 .gchip.g5{background:#FBE6E3;color:#9B2C1F;border-color:#F1C4BD}
 .bname{font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+.bcluster{display:flex;flex-direction:column;gap:2px;margin:0 0 4px;line-height:1.35}
+.bcluster b{font-family:var(--font-heading);font-size:21px;font-weight:700;letter-spacing:-.01em}
+.bcluster small{color:var(--muted);font-size:13.5px}
+.bcluster span{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+.bname.sub{font-size:15px;font-weight:500;color:var(--ink-2,inherit)}
 .bex{font-size:13.5px;color:var(--muted);line-height:1.5}
 .bmatch{font-size:13px;margin-top:8px}
 .binfer{margin-top:10px;font-size:13px;line-height:1.5;background:var(--warnbg);border:1px solid var(--warnline);color:var(--ink);border-radius:10px;padding:9px 11px}
@@ -538,10 +543,11 @@ function entryCard(e,o){
   const ex=examplesOf(e,4);
   return `<article class="card bcard${o.main?' main':''}">
     <div class="bcard-top"><span class="badge${o.main?'':' alt'}">${esc(o.badge||(o.main?'Kandidat utama':'Alternatif'))}</span>${groupChip(e)}</div>
-    <h3 class="bname">${esc(e.official_name)}</h3>
-    ${ex.length?`<div class="bex">Contoh: ${ex.map(esc).join(', ')}</div>`:''}
+    ${o.cluster?`<div class="bcluster"><b>${esc(o.cluster.label)}</b>${o.cluster.desc?`<small>${esc(o.cluster.desc)}</small>`:''}<span>Kategori terdekat · perlu dipastikan petugas KC</span></div>`:''}
+    <h3 class="bname${o.cluster?' sub':''}">${esc(e.official_name)}</h3>
+    ${ex.length&&!o.cluster?`<div class="bex">Contoh: ${ex.map(esc).join(', ')}</div>`:''}
     ${o.label?`<div class="bmatch">Dikenali dari kata: <b>${esc(o.label)}</b></div>`:''}
-    ${o.viaInferred?`<div class="binfer">Jenis usaha ini tidak disebut langsung di Lampiran I, jadi yang ditampilkan adalah kategori terdekat. Minta petugas mengonfirmasi saat mendaftar.</div>`:(e.needs_confirmation?`<div class="binfer soft">Kategori ini perlu dikonfirmasi sesuai kegiatan utama usaha.</div>`:'')}
+    ${o.viaInferred?`<div class="binfer">Jenis usaha ini tidak disebut langsung di Lampiran I, jadi yang ditampilkan adalah kategori terdekat. <b>Perlu dipastikan petugas KC</b> saat pendaftaran.</div>`:(e.needs_confirmation?`<div class="binfer soft">Kategori ini perlu dikonfirmasi sesuai kegiatan utama usaha.</div>`:'')}
     ${o.debug?`<div class="kdebug">${esc(o.debug)}</div>`:''}
     <button type="button" class="${o.main?'primary':'secondary'} full" data-sim="${e.id}">Hitung iuran →</button>
   </article>`;
@@ -564,6 +570,8 @@ function hintsHtml(res){
     h+=`<div class="hint"><strong>${esc(x.title)}</strong><span>${esc(x.message)}</span>${cta}</div>`;
   }
   for(const t of (res.tips||[])) h+=`<div class="tip"><strong>Tips:</strong> ${esc(t.message)}</div>`;
+  const oc=res.occupation;
+  if(oc&&oc.bpu&&window.SH&&SH.url) h+=`<div class="hint"><strong>Bekerja sendiri tanpa pemberi kerja?</strong><span>Iurannya dihitung sebagai Pekerja Mandiri (BPU), bukan Penerima Upah.</span><a class="hint-cta" href="${esc(SH.url('bpu',{pekerjaan:oc.bpu}))}">Simulasi BPU →</a></div>`;
   return h;
 }
 function answerHtml(res){
@@ -573,9 +581,9 @@ function answerHtml(res){
   if(res.status==='strong') h+=`<div class="res-head ok"><strong>Kecocokan kuat</strong><span>Pastikan kategori ini sesuai kegiatan utama usaha Anda.${allSame?` Kategori lain di bawah juga ${gTxt}, jadi tarif simulasi sama.`:''}</span></div>`;
   else if(res.status==='consensus'||allSame) h+=`<div class="res-head ok"><strong>Tarif JKK sama untuk semua kandidat</strong><span>Beberapa kategori cocok, tetapi semuanya berada di ${gTxt}. Hasil simulasi tidak berubah, apa pun kategori yang dipilih.</span></div>`;
   else h+=`<div class="res-head warn"><strong>Perlu konfirmasi</strong><span>Kecocokan belum kuat. Pilih kategori yang paling sesuai, atau jelajahi daftar bidang usaha di bawah.</span></div>`;
-  h+=entryCard(top.e,{main:true,label:top.label,viaInferred:top.viaInferred,debug:dbg(top)});
+  h+=entryCard(top.e,{main:true,label:top.label,cluster:top.cluster,viaInferred:top.viaInferred,debug:dbg(top)});
   const rest=c.slice(1);
-  if(rest.length) h+=`<details class="alt-box"${res.status==='weak'?' open':''}><summary>Kategori lain yang mungkin (${rest.length})</summary>${rest.map(x=>entryCard(x.e,{label:x.label,viaInferred:x.viaInferred,debug:dbg(x)})).join('')}</details>`;
+  if(rest.length) h+=`<details class="alt-box"${res.status==='weak'?' open':''}><summary>Kategori lain yang mungkin (${rest.length})</summary>${rest.map(x=>entryCard(x.e,{label:x.label,cluster:x.cluster,viaInferred:x.viaInferred,debug:dbg(x)})).join('')}</details>`;
   return h;
 }
 function questionHtml(res){
@@ -589,7 +597,7 @@ function questionHtml(res){
   if(q.note) h+=`<div class="note q-note">${esc(q.note)}</div>`;
   if(KURATOR) h+=`<div class="kdebug">aturan: ${esc(q.rule)}</div>`;
   h+=`</div>`;
-  if(res.candidates.length) h+=`<details class="alt-box"><summary>Lewati pertanyaan, lihat semua kandidat (${res.candidates.length})</summary>${res.candidates.map(x=>entryCard(x.e,{label:x.label,viaInferred:x.viaInferred,debug:dbg(x)})).join('')}</details>`;
+  if(res.candidates.length) h+=`<details class="alt-box"><summary>Lewati pertanyaan, lihat semua kandidat (${res.candidates.length})</summary>${res.candidates.map(x=>entryCard(x.e,{label:x.label,cluster:x.cluster,viaInferred:x.viaInferred,debug:dbg(x)})).join('')}</details>`;
   return h;
 }
 function noneHtml(res){
@@ -621,7 +629,7 @@ function renderSelected(id,o){
   let h='';
   if(o.backToQuestion) h+=`<button type="button" class="linkbtn" data-back-q="1">← Ubah jawaban</button>`;
   h+=`<div class="res-head ok"><strong>Kategori terpilih</strong><span>${esc(o.why||'')}</span></div>`;
-  h+=entryCard(e,{main:true,badge:'Kategori terpilih',label:cand&&cand.label,viaInferred:cand&&cand.viaInferred,debug:dbg(cand)});
+  h+=entryCard(e,{main:true,badge:'Kategori terpilih',label:cand&&cand.label,cluster:cand&&cand.cluster,viaInferred:cand&&cand.viaInferred,debug:dbg(cand)});
   const alts=(o.alts||[]).map(x=>eng.byId(x)).filter(Boolean);
   if(alts.length) h+=`<details class="alt-box"><summary>Alternatif dalam pilihan ini (${alts.length})</summary>${alts.map(a=>entryCard(a,{})).join('')}</details>`;
   h+=legalHtml();
@@ -641,8 +649,18 @@ function chooseOption(index){
     renderResults(eng.search(lastQuery,{exclude:['G5-005'],skipRoute:true,skipRules:['construction_special_route','developer_property_vs_construction']}));
     return;
   }
+  if(r.action==='ketik_usaha'){renderTypeBusiness();return;}
   if(r.pick){renderPick(r.pick);return;}
   renderSelected(r.entry,{why:'Berdasarkan jawaban Anda.',alts:r.alternatives,backToQuestion:true});
+}
+function renderTypeBusiness(){
+  const ex=['toko bangunan','pabrik rokok','rumah makan','bengkel motor','klinik','sekolah'];
+  $('finderResults').innerHTML=`<button type="button" class="linkbtn" data-back-q="1">← Ubah jawaban</button>
+    <div class="card"><div class="title">Ketik jenis usaha tempat bekerja</div>
+    <p class="note">Kelompok risiko mengikuti kegiatan usaha pemberi kerja, bukan jabatan karyawannya. Contohnya:</p>
+    <div class="chips">${ex.map(x=>`<button type="button" class="chip" data-demo="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+  const q=$('q'); if(q){q.value='';q.placeholder='Contoh: pabrik roti';try{q.focus({preventScroll:true});}catch(e){q.focus();}}
+  scrollToResults();
 }
 function scrollToResults(){
   const el=$('finderResults');if(!el) return;
@@ -670,7 +688,7 @@ function showSuggestions(){
   const q=$('q').value,list=eng.suggest(q,6),box=$('suggestions');
   sugItems=list;sugIdx=-1;
   if(!list.length){hideSug();return;}
-  box.innerHTML=list.map((x,i)=>`<button type="button" role="option" id="sug${i}" class="suggestitem" data-sug="${i}">${hl(x.label,q)}<span class="suggestsub">${x.multi?`${x.entries.length} kategori — akan ditanyakan setelah mencari`:esc(shortName(x.entries[0].official_name))}</span></button>`).join('');
+  box.innerHTML=list.map((x,i)=>`<button type="button" role="option" id="sug${i}" class="suggestitem" data-sug="${i}">${hl(x.label,q)}<span class="suggestsub">${x.multi?`${x.entries.length} kategori — akan ditanyakan setelah mencari`:x.cluster?`${esc(x.cluster.label)} · Kelompok ${ROMAN[x.entries[0].group]}`:esc(shortName(x.entries[0].official_name))}</span></button>`).join('');
   box.style.display='block';$('q').setAttribute('aria-expanded','true');
 }
 function hideSug(){const b=$('suggestions');b.style.display='none';b.innerHTML='';$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant');sugIdx=-1;}
@@ -839,7 +857,7 @@ function startSimulator(id){
   if(!selectedBusiness)return;
   document.getElementById('risk').value=String(selectedBusiness.group);
   const cand=((lastRes&&lastRes.candidates)||[]).find(x=>x.e.id===id);
-  const note=(cand&&cand.viaInferred)?'<div class="banner-note">Kategori terdekat — konfirmasikan ke petugas saat mendaftar.</div>':'';
+  const note=(cand&&cand.viaInferred)?'<div class="banner-note">Kategori terdekat · perlu dipastikan petugas KC saat pendaftaran.</div>':'';
   const g=selectedBusiness.group,bars=[1,2,3,4,5].map(i=>`<i class="${i<=g?'on g'+g:''}"></i>`).join('');
   document.getElementById('businessBanner').innerHTML=`<span class="ic">${SH.icon('building')}</span>`+
     `<div><small>Jenis usaha terpilih</small><strong>${esc(selectedBusiness.official_name)}</strong>`+
@@ -1023,7 +1041,14 @@ function calculateJakon(){
       baris:detail.map(d=>[`${d.label} · ${pctID(d.jkkRate)} / ${pctID(d.jkmRate)}`,d.base,d.jkk,d.jkm])}:null,
     catatan:[disclaimer,'Kuitansi iuran proyek dicek dan dicetak di E‑Jakon resmi. Website ini tidak membuat atau menyimpan kuitansi.'],
     dasar:['Permenaker Nomor 5 Tahun 2021 jo. Permenaker Nomor 1 Tahun 2025 — kepesertaan Jasa Konstruksi dan dasar iuran JKK & JKM proyek','PP Nomor 44 Tahun 2015 sebagaimana diubah dengan PP Nomor 82 Tahun 2019 dan PP Nomor 49 Tahun 2023 — penyelenggaraan JKK & JKM'],
-    tautan:location.href.split(/[?#]/)[0]+'?view=jakon',ubah:()=>showView('jakon')
+    tautan:location.href.split(/[?#]/)[0]+'?view=jakon',ubah:()=>showView('jakon'),
+    /* PDF & cetak */
+    namaBoleh:true,judulPdf:'Jasa Konstruksi',labelPdf:contract?'Total iuran JKK + JKM untuk proyek ini':'Total iuran JKK + JKM per bulan',satuanTotal:contract?'untuk proyek ini':'per bulan',
+    konteks:contract?`Nilai proyek ${rupiah(gross)} termasuk PPN · dasar hitung ${rupiah(value)} sebelum PPN 11% · tarif progresif per lapisan nilai`:`Total upah pekerja proyek ${rupiah(wage)} sebulan · JKK 1,74% · JKM 0,30%`,
+    fakta:[['Dibayar oleh','Penyedia jasa konstruksi'],contract?['Dasar hitung','Nilai proyek sebelum PPN']:['Dasar hitung','Total upah sebulan'],['Kuitansi','Dicetak di E‑Jakon resmi']],
+    langkah:[['Daftarkan proyek di E‑Jakon','Kanal resmi untuk proyek Jasa Konstruksi.'],['Bayar iuran proyek','Sesuai tagihan yang terbit di E‑Jakon.'],['Cek dan cetak kuitansi','Di E‑Jakon setelah iuran dibayar. Website ini tidak membuat kuitansi.']],
+    catatanPdf:[contract?'Nilai yang dimasukkan termasuk PPN 11%, seperti tampilan E‑Jakon. PPN dikeluarkan dulu, lalu iuran dihitung progresif per lapisan nilai.':'JKK 1,74% dan JKM 0,30% dari total upah pekerja proyek sebulan.'],
+    dasarSingkat:'Permenaker 5/2021 jo. Permenaker 1/2025 (Jasa Konstruksi) · PP 44/2015 jo. PP 82/2019 (JKK, JKM)'
   };
   SHR.render(document.getElementById('rsJakon'),model);
   showView('jakonResult');
@@ -1189,23 +1214,35 @@ function puLive(){
 const NAMA_PROG={JKK:'Jaminan Kecelakaan Kerja',JKM:'Jaminan Kematian',JHT:'Jaminan Hari Tua',JP:'Jaminan Pensiun'};
 const NAMA_SKALA={micro:'Mikro',small:'Kecil',mediumlarge:'Menengah / Besar'};
 const DASAR_PU=['PP Nomor 44 Tahun 2015 sebagaimana diubah terakhir dengan PP Nomor 49 Tahun 2023 — JKK & JKM','PP Nomor 82 Tahun 2019 Lampiran I — kelompok tingkat risiko lingkungan kerja','PP Nomor 46 Tahun 2015 jo. PP Nomor 60 Tahun 2015 — JHT','PP Nomor 45 Tahun 2015 — JP','PP Nomor 6 Tahun 2025 — JKP','Perpres Nomor 109 Tahun 2013 Pasal 6 dan PP Nomor 7 Tahun 2021 — program wajib menurut skala usaha'];
-/* tabel perbandingan skala usaha (program wajib) untuk hasil, cetak, dan PDF */
+/* teks PDF & cetak PU (V7.4) */
+const LANGKAH_PU=[['Daftarkan usaha','Lewat kanal resmi BPJS Ketenagakerjaan, atau minta dibantu petugas KC.'],['Daftarkan karyawan di SIPP','Kelompok risiko dan upah yang dilaporkan dipastikan petugas.'],['Bayar iuran tiap bulan','Paling lambat tanggal 15 bulan berikutnya. Terlambat kena denda 2% per bulan.']];
+const DASAR_PU_SINGKAT='PP 44/2015 jo. PP 82/2019 (JKK, JKM) · PP 46/2015 (JHT) · PP 45/2015 (JP) · Perpres 109/2013 (program menurut skala usaha)';
+const CATATAN_PETUGAS='Kelompok risiko, skala usaha, dan upah yang dilaporkan dipastikan petugas KC saat pendaftaran.';
+function riskText(c){return `Kelompok risiko ${ROMAN[c.riskGroup]} (JKK ${(c.risk.rate*100).toFixed(2).replace('.',',')}%)`;}
+function puBanner(e){
+  return selectedViaInferred
+    ?{nada:'warn',judul:'Kategori terdekat · perlu dipastikan petugas KC',teks:'Jenis usaha ini tidak disebut langsung di Lampiran I PP 82/2019. Petugas KC memastikan kelompok risikonya saat pendaftaran.'}
+    :(e&&e.needs_confirmation?{nada:'info',judul:'Kelompok risiko perlu dipastikan petugas KC',teks:'Kategori ini bergantung pada kegiatan utama usaha. Petugas memastikannya saat pendaftaran.'}:null);
+}
+function payBoxes(emp,wrk,n,empPer,wrkPer){
+  return [{label:'Dibayar perusahaan',nilai:emp,ket:n>1&&empPer!=null?`${rupiah(empPer)} per pekerja`:''},
+    {label:'Dipotong dari upah pekerja',nilai:wrk,ket:wrk>0?(n>1&&wrkPer!=null?`${rupiah(wrkPer)} per pekerja`:''):'Tidak ada potongan upah'}];
+}
+/* tabel perbandingan skala usaha (program wajib) untuk hasil di layar */
 function scaleTable(current){
   const t=scaleTotals();if(!t)return null;
   const sel=scaleVal();
-  const fmtDiff=d=>Math.abs(d)<0.5?'—':(d>0?'+':'−')+rupiah(Math.abs(d));
-  return {judul:'Bandingkan skala usaha (program wajib)',kolom:['Skala usaha · program','Total per bulan','Selisih'],buka:true,
-    baris:t.map(x=>[x.label+' · '+x.prog+(x.id===sel?' (pilihan Anda)':''),x.total,fmtDiff(x.total-current)])};
+  return {judul:'Bandingkan skala usaha (program wajib)',kolom:['Skala usaha · program','Total per bulan'],pdf:false,
+    baris:t.map(x=>[x.label+' · '+x.prog+(x.id===sel?' (pilihan Anda)':''),x.total])};
 }
 function buildPuRowsModel(){
   const c=lastCalc,e=selectedBusiness,unit=`per bulan · ${c.n} pekerja`;
   const catatan=[];
   if(c.overJp)catatan.push(`Ada upah di atas batas dasar iuran JP. Untuk baris itu, iuran JP dihitung dari batas upah ${rupiah(CONFIG.jpCeiling)} (parameter 2026).`);
-  catatan.push('JKP tidak menambah tagihan perusahaan atau pekerja; iurannya dari Pemerintah dan rekomposisi iuran JKK.');
+  catatan.push(CATATAN_PETUGAS);
+  catatan.push('JKP tidak menambah iuran perusahaan maupun pekerja.');
   catatan.push(`Parameter: tarif JKK menurut kelompok risiko PP 82/2019, batas upah JP ${rupiah(CONFIG.jpCeiling)} (2026).`);
-  const banner=selectedViaInferred
-    ?{nada:'warn',judul:'Kategori usaha terdekat',teks:'Jenis usaha ini tidak disebut langsung di Lampiran I PP 82/2019. Minta petugas mengonfirmasi kelompok risikonya saat mendaftar.'}
-    :(e&&e.needs_confirmation?{nada:'info',judul:'Kelompok risiko perlu dikonfirmasi',teks:'Kategori ini bergantung pada kegiatan utama usaha. Petugas akan memastikannya saat pendaftaran.'}:null);
+  const banner=puBanner(e);
   const baris=c.rows.map(x=>`${x.n} × ${rupiah(x.upah)}`).join(' · ');
   return {
     kode:'PU',segmen:'Penerima Upah (PU)',berkas:'simulasi-iuran-pu',
@@ -1222,7 +1259,12 @@ function buildPuRowsModel(){
       baris:c.rows.map(x=>[`${rupiah(x.upah)} × ${x.n}`,x.c.employerPerPerson+x.c.workerPerPerson,(x.c.employerPerPerson+x.c.workerPerPerson)*x.n])},scaleTable(c.total)].filter(Boolean),
     catatan,dasar:DASAR_PU,
     tautan:location.href.split(/[?#]/)[0]+'?'+(e?'id='+encodeURIComponent(e.id)+'&':'')+'baris='+c.rows.map(x=>x.upah+'x'+x.n).join(','),
-    ubah:goBackToSimulator
+    ubah:goBackToSimulator,
+    /* PDF & cetak */
+    namaBoleh:true,judulPdf:'Penerima Upah',labelPdf:'Total iuran per bulan',
+    konteks:`${e?e.official_name:'Jenis usaha belum dipilih'} · ${riskText(c)} · ${c.n} pekerja dalam ${c.rows.length} kelompok upah · skala ${(NAMA_SKALA[scaleVal()]||'-').toLowerCase()}`,
+    pembayar:payBoxes(c.employer,c.worker,c.n,null,null),
+    langkah:LANGKAH_PU,catatanPdf:catatan.slice(0,-1),dasarSingkat:DASAR_PU_SINGKAT
   };
 }
 function buildPuModel(){
@@ -1239,11 +1281,10 @@ function buildPuModel(){
   }));
   const catatan=[];
   if(overJp)catatan.push(`Upah melebihi batas dasar iuran JP. Iuran JP dihitung dari batas upah ${rupiah(CONFIG.jpCeiling)} (parameter 2026).`);
-  catatan.push(`JKP tidak menambah tagihan perusahaan atau pekerja. Ilustrasi per pekerja: Pemerintah ${rupiah(c.jkpGov)} + rekomposisi JKK ${rupiah(c.jkpRecomp)} = ${rupiah(c.jkpGov+c.jkpRecomp)}.`);
+  catatan.push(CATATAN_PETUGAS);
+  catatan.push('JKP tidak menambah iuran perusahaan maupun pekerja.');
   catatan.push(`Parameter: tarif JKK menurut kelompok risiko PP 82/2019, batas upah JP ${rupiah(CONFIG.jpCeiling)} (2026).`);
-  const banner=selectedViaInferred
-    ?{nada:'warn',judul:'Kategori usaha terdekat',teks:'Jenis usaha ini tidak disebut langsung di Lampiran I PP 82/2019. Minta petugas mengonfirmasi kelompok risikonya saat mendaftar.'}
-    :(e&&e.needs_confirmation?{nada:'info',judul:'Kelompok risiko perlu dikonfirmasi',teks:'Kategori ini bergantung pada kegiatan utama usaha. Petugas akan memastikannya saat pendaftaran.'}:null);
+  const banner=puBanner(e);
   return {
     kode:'PU',segmen:'Penerima Upah (PU)',berkas:'simulasi-iuran-pu',
     label:n>1?`Total iuran per bulan · ${n} pekerja`:'Total iuran per bulan',
@@ -1257,7 +1298,12 @@ function buildPuModel(){
     catatan,
     dasar:['PP Nomor 44 Tahun 2015 sebagaimana diubah terakhir dengan PP Nomor 49 Tahun 2023 — JKK & JKM','PP Nomor 82 Tahun 2019 Lampiran I — kelompok tingkat risiko lingkungan kerja','PP Nomor 46 Tahun 2015 jo. PP Nomor 60 Tahun 2015 — JHT','PP Nomor 45 Tahun 2015 — JP, termasuk batas upah','PP Nomor 6 Tahun 2025 — JKP dan rekomposisi JKK','Permenaker Nomor 5 Tahun 2021 jo. Permenaker Nomor 1 Tahun 2025 — tata cara penyelenggaraan'],
     tautan:location.href.split(/[?#]/)[0]+(e?'?id='+encodeURIComponent(e.id):''),
-    ubah:goBackToSimulator
+    ubah:goBackToSimulator,
+    /* PDF & cetak */
+    namaBoleh:true,judulPdf:'Penerima Upah',labelPdf:'Total iuran per bulan',
+    konteks:`${e?e.official_name:'Jenis usaha belum dipilih'} · ${riskText(c)} · ${n} pekerja × ${rupiah(c.wage)} · skala ${(SKALA[scaleVal()]||'-').toLowerCase()}`,
+    pembayar:payBoxes(c.employerPerPerson*n,c.workerPerPerson*n,n,c.employerPerPerson,c.workerPerPerson),
+    langkah:LANGKAH_PU,catatanPdf:catatan.slice(0,-1),dasarSingkat:DASAR_PU_SINGKAT
   };
 }
 

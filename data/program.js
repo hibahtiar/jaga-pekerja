@@ -16,7 +16,8 @@ window.PROGRAM_BPJSTK = {
       singkat:'Perlindungan ketika peserta mengalami kecelakaan kerja atau penyakit akibat kerja.',
       manfaat:[
         'Perawatan dan pengobatan sesuai kebutuhan medis.',
-        'Santunan uang, antara lain selama tidak mampu bekerja, cacat, atau meninggal dunia karena kecelakaan kerja.',
+        'Santunan selama tidak mampu bekerja dan santunan cacat; persentase cacat ditetapkan dokter.',
+        'Bila meninggal karena kecelakaan kerja: santunan 48 × upah, biaya pemakaman Rp10.000.000, dan santunan berkala Rp12.000.000.',
         'Program kembali bekerja.',
         'Beasiswa pendidikan anak sesuai ketentuan.'
       ],
@@ -34,7 +35,8 @@ window.PROGRAM_BPJSTK = {
         'Santunan kematian Rp20.000.000.',
         'Santunan berkala Rp12.000.000 (dibayar sekaligus).',
         'Biaya pemakaman Rp10.000.000.',
-        'Beasiswa untuk paling banyak 2 anak bila masa iur minimal 3 tahun.'
+        'Beasiswa untuk paling banyak 2 anak bila masa iur minimal 3 tahun.',
+        'Peserta Bukan Penerima Upah: berlaku setelah iuran dibayar 3 bulan berturut-turut.'
       ],
       iuran:{ pu:'0,30% dari upah sebulan, dibayar pemberi kerja.',
               bpu:'Rp6.800 per bulan.',

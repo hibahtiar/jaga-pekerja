@@ -130,7 +130,9 @@ window.UJI_PENCARIAN = [
   { q:'toko bangunan 10 karyawan gaji 3 juta', top:'simulasi-pu.html?id=G1-008&upah=3000000&tk=10' },
   { q:'salon 2 orang',        top:'simulasi-pu.html?id=G1-018&tk=2' },
   { q:'konveksi 25 pekerja umr 2.400.000', top:'simulasi-pu.html?id=G1-001&upah=2400000&tk=25' },
-  { q:'bengkel motor upah 100 ribu per hari', top:'simulasi-pu.html?q=bengkel%20motor' },
+  { q:'bengkel motor upah 100 ribu per hari', top:'simulasi-pu.html?id=G3-095' },   // V7.4: keputusan KC A-01, langsung III-95
+  { q:'iuran sewa gudang', top:'simulasi-pu.html?q=sewa%20gudang' },      // V7.4: A-29 (simulator langsung II-16)
+  { q:'iuran usaha batik', top:'simulasi-pu.html?q=usaha%20batik' },      // V7.4: A-06 (simulator meminta pilihan)
   { q:'petani penghasilan 2 juta', top:'simulasi-bpu.html?pekerjaan=petani&penghasilan=2000000' },
   { q:'nelayan 1,5 juta',     top:'simulasi-bpu.html?pekerjaan=nelayan&penghasilan=1500000' },
   { q:'iuran ojol 3 juta',    top:'simulasi-bpu.html?pekerjaan=ojek-ojol&penghasilan=3000000' },
@@ -167,5 +169,14 @@ window.UJI_PENCARIAN = [
   { q:'cara bayar iuran pake qris', top:'simulasi.html#bayar-iuran' },
   { q:'toko kelontong 4 org gaji 1,8jt', top:'simulasi-pu.html?id=G1-008&upah=1800000&tk=4' },
   { q:'nambah karyawan baru di sipp', top:'sipp/index.html#t-karyawan-masuk' },
-  { q:'finalisasi gak bisa',  top:'sipp/index.html#t-hitung-iuran' }
+  { q:'finalisasi gak bisa',  top:'sipp/index.html#t-hitung-iuran' },
+  { q:'guru',                 top:'simulasi-pu.html?q=guru' },
+  { q:'dosen',                top:'simulasi-pu.html?q=dosen' },
+  { q:'jasa pendidikan',      top:'simulasi-pu.html?q=jasa%20pendidikan' },
+  { q:'sekolah swasta',       top:'simulasi-pu.html?q=sekolah%20swasta' },
+  { q:'perawat',              top:'simulasi-pu.html?q=perawat' },
+  { q:'kasir',                top:'simulasi-pu.html?q=kasir' },
+  { q:'wartawan',             top:'simulasi-pu.html?q=wartawan' },
+  { q:'guru les',             top:'simulasi-bpu.html?pekerjaan=guru-les' },
+  { q:'iuran guru 5 orang gaji 2 juta', top:'simulasi-pu.html' }
 ];
