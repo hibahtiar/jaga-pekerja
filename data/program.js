@@ -1,18 +1,18 @@
 /* =====================================================================
-   PROGRAM & SEGMEN PESERTA — halaman Info program (program.html), matriks
+   PROGRAM & SEGMEN PESERTA — halaman Klaim & manfaat (program.html), matriks
    "Siapa ikut program apa?", dan status konten. Halaman per segmen sudah dihapus
-   (Des 2026); informasinya ada di Info program, simulator, dan kartu jawaban pencarian.
+   (Des 2026); informasinya ada di Klaim & manfaat, simulator, dan kartu jawaban pencarian.
    Status: 'draf' (kuning) → 'terverifikasi' (hijau) + isi diperiksa: 'YYYY-MM-DD'.
    Tautan: page = kunci SITE_CONFIG.pages · ext = kunci SITE_CONFIG.links · url = langsung
    Keikutsertaan: 'wajib' | 'skala' (wajib/boleh ditambah menurut skala usaha) | 'pilihan' | 'otomatis' | '' (tidak tersedia)
    ===================================================================== */
 window.PROGRAM_BPJSTK = {
-  version: '1.1.0',
-  diperbarui: '2026-09-27',   // fakta utama dicek silang dengan halaman resmi 26 Sep 2026; tetap DRAF sampai diverifikasi pengelola
+  version: '1.2.0',
+  diperbarui: '2026-12-24',   // teks klaim & manfaat disetujui Hafidz 24 Des 2026
 
   /* ---------------- Program ---------------- */
   program: [
-    { id:'jkk', kode:'JKK', nama:'Jaminan Kecelakaan Kerja', ikon:'shield', status:'draf',
+    { id:'jkk', kode:'JKK', nama:'Jaminan Kecelakaan Kerja', ikon:'shield', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Perlindungan ketika peserta mengalami kecelakaan kerja atau penyakit akibat kerja.',
       manfaat:[
         'Perawatan dan pengobatan sesuai kebutuhan medis.',
@@ -29,14 +29,14 @@ window.PROGRAM_BPJSTK = {
       sumber:[ {label:'Manfaat Penerima Upah (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/penerima-upah.html'},
                {label:'Manfaat BPU (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/bukan-penerima-upah.html'} ] },
 
-    { id:'jkm', kode:'JKM', nama:'Jaminan Kematian', ikon:'heart', status:'draf',
+    { id:'jkm', kode:'JKM', nama:'Jaminan Kematian', ikon:'heart', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Uang tunai bagi ahli waris ketika peserta meninggal dunia bukan karena kecelakaan kerja.',
       manfaat:[
         'Santunan kematian Rp20.000.000.',
         'Santunan berkala Rp12.000.000 (dibayar sekaligus).',
         'Biaya pemakaman Rp10.000.000.',
         'Beasiswa untuk paling banyak 2 anak bila masa iur minimal 3 tahun.',
-        'Peserta Bukan Penerima Upah: berlaku setelah iuran dibayar 3 bulan berturut-turut.'
+        'Pekerja Mandiri/Informal: berlaku setelah iuran dibayar 3 bulan berturut-turut.'
       ],
       iuran:{ pu:'0,30% dari upah sebulan, dibayar pemberi kerja.',
               bpu:'Rp6.800 per bulan.',
@@ -45,7 +45,7 @@ window.PROGRAM_BPJSTK = {
       klaim:{ q:'klaim jkm' },
       sumber:[ {label:'Manfaat Penerima Upah (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/penerima-upah.html'} ] },
 
-    { id:'jht', kode:'JHT', nama:'Jaminan Hari Tua', ikon:'coins', status:'draf',
+    { id:'jht', kode:'JHT', nama:'Jaminan Hari Tua', ikon:'coins', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Tabungan hari tua berupa akumulasi iuran ditambah hasil pengembangannya, dibayar tunai.',
       manfaat:[
         'Dibayar saat usia pensiun (56 tahun), cacat total tetap, atau meninggal dunia.',
@@ -59,7 +59,7 @@ window.PROGRAM_BPJSTK = {
       sumber:[ {label:'Kriteria klaim JHT (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/artikel/18927/artikel-kriteria-pengajuan-klaim-jht-(jaminan-hari-tua)-dan-dokumen-pendukung.bpjs'},
                {label:'Manfaat Penerima Upah (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/penerima-upah.html'} ] },
 
-    { id:'jp', kode:'JP', nama:'Jaminan Pensiun', ikon:'calendar', status:'draf',
+    { id:'jp', kode:'JP', nama:'Jaminan Pensiun', ikon:'calendar', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Uang tunai bulanan untuk menjaga penghasilan ketika peserta memasuki usia pensiun.',
       manfaat:[
         'Pensiun hari tua, pensiun cacat, pensiun janda/duda, pensiun anak, atau pensiun orang tua.',
@@ -69,7 +69,7 @@ window.PROGRAM_BPJSTK = {
       klaim:{ q:'klaim jp' },
       sumber:[ {label:'Manfaat Penerima Upah (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/penerima-upah.html'} ] },
 
-    { id:'jkp', kode:'JKP', nama:'Jaminan Kehilangan Pekerjaan', ikon:'briefcase', status:'draf',
+    { id:'jkp', kode:'JKP', nama:'Jaminan Kehilangan Pekerjaan', ikon:'briefcase', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Bantuan bagi pekerja yang terkena PHK agar bisa bertahan dan kembali bekerja.',
       manfaat:[
         'Uang tunai 60% dari upah, paling lama 6 bulan (upah dihitung paling tinggi Rp5.000.000).',
@@ -86,7 +86,7 @@ window.PROGRAM_BPJSTK = {
 
   /* ---------------- Segmen peserta ---------------- */
   segmen: [
-    { id:'pu', kode:'PU', nama:'Penerima Upah', ikon:'building', status:'draf',
+    { id:'pu', kode:'PU', nama:'Pekerja Badan Usaha', ikon:'building', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Pekerja yang menerima gaji atau upah dari pemberi kerja, misalnya perusahaan, toko, pabrik, atau usaha lain. Pendaftaran dilakukan oleh pemberi kerja.',
       /* JHT & JP bukan wajib untuk semua: mengikuti skala usaha pemberi kerja (Perpres 109/2013 Pasal 6) */
       program:{ jkk:'wajib', jkm:'wajib', jht:'skala', jp:'skala', jkp:'otomatis' },
@@ -95,20 +95,20 @@ window.PROGRAM_BPJSTK = {
                 jkp:'Tanpa iuran tambahan, bagi pekerja yang memenuhi syarat.' },
       sumber:[ {label:'Manfaat Penerima Upah (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/penerima-upah.html'} ] },
 
-    { id:'bpu', kode:'BPU', nama:'Bukan Penerima Upah', ikon:'user', status:'draf',
+    { id:'bpu', kode:'BPU', nama:'Pekerja Mandiri/Informal', ikon:'user', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Pekerja mandiri yang bekerja atau berusaha sendiri tanpa menerima upah dari pemberi kerja. Mendaftarkan dirinya sendiri.',
       program:{ jkk:'wajib', jkm:'wajib', jht:'pilihan', jp:'', jkp:'' },
       catatan:{ jht:'Dapat ditambahkan sesuai pilihan peserta.' },
       sumber:[ {label:'Manfaat BPU (resmi)', url:'https://www.bpjsketenagakerjaan.go.id/bukan-penerima-upah.html'},
                {label:'Iuran mulai Rp16.800 (berita resmi)', url:'https://www.bpjsketenagakerjaan.go.id/berita/28039/Bayar-Iuran-Rp16.800-per-Bulan,-Pekerja-Informal-Terlindungi-BPJAMSOSTEK'} ] },
 
-    { id:'jakon', kode:'Jakon', nama:'Jasa Konstruksi', ikon:'helmet', status:'draf',
+    { id:'jakon', kode:'Jakon', nama:'Pekerja Proyek', ikon:'helmet', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Tenaga kerja pada proyek konstruksi, seperti pekerja harian lepas, borongan, atau musiman. Didaftarkan oleh pemberi kerja/kontraktor per proyek melalui E-Jakon.',
       program:{ jkk:'wajib', jkm:'wajib', jht:'', jp:'', jkp:'' },
       catatan:{},
       sumber:[ {label:'E-Jakon (resmi)', ext:'ejakon'} ] },
 
-    { id:'pmi', kode:'PMI', nama:'Pekerja Migran Indonesia', ikon:'plane', status:'draf',
+    { id:'pmi', kode:'PMI', nama:'Pekerja Migran', ikon:'plane', status:'terverifikasi', diperiksa:'2026-12-24',
       singkat:'Warga negara Indonesia yang akan, sedang, atau telah bekerja dengan menerima upah di luar negeri, baik calon PMI (CPMI) maupun PMI.',
       program:{ jkk:'wajib', jkm:'wajib', jht:'pilihan', jp:'', jkp:'' },
       catatan:{ jht:'Program tambahan; besar iuran dipilih peserta.' },
@@ -118,10 +118,10 @@ window.PROGRAM_BPJSTK = {
   /* Penerima Upah: program wajib menurut skala usaha pemberi kerja.
      Dasar: Perpres 109/2013 Pasal 6 ayat (3). Acuan skala usaha: PP 7/2021 (modal usaha / hasil penjualan tahunan). */
   skalaUsaha: {
-    judul:'Penerima Upah: program wajib menurut skala usaha',
+    judul:'Program wajib menurut ukuran usaha',
     judulPendek:'Wajib menurut skala usaha pemberi kerja',
-    sub:'JKK dan JKM wajib untuk semua. JHT dan JP mengikuti skala usaha pemberi kerja.',
-    status:'draf',
+    sub:'JKK dan JKM wajib untuk semua. JHT dan JP mengikuti ukuran usaha pemberi kerja.',
+    status:'terverifikasi', diperiksa:'2026-12-24',
     program:['jkk','jkm','jht','jp'],
     baris:[
       { skala:'Usaha mikro', wajib:['jkk','jkm'],
