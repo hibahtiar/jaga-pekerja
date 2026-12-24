@@ -66,14 +66,15 @@ SIPP.penyusun = {
   foto: 'assets/img/penyusun.webp'
 };
 
-/* ---------------- REKAP BULANAN (halaman Siklus) ---------------- */
+/* ---------------- REKAP BULANAN (enam tahap) ----------------
+   utama: panduan yang menandai tahapnya selesai. Tanpa "utama" = ditandai sendiri oleh pengguna. */
 SIPP.tahap = [
-  { id: 'buka', judul: 'Buka periode', tutorial: ['buka-bulan'], status: 'DRAFT', ringkas: 'Tambah Periode Pelaporan, lalu Edit bulan yang baru.' },
-  { id: 'ubah', judul: 'Catat perubahan', tutorial: ['karyawan-masuk', 'karyawan-keluar', 'ubah-upah'], status: 'DRAFT', ringkas: 'Karyawan masuk, keluar, dan perubahan gaji. Lewati bila tidak ada.', opsional: true },
-  { id: 'hitung', judul: 'Hitung iuran', tutorial: ['hitung-iuran'], status: 'DRAFT', ringkas: 'Klik Hitung Iuran, tunggu hitung mundur, klik sekali lagi.' },
-  { id: 'final', judul: 'Finalisasi', tutorial: ['finalisasi'], status: 'FINALISASI', ringkas: 'Periksa ringkasan, finalisasi, kode iuran terbit.' },
-  { id: 'bayar', judul: 'Bayar', tutorial: ['bayar'], status: 'FINALISASI', ringkas: 'Bayar dengan QRIS atau kanal lain.' },
-  { id: 'cek', judul: 'Cek status', tutorial: ['cek-bayar'], status: 'POSTING', ringkas: 'Pastikan PAID. Status periode menjadi Posting.' }
+  { id: 'buka', judul: 'Buka bulan baru', tutorial: ['buka-bulan'], utama: 'buka-bulan', status: 'DRAFT', ringkas: 'Data karyawan bulan lalu disalin otomatis.' },
+  { id: 'ubah', judul: 'Catat perubahan karyawan', tutorial: ['karyawan-masuk', 'karyawan-keluar', 'ubah-upah'], status: 'DRAFT', ringkas: 'Kerjakan yang ada saja.', opsional: true },
+  { id: 'hitung', judul: 'Hitung iuran', tutorial: ['hitung-iuran'], utama: 'hitung-iuran', status: 'DRAFT', ringkas: 'Tunggu hitung mundurnya, lalu tekan sekali lagi.' },
+  { id: 'final', judul: 'Finalisasi', tutorial: ['finalisasi'], utama: 'finalisasi', status: 'FINALISASI', ringkas: 'Periksa ringkasan, lalu catat kode iurannya.' },
+  { id: 'bayar', judul: 'Bayar iuran', tutorial: ['bayar'], utama: 'bayar', status: 'FINALISASI', ringkas: 'Dapat dibayar dengan QRIS atau kanal lain.' },
+  { id: 'cek', judul: 'Pastikan berstatus PAID', tutorial: ['cek-bayar', 'laporan'], utama: 'cek-bayar', status: 'POSTING', ringkas: 'Simpan bukti bayar dan laporannya untuk arsip.' }
 ];
 SIPP.statusArti = {
   DRAFT: 'Data bulan ini masih bisa diubah.',
@@ -583,54 +584,4 @@ SIPP.sinonim = {
   lunas: ['paid', 'monitoring'], status: ['monitoring', 'posting'], kunci: ['finalisasi'], final: ['finalisasi'],
   batal: ['batalkan'], salah: ['batal', 'hapus'], error: ['gagal'], kartu: ['cetak'], abu: ['kotak'],
   massal: ['pembina'], banyak: ['massal', 'pembina'], sekaligus: ['massal', 'beberapa']
-};
-
-/* =====================================================================
-   V7 (tahap 5) — satu layar SIPP = satu langkah
-   ---------------------------------------------------------------------
-   gabung : langkah lama yang ditampilkan sebagai satu langkah baru.
-            [nomor lama, ..., 'Judul baru (boleh kosong)']
-            Foto langkah pertama jadi foto utama; foto langkah berikutnya
-            tampil kecil sebagai "Lalu muncul".
-   selesai: nomor langkah lama yang pindah ke layar Selesai (cek hasil).
-   ekstra : nomor langkah lama yang pindah ke lembar "Tersangkut?".
-   Isi langkah tetap di SIPP.tutorial di atas, jadi pencarian tidak berubah.
-   ===================================================================== */
-SIPP.v7 = {
-  gabung: {
-    'buat-akun': [[1], [2], [3], [4], [5], [6]],
-    'login': [[1], [2], [3]],
-    'kenali': [[1], [2], [3]],
-    'buka-bulan': [[1, 2, 'Tambah periode, tunggu hitung mundur'], [3, 4, 'Edit bulan baru, lalu OK'], [5]],
-    'karyawan-masuk': [[1], [2], [3, 4, 'Isi data karyawan, lalu Setuju'], [5], [6, 7, 'Isi status kawin, Lanjut, lalu Setuju']],
-    'karyawan-keluar': [[1], [2, 3, 'Pilih Nonaktif, lalu Ya!'], [4, 5, 'Pilih sebab nonaktif, lalu OK']],
-    'ubah-upah': [[1], [2]],
-    'hitung-iuran': [[1], [2, 3, 'Tunggu hitung mundur, klik sekali lagi']],
-    'finalisasi': [[1], [2, 3, 4, 'Periksa ringkasan, lalu Finalisasi'], [5]],
-    'bayar': [[1], [2], [3, 4, 'Pilih QRIS, lalu Bayar'], [5]],
-    'batal-finalisasi': [[1, 2, 'Klik Batal, lalu konfirmasi']],
-    'hapus-tk-baru': [[1, 2, 3, 'Hapus karyawan baru']],
-    'batal-nonaktif': [[1, 2, 3, 'Batalkan status nonaktif']],
-    'cek-bayar': [[1], [2]],
-    'laporan': [[1, 2, 'Pilih jenis laporan dan bulan'], [3]],
-    'kartu': [[1], [2, 3, 'Klik Lanjut, lalu unduh atau kirim email']],
-    'profil': [[1], [2]],
-    'koreksi-aset': [[1]],
-    'tambah-pkbu': [[1], [2]]
-  },
-  selesai: { 'buat-akun': 7, 'login': 4, 'karyawan-masuk': 8, 'karyawan-keluar': 6, 'batal-finalisasi': 3, 'cek-bayar': 3, 'tambah-pkbu': 3 },
-  ekstra: { 'login': [5], 'bayar': [6] },
-  /* Video kreator YouTube, dikurasi Hafidz 17 Des 2026. mulai = detik awal. */
-  video: {
-    'buat-akun': { id: '4phBnx_97Sc', mulai: 17, judul: 'Tutorial daftar akun SIPP' },
-    'karyawan-masuk': { id: '8wO81C8xCA8', mulai: 1, judul: 'Menambah dan mengurangi peserta lewat New SIPP Online' },
-    'karyawan-keluar': { id: '8wO81C8xCA8', mulai: 1, judul: 'Menambah dan mengurangi peserta lewat New SIPP Online' },
-    'finalisasi': { id: 'ZsYMufLx6v8', judul: 'Finalisasi dan kode pembayaran di SIPP Online 2026', cadangan: 'hsO-CEvVwHA' },
-    'kartu': { id: 'NxywC7m2znQ', judul: 'Cetak kartu KPJ digital' }
-  },
-  /* topik yang baru punya video (belum ada tutorial bergambar) */
-  videoSaja: [
-    { id: 'revalidasi', bagian: 'A', judul: 'Revalidasi akun SIPP', ringkas: 'Perbarui data akun SIPP lewat video panduan.', video: { id: 'Y0TBEDG91qY', judul: 'Panduan revalidasi akun SIPP Online' }, kata: ['revalidasi', 'validasi ulang', 'perbarui akun', 'update akun'] }
-  ],
-  tersering: ['karyawan-masuk', 'karyawan-keluar', 'ubah-upah', 'finalisasi', 'bayar', 'login']
 };
