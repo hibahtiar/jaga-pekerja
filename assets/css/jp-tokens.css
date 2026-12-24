@@ -1,5 +1,5 @@
 /* =====================================================================
-   JagaPekerja V7 — token desain bersama
+   JagaPekerja — token desain bersama (V7, ditambah V8)
    Sumber: Design Bible v1.0 + 8 penyesuaian kontras (usulan redesign 16 Des 2026).
    Dimuat oleh site.css (@import) dan nanti oleh sipp/sipp.css (tahap 5).
    Semua token berawalan --jp- supaya tidak bentrok dengan nama lama;
@@ -38,6 +38,8 @@
   --jp-err:#B54747; --jp-err-bg:#FCECEC;
   --jp-info:#356C9A; --jp-info-bg:#EAF3FA;
   --jp-neutral:#5B6F6A; --jp-neutral-bg:#F2F6F4;
+  /* V8 (situs utama): dasar putih, ubin mint, satu blok hijau per layar */
+  --jp-dasar:#FFFFFF; --jp-ubin:#EFFAF7; --jp-redup:#536763; --jp-blok:#086B61; --jp-blok2:#0B7A6F; --jp-blok3:#0E897C; --jp-blok-teks:#D3EEE7;
   --jp-header-bg:rgba(255,255,255,.97);
   --jp-stage:linear-gradient(125deg,#EFFAF7 0%,#DFF5EE 55%,#BFEBDD 100%);
   --jp-dots:rgba(8,107,97,.14);
@@ -68,6 +70,7 @@
   --jp-err:#F28D80; --jp-err-bg:#331A17;
   --jp-info:#8DB6F0; --jp-info-bg:#172538;
   --jp-neutral:#93ABA5; --jp-neutral-bg:#1A322F;
+  --jp-dasar:#0C1A19; --jp-ubin:#152B28; --jp-redup:#9DB4AE; --jp-blok:#0E5A51; --jp-blok2:#176B61; --jp-blok3:#1D7A6F; --jp-blok-teks:#C9E6DF;
   --jp-header-bg:rgba(19,38,36,.97);
   --jp-stage:linear-gradient(125deg,#CFE6DE 0%,#BFDFD3 60%,#A6D3C3 100%);
   --jp-dots:rgba(8,107,97,.18);
@@ -90,6 +93,7 @@
     --jp-err:#F28D80; --jp-err-bg:#331A17;
     --jp-info:#8DB6F0; --jp-info-bg:#172538;
     --jp-neutral:#93ABA5; --jp-neutral-bg:#1A322F;
+  --jp-dasar:#0C1A19; --jp-ubin:#152B28; --jp-redup:#9DB4AE; --jp-blok:#0E5A51; --jp-blok2:#176B61; --jp-blok3:#1D7A6F; --jp-blok-teks:#C9E6DF;
     --jp-header-bg:rgba(19,38,36,.97);
     --jp-stage:linear-gradient(125deg,#CFE6DE 0%,#BFDFD3 60%,#A6D3C3 100%);
     --jp-dots:rgba(8,107,97,.18);
