@@ -1,7 +1,7 @@
 /* =====================================================================
    KONFIGURASI SITUS JagaPekerja — cukup ubah file ini untuk nama, kontak,
-   kantor, Konsultasi Langsung, batas simulasi, banner foto, tautan resmi,
-   dan menu. Tidak perlu menyentuh kode halaman lain.
+   kantor, minta dihubungi, batas simulasi, tautan resmi, menu,
+   dan saran pencarian. Tidak perlu menyentuh kode halaman lain.
    ===================================================================== */
 window.SITE_CONFIG = {
   brand: {
@@ -10,10 +10,10 @@ window.SITE_CONFIG = {
     tagline: 'Pusat informasi perlindungan pekerja melalui program BPJS Ketenagakerjaan.',
     logo: 'assets/img/brand/logo-mark.png'   // lambang di header (gambar persegi, latar transparan)
   },
-  version: 'V7.4 · PDF simulasi baru, nama badan usaha & keputusan KC · 20 Des 2026',
+  version: 'V8 · tampilan fokus, Panduan SIPP baru, isi formulir, PDF hasil baru, motif Madura · 24 Des 2026',
 
   /* Kontak petugas. Nomor WhatsApp: format internasional tanpa + / spasi / nol awal, mis. 6281234567890.
-     Selama kosong, tombol "Chat petugas" membuka formulir Konsultasi Langsung. */
+     Selama kosong, semua tombol bantuan membuka formulir "Minta dihubungi". */
   contact: {
     whatsappNumber: '',
     whatsappLabel: 'Petugas BPJS Ketenagakerjaan',
@@ -45,14 +45,17 @@ window.SITE_CONFIG = {
     ulangMenit: 30         // nomor yang sama tidak dikirim ulang dalam rentang ini
   },
 
+  /* ISI DARI PEMILIK — mengubah teks situs lewat Google Sheet, tanpa menyentuh GitHub (README bagian 12).
+     url   = alamat PUBLIK Apps Script (tools/isi-situs-apps-script.gs), berakhiran /exec. Kosong = tidak dipakai.
+     menit = jeda pemeriksaan isi baru di perangkat pengunjung */
+  isi: { url:'', menit:5 },
+
   /* SIMULASI — batas bawah upah/penghasilan SEBULAN yang bisa disimulasikan.
      Di bawah nilai ini pengunjung diarahkan ke Konsultasi Langsung atau kantor cabang. Isi 0 untuk tanpa batas. */
   simulasi: {
     minUpahPU: 1500000,
     minPenghasilanBPU: 0          // 0 = tanpa batas (BPU memakai tabel resmi mulai penghasilan terendah)
   },
-
-  /* Kepala halaman memakai ilustrasi V7 (assets/img/ilustrasi-v7/, peta nama di site.js → ART7). Banner foto dihapus Des 2026. */
 
   /* Kanal resmi (transaksi & data pribadi hanya di kanal ini) */
   links: {
@@ -70,7 +73,7 @@ window.SITE_CONFIG = {
     sipp:             'https://sipp.bpjsketenagakerjaan.go.id/',
     jmoPlayStore:     'https://play.google.com/store/apps/details?id=com.bpjstku',
     jmoAppStore:      'https://apps.apple.com/id/app/jmo-jamsostek-mobile/id1444834757',
-    formulirResmi:    ''   // halaman daftar formulir resmi; kosong = tidak ditampilkan (formulir.html resmi mengembalikan 404 saat diperiksa 25 Sep 2026)
+    formulirResmi:    'https://www.bpjsketenagakerjaan.go.id/search.html'   // halaman formulir resmi: pilih tab "Formulir" (diperiksa 24 Des 2026)
   },
 
   /* Halaman di dalam situs (dipakai menu, pencarian, dan deep link) */
@@ -82,19 +85,39 @@ window.SITE_CONFIG = {
     pmi: 'simulasi-pmi.html',
     sipp: 'sipp/index.html',
     program: 'program.html',
+    formulir: 'unduh-formulir.html',
+    isi: 'isi-formulir.html',
     kontak: 'kontak.html',
     status: 'status-konten.html'
   },
 
-  /* Tombol "Sering dicari" di beranda dan panel Cari (teks tombol = kata yang dicari) */
-  searchPopular: ['Cairkan JHT', 'Iuran karyawan', 'Tambah karyawan', 'Daftar pekerja mandiri', 'Kena PHK', 'Kantor terdekat'],
+  /* MENU — satu daftar untuk laptop, HP, dan Panduan SIPP.
+     label = laptop & judul halaman · pendek = lima tombol di HP · cocok = halaman lain yang ikut ditandai aktif */
+  menu: [
+    { page:'simulasi', label:'Hitung iuran',    pendek:'Hitung', ikon:'calculator', cocok:['pu', 'bpu', 'pmi'] },
+    { page:'sipp',     label:'Panduan SIPP',    pendek:'SIPP',   ikon:'monitor' },
+    { page:'program',  label:'Klaim & manfaat', pendek:'Klaim',  ikon:'jaga', cocok:['formulir', 'isi'] },
+    { page:'kontak',   label:'Tanya petugas',   pendek:'Tanya',  ikon:'headset' }
+  ],
 
-  /* Menu atas (layar lebar). Ponsel memakai 5 tombol di bawah layar: Beranda, Cari, Hitung, SIPP, Tanya.
-     "cocok" = halaman lain yang ikut menandai tautan ini aktif. Tidak ada menu laci. */
-  topNav: [
-    { page: 'simulasi', label: 'Hitung iuran', cocok: ['pu', 'bpu', 'pmi'] },
-    { page: 'sipp', label: 'Panduan SIPP' },
-    { page: 'program', label: 'Info program' },
-    { page: 'kontak', label: 'Tanya' }
-  ]
+  /* SARAN di kolom cari (saat masih kosong). t = teks tombol, q = kata yang dicari (kosong = sama dengan t) */
+  saran: {
+    contoh:  ['Warung', 'Penjahit', 'Cairkan JHT'],         // di bawah kolom cari Beranda, baris pertama: contoh kata (muat satu baris di HP)
+    pintas:  [                                              // baris kedua: jalan pintas
+      { t:'Cara daftar', q:'daftar' },
+      { t:'Cara bayar', page:'simulasi', hash:'bayar-iuran' },
+      { t:'Kantor', page:'kontak', hash:'kantor' }
+    ],
+    usaha:   ['Warung kopi', 'Toko kelontong', 'Penjahit', 'Ojek online', 'Petani', 'Bengkel motor', 'Guru', 'Laundry'],
+    layanan: [
+      { t:'Mencairkan JHT', q:'cairkan jht' },
+      { t:'Menambah karyawan di SIPP', q:'tambah karyawan' },
+      { t:'Mendaftar sebagai pekerja mandiri', q:'daftar pekerja mandiri' },
+      { t:'Cara bayar iuran', q:'bayar iuran' },
+      { t:'Santunan kematian' },
+      { t:'Kehilangan pekerjaan (PHK)', q:'kena phk' },
+      { t:'Formulir' },
+      { t:'Alamat dan jam kantor', q:'kantor' }
+    ]
+  }
 };

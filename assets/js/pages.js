@@ -1,186 +1,222 @@
 /* =====================================================================
-   HALAMAN KONTEN — dirender dari data/konten.js, data/program.js,
-   data/peraturan.js, data/layanan.js, dan SITE_CONFIG. Satu berkas untuk semua halaman;
-   renderer dipilih dari <body data-page="…">.
-   Isi teks diubah di folder data/, bukan di sini.
+   HALAMAN ISI (V8) — satu berkas untuk Beranda, Hitung iuran (pintu + cara
+   bayar), Klaim & manfaat, Tanya petugas, 404, dan Status konten.
+   Renderer dipilih dari <body data-page="…">. Teks diubah di folder data/
+   (klaim.js, program.js, konten.js, peraturan.js), bukan di sini.
+   Pola V8: satu layar, satu pertanyaan atau satu jawaban; satu blok hijau
+   berisi hal terpenting; penjelasan tambahan dilipat.
    ===================================================================== */
 (function(){
   'use strict';
-  var SH = window.SH, C = SH.config, K = window.KONTEN || {}, PG = window.PROGRAM_BPJSTK || { program:[], segmen:[], iuran:{} };
+  window.SH.isi.pasang();
+  var SH = window.SH, C = SH.config, K = window.KONTEN || {}, KL = window.KLAIM || { kejadian:[] },
+      PG = window.PROGRAM_BPJSTK || { program:[], segmen:[], iuran:{} };
   var esc = SH.esc, I = SH.icon, R = {};
+  var lebar = function(){ return window.matchMedia && matchMedia('(min-width:960px)').matches; };
 
-  var TITLES = { program:'Info program', simulasi:'Hitung iuran', kontak:'Tanya petugas', status:'Status konten' };
-  /* simulator untuk setiap segmen (pengganti halaman segmen yang dihapus) */
-  var SIM_OF = { pu:{ page:'pu', label:'Hitung iuran PU' }, bpu:{ page:'bpu', label:'Hitung iuran BPU' },
-    jakon:{ page:'pu', query:{ view:'konstruksi' }, label:'Hitung iuran proyek' }, pmi:{ page:'pmi', label:'Hitung iuran PMI' } };
-  /* 'skala' = wajib atau boleh ditambah tergantung skala usaha (Penerima Upah: JHT & JP) */
-  var BADGE = { wajib:'Wajib', pilihan:'Pilihan', otomatis:'Otomatis', skala:'Sesuai skala usaha', '':'—' };
-  var BADGE_SHORT = { skala:'Sesuai skala' };
+  /* simulator untuk setiap jenis peserta */
+  var SIM_OF = { pu:{ page:'pu' }, bpu:{ page:'bpu' }, jakon:{ page:'pu', query:{ view:'konstruksi' } }, pmi:{ page:'pmi' } };
+  var BADGE = { wajib:'Wajib', pilihan:'Pilihan', otomatis:'Otomatis', skala:'Menurut ukuran usaha' };
   function progById(id){ return PG.program.filter(function(p){ return p.id === id; })[0]; }
 
   /* ---------- potongan HTML ---------- */
-  function bullets(list){
-    return list && list.length ? '<ul class="sh-bullets">' + list.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '';
+  function gambar(nama, cls){ var a = SH.artInfo(nama); return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + esc(a.src) + '" alt="" width="' + a.w + '" height="' + a.h + '" decoding="async">'; }
+  function ikonProgram(id, s){ return '<img class="sh-picon" src="' + esc((SH.base || '') + 'assets/img/ilustrasi-v7/ikon-' + id + '.webp') + '" alt="" width="' + (s || 52) + '" height="' + (s || 52) + '" decoding="async">'; }
+  function centang(list){
+    return '<ul class="sh-centang">' + list.map(function(x){
+      var a = Array.isArray(x) ? x : [x];
+      return '<li>' + I('check', 'sm') + '<span>' + esc(a[0]) + '</span>' + (a[1] ? '<b>' + esc(a[1]) + '</b>' : '') + '</li>';
+    }).join('') + '</ul>';
   }
-  function checklist(list){
-    return list && list.length ? '<ul class="sh-checklist">' + list.map(function(x){ return '<li>' + I('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '';
-  }
-  function btn(o, cls){
-    if(!SH.href(o)) return '<span class="sh-chip">' + esc(o.label) + '</span>';
-    return '<a class="sh-btn ' + (cls || 'is-outline') + ' is-small"' + SH.aAttrs(o) + '>' + esc(o.label) + ' ' + I(SH.isExternal(o) ? 'external' : 'arrow', 'xs') + '</a>';
+  function bullets(list){ return list && list.length ? '<ul class="sh-bullets">' + list.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : ''; }
+  function tombol(o, cls){
+    var ext = SH.isExternal(o);
+    return '<a class="' + cls + '"' + SH.aAttrs(o) + '>' + esc(o.label) + (ext ? ' ' + I('external', 'xs') : '') + '</a>';
   }
   function btnRow(list, firstCls){
-    return list && list.length ? '<div class="sh-btn-row">' + list.map(function(o, i){ return btn(o, i === 0 && firstCls ? firstCls : 'is-outline'); }).join('') + '</div>' : '';
+    return list && list.length ? '<div class="sh-btn-row">' + list.map(function(o, i){ return tombol(o, 'sh-btn' + (i === 0 && firstCls ? ' ' + firstCls : '')); }).join('') + '</div>' : '';
   }
-  function sectionHead(title, sub, more, id){
-    return '<div class="sh-section-head"><div><h2 class="sh-h2"' + (id ? ' id="' + id + '"' : '') + '>' + esc(title) + '</h2>' + (sub ? '<p class="sh-sub">' + sub + '</p>' : '') + '</div>' +
-      (more ? '<a href="' + esc(more.href) + '">' + esc(more.label) + ' →</a>' : '') + '</div>';
+  function lipat(judul, isi, id, buka){
+    return '<details class="sh-lipat"' + (id ? ' id="' + id + '"' : '') + (buka ? ' open' : '') + '><summary>' + judul + I('turun', 'sm') + '</summary><div class="sh-lipat-isi">' + isi + '</div></details>';
   }
-  /* pintu beranda & 404: {q, label, desc, ikon, page, primary} */
-  function door(o){
-    return '<a class="sh-door' + (o.primary ? ' is-main' : '') + '"' + SH.aAttrs(o) + '>' +
-      '<span class="ic">' + I(o.ikon || 'arrow') + '</span>' +
-      '<span><span class="q">' + esc(o.q) + '</span><span class="ttl">' + esc(o.label) + '</span>' + (o.desc ? '<span class="desc">' + esc(o.desc) + '</span>' : '') + '</span>' +
-      '<span class="arw">' + I('arrow', 'sm') + '</span></a>';
-  }
-  var DOORS = [
-    { q:'Berapa iurannya?', label:'Hitung iuran', desc:'Karyawan, pekerja mandiri, proyek, dan migran.', ikon:'calculator', page:'simulasi', primary:true },
-    { q:'Harus klik apa di SIPP?', label:'Panduan SIPP', desc:'Langkah bergambar untuk HRD.', ikon:'monitor', page:'sipp' },
-    { q:'Mau dibantu orang?', label:'Tanya petugas', desc:'Tinggalkan nomor HP, kami yang menghubungi.', ikon:'headset', page:'kontak' }
-  ];
-  /* baris daftar: {label, desc, note, ikon, code, badge, page|ext|url} */
-  function item(o){
-    var ext = SH.isExternal(o), u = SH.href(o);
-    var ic = o.code ? '<span class="ic code">' + esc(o.code) + '</span>' : '<span class="ic">' + I(o.ikon || 'chevron', 'sm') + '</span>';
-    var body = '<span class="body"><span class="t">' + esc(o.label) + (o.badge ? ' ' + o.badge : '') + '</span>' +
-      (o.desc ? '<span class="d">' + esc(o.desc) + '</span>' : '') + (o.note ? '<span class="n">' + o.note + '</span>' : '') + '</span>';
-    if(!u) return '<div class="sh-item">' + ic + body + '</div>';
-    return '<a class="sh-item"' + SH.aAttrs(o) + '>' + ic + body + '<span class="chev">' + I(ext ? 'external' : 'chevron', 'xs') + '</span></a>';
-  }
-  function list(items){ return items && items.length ? '<div class="sh-list">' + items.map(item).join('') + '</div>' : ''; }
-  function badge(v, short){
-    if(!v) return '<span class="sh-badge tidak"><span aria-hidden="true">—</span><span class="sh-sr">Tidak tersedia</span></span>';
-    return '<span class="sh-badge ' + v + '">' + ((short && BADGE_SHORT[v]) || BADGE[v]) + '</span>';
-  }
-  function noteBox(html, warn){ return '<div class="' + (warn ? 'sh-warn' : 'sh-note') + '">' + I(warn ? 'alert' : 'info', 'sm') + '<div>' + html + '</div></div>'; }
-  /* lompat ke elemen (SH.jumpTo menyetel ulang posisi setelah font & gambar termuat) */
+  function badge(v){ return v ? '<span class="sh-badge ' + v + '">' + BADGE[v] + '</span>' : '<span class="sh-badge tidak" title="Tidak tersedia">–<span class="sh-sr">Tidak tersedia</span></span>'; }
+  function noteBox(html){ return '<div class="sh-note">' + I('info', 'sm') + '<div>' + html + '</div></div>'; }
   function jumpTo(el){ SH.jumpTo(el); }
-  function ago(ts){
-    var m = Math.round((Date.now() - (ts || 0)) / 60000);
-    if(m < 2) return 'Baru saja'; if(m < 60) return m + ' menit lalu';
-    var h = Math.round(m / 60); if(h < 24) return h + ' jam lalu';
-    var d = Math.round(h / 24); return d === 1 ? 'Kemarin' : d + ' hari lalu';
+
+  /* empat pintu bergambar (Beranda & 404) */
+  var PINTU = [
+    { page:'simulasi', label:'Hitung iuran', art:'simulasi' },
+    { page:'sipp', label:'Panduan SIPP', ket:'untuk HRD', art:'sipp' },
+    { page:'program', label:'Klaim & manfaat', ket:'dan formulir', art:'program' },
+    { page:'kontak', label:'Tanya petugas', art:'kontak' }
+  ];
+  function pintuHtml(){
+    return '<nav class="sh-pintu" aria-label="Pilih layanan">' + PINTU.map(function(p){
+      return '<a href="' + esc(SH.url(p.page)) + '"><b>' + esc(p.label) + '</b>' + (p.ket ? '<small>' + esc(p.ket) + '</small>' : '') + gambar(p.art) + '</a>';
+    }).join('') + '</nav>';
   }
 
-
-  /* ---------- matriks program × segmen ---------- */
-  function matrix(){
-    var segs = PG.segmen, progs = PG.program;
-    return '<div class="sh-matrix-wrap"><table class="sh-matrix"><caption class="sh-sr">Program yang dapat diikuti setiap segmen peserta</caption>' +
-      '<thead><tr><th scope="col">Program</th>' + segs.map(function(s){ var sim = SIM_OF[s.id]; return '<th scope="col"><a' + SH.aAttrs(sim) + ' title="' + esc(s.nama + ': ' + sim.label) + '">' + esc(s.kode) + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
-      progs.map(function(p){
-        return '<tr><th scope="row"><a href="' + esc(SH.url('program', null, p.id)) + '">' + esc(p.kode) + '<small>' + esc(p.nama.replace('Jaminan ', '')) + '</small></a></th>' +
-          segs.map(function(s){ return '<td>' + badge((s.program || {})[p.id] || '', true) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table>' +
-      '<div class="sh-matrix-legend"><span>' + badge('wajib') + ' harus diikuti</span>' +
-        (hasSkala ? '<span>' + badge('skala', true) + ' wajib atau boleh ditambah, tergantung <a href="' + esc(SH.url('program', null, 'skala-usaha')) + '">skala usaha</a></span>' : '') +
-        '<span>' + badge('pilihan') + ' boleh ditambah</span><span>' + badge('otomatis') + ' tanpa iuran tambahan</span></div></div>';
-  }
-  var hasSkala = PG.segmen.some(function(s){ return Object.keys(s.program || {}).some(function(k){ return s.program[k] === 'skala'; }); });
-
-  /* ---------- Penerima Upah: program wajib menurut skala usaha (data: PROGRAM_BPJSTK.skalaUsaha) ---------- */
-  function skalaHtml(){
-    var S = PG.skalaUsaha; if(!S || !S.baris) return '';
-    var ids = S.program || ['jkk','jkm','jht','jp'];
-    return '<div class="sh-skala">' + S.baris.map(function(r){
-      return '<div class="sh-skala-row"><div><strong>' + esc(r.skala) + '</strong></div>' +
-        '<div class="sh-skala-progs">' + ids.map(function(id){
-          var p = progById(id), w = r.wajib.indexOf(id) >= 0;
-          if(!p) return '';
-          return '<span class="' + (w ? 'is-w' : 'opt') + '">' + (w ? I('check', 'xs') : '+') + esc(p.kode) + '<i class="sh-sr">' + (w ? ' wajib' : ' boleh ditambah') + '</i></span>';
-        }).join('') + '</div></div>';
-    }).join('') +
-    '<div class="sh-skala-foot"><b>' + I('check', 'xs') + ' = wajib</b> · <b>+ = boleh ditambah</b>. ' + SH.statusBadge(S.status, S.diperiksa) +
-      '<details class="sh-disclosure" style="margin-top:10px"><summary>Kriteria skala usaha</summary><div class="sh-disclosure-body">' +
-        S.baris.map(function(r){ return r.acuan ? '<p style="margin:0 0 8px"><strong>' + esc(r.skala) + ':</strong> ' + esc(r.acuan) + '</p>' : ''; }).join('') +
-        (S.catatan ? '<p class="sh-sub" style="margin:0">' + esc(S.catatan) + '</p>' : '') + SH.sourceHtml(S.sumber, 'Dasar') +
-      '</div></details></div></div>';
-  }
-
-  /* ---------- halaman Program: pemilih menempel + penanda program yang sedang dibaca ---------- */
-  function progSwitch(app){
-    var nav = app.querySelector('.sh-progswitch'); if(!nav) return;
-    var chips = {}, secs = [];
-    nav.querySelectorAll('[data-prog-chip]').forEach(function(c){ chips[c.getAttribute('data-prog-chip')] = c; });
-    PG.program.forEach(function(p){ var s = document.getElementById(p.id); if(s) secs.push(s); });
-    var cur = null, ticking = false;
-    function set(id){
-      if(id === cur) return; cur = id;
-      Object.keys(chips).forEach(function(k){ if(k === id) chips[k].setAttribute('aria-current', 'true'); else chips[k].removeAttribute('aria-current'); });
-      var c = chips[id];
-      if(c && nav.scrollWidth > nav.clientWidth){
-        var left = Math.max(0, c.offsetLeft - (nav.clientWidth - c.offsetWidth) / 2);
-        try{ nav.scrollTo({ left:left, behavior:SH.motion ? 'smooth' : 'auto' }); }catch(e){ nav.scrollLeft = left; }
-      }
+  /* kolom cari yang menyatu dengan halaman: mode 'awal' | 'saran' (HP, kolom kosong) | 'hasil' */
+  function pasangCari(o){
+    var root = o.root, input = root.querySelector('input[type="search"]'), clear = root.querySelector('.sh-clear'), back = root.querySelector('[data-cari-tutup]');
+    var saran = o.saran, mode = 'awal', masuk = false;
+    function set(m, sejarah){
+      if(m === mode) return;
+      if(mode === 'awal' && sejarah !== false && !masuk){ masuk = true; try{ history.pushState({ cari:1 }, ''); }catch(e){} }
+      mode = m; root.setAttribute('data-mode', m);
+      if(saran){ saran.hidden = m !== 'saran'; if(m === 'saran') saran.innerHTML = SH.saranCari(); }
+      if(m !== 'awal') window.scrollTo(0, 0);
     }
-    function update(){
-      ticking = false;
-      var top = parseFloat(getComputedStyle(nav).top) || 0, nr = nav.getBoundingClientRect();
-      nav.classList.toggle('is-stuck', nr.top <= top + 1 && window.scrollY > 0);
-      var line = Math.max(nr.bottom + 24, (window.innerHeight || 700) * 0.35), id = null;
-      secs.forEach(function(s){ if(s.getBoundingClientRect().top <= line) id = s.id; });
-      set(id);
-    }
-    window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
-    window.addEventListener('resize', update);
-    update();
+    function kosongkan(){ input.value = ''; clear.hidden = true; input.dispatchEvent(new Event('input', { bubbles:true })); }
+    SH.initSiteSearch({ form:o.form, input:input.id, results:o.results, root:root,
+      onRender:function(out){ var ada = !!(out && out.query && out.query.trim()); if(ada) set('hasil'); else if(mode === 'hasil') set(document.activeElement === input && SH.touch && saran ? 'saran' : 'awal'); } });
+    SH.attachVoice(root.querySelector('.sh-mic'), input, root.querySelector('.sh-listen'));
+    input.addEventListener('focus', function(){ if(!input.value.trim() && SH.touch && saran) set('saran'); });
+    input.addEventListener('input', function(){ clear.hidden = !input.value; if(!input.value && mode === 'awal') return; });
+    clear.addEventListener('click', function(){ kosongkan(); input.focus(); });
+    function tutup(){ kosongkan(); set('awal'); input.blur(); try{ var u = new URL(location.href); if(u.searchParams.has('q')){ u.searchParams.delete('q'); history.replaceState(null, '', u.toString()); } }catch(e){} }
+    if(back) back.addEventListener('click', function(){ if(masuk) history.back(); else tutup(); });
+    window.addEventListener('popstate', function(){ if(masuk){ masuk = false; tutup(); } });
+    if(input.value){ clear.hidden = false; }
   }
-
 
   /* =================================================================
-     BERANDA: kotak Cari di tengah, tiga pintu, Lanjutkan
+     BERANDA: kolom Cari (pekerjaan, usaha, layanan), empat pintu
      ================================================================= */
   R.home = function(app){
-    var hero = document.getElementById('heroSearch');
-    if(hero){
-      var input = document.getElementById('searchInput'), chips = document.getElementById('heroChips'), clear = hero.querySelector('.sh-clear');
-      chips.innerHTML = '<span class="sh-chips-pre">Sering dicari:</span>' + SH.popularChips(true);
-      if(SH.initSiteSearch) SH.initSiteSearch({ form:'homeSearch', input:'searchInput', results:'results', root:hero,
-        onRender:function(out){ chips.hidden = !!(out && out.query && out.query.trim()); } });
-      SH.attachVoice(hero.querySelector('.sh-mic'), input, document.getElementById('heroListen'));
-      input.addEventListener('input', function(){ clear.hidden = !input.value; });
-      clear.addEventListener('click', function(){ input.value = ''; input.dispatchEvent(new Event('input', { bubbles:true })); input.focus(); });
-      if(input.value) clear.hidden = false;
+    var main = document.getElementById('main'), contoh = document.getElementById('heroContoh');
+    if(contoh) contoh.innerHTML = ((C.saran || {}).contoh || []).concat((C.saran || {}).pintas || []).map(function(x){
+      return x.page ? '<a href="' + esc(SH.url(x.page, x.query, x.hash)) + '">' + esc(x.t) + '</a>' : '<button type="button" data-q="' + esc((x.q || x.t || x).toLowerCase()) + '">' + esc(x.t || x) + '</button>';
+    }).join('');
+    pasangCari({ root:main, form:'homeSearch', results:'results', saran:document.getElementById('saran') });
+    app.innerHTML = pintuHtml();
+    umumkan();
+  };
+  /* pengumuman dari pemilik: di atas kolom cari, hilang sendiri setelah tanggal berakhir */
+  function umumkan(){
+    var main = document.getElementById('main'), w = document.getElementById('umum'), a = SH.isi.pengumuman(); if(!main) return;
+    if(!a.length){ if(w) w.remove(); return; }
+    if(!w){ w = document.createElement('section'); w.id = 'umum'; w.className = 'sh-umum sh-awal'; w.setAttribute('aria-label', 'Pengumuman'); main.insertBefore(w, main.firstChild); }
+    w.innerHTML = a.map(function(p){ var h = I('info', 'sm') + '<span>' + esc(p.teks) + '</span>'; return p.tautan ? '<a href="' + esc(p.tautan) + '" target="_blank" rel="noopener noreferrer">' + h + I('external', 'xs') + '</a>' : '<p>' + h + '</p>'; }).join('');
+  }
+
+  /* =================================================================
+     HITUNG IURAN: siapa yang dihitung · cara bayar (#bayar-iuran)
+     ================================================================= */
+  function bayarHash(){ var m = /^#bayar-iuran(?:[\/-](\d+|selesai))?$/.exec(location.hash); return m ? (m[1] || '0') : null; }
+  function bayarView(app, pos){
+    var B = K.bayarIuran, L = B.langkah, n = L.length, dir = (SH.base || '') + 'assets/tutorial/';
+    var i = pos === 'selesai' ? n + 1 : Math.max(0, Math.min(n, +pos || 0)), l = L[i - 1];
+    var ke = function(x){ return '#bayar-iuran' + (x > n ? '/selesai' : x ? '/' + x : ''); };
+    SH.statusBadge(B.status, B.diperiksa);
+    var isi;
+    if(i === 0){
+      isi = '<div class="sh-fokus-teks"><h1 class="sh-tanya">Cara bayar iuran</h1><p>Dapat dilakukan dari HP dengan kode iuran dan QRIS, tanpa perlu antre.</p>' +
+        '<h2>Yang perlu disiapkan</h2>' + centang(['Kode iuran', 'Aplikasi bank atau dompet digital yang dapat memindai QRIS', 'Saldo sesuai total iuran']) +
+        lipat('Bentuk kode iuran menurut jenis peserta', '<div class="sh-baris is-rapat">' + B.kode.map(function(k){ return '<div><span class="t">' + esc(k.segmen) + '<small>' + esc(k.format) + '</small></span></div>'; }).join('') + '</div>' +
+          '<p>Belum mengetahui kode iuran Anda? <button type="button" class="sh-linkbtn" data-sh-konsul="Cara bayar iuran: menanyakan kode iuran">Petugas kami siap membantu</button>.</p>') +
+        (B.status !== 'terverifikasi' && !SH.pengelola ? '<p class="sh-kecil">Sebagian isi panduan ini masih kami tinjau. Mohon mengikuti ketentuan di kanal resmi.</p>' : '') + '</div>' +
+        '<figure class="sh-fokus-gambar is-sampul">' + gambar('simulasi') + '</figure>';
+    } else if(i <= n){
+      isi = '<figure class="sh-fokus-gambar"><img src="' + esc(dir + l.gambar) + '" alt="' + esc('Langkah ' + i + ': ' + l.judul) + '" width="560" height="700" decoding="async"></figure>' +
+        '<div class="sh-fokus-teks"><small>Cara bayar iuran, langkah ' + i + ' dari ' + n + '</small><h1>' + esc(l.judul) + '</h1><p>' + esc(l.teks) + '</p>' +
+        (i === 1 ? tombol(B.kanal, 'sh-btn') : '') + (i === 2 ? '<a class="sh-tautan" href="#bayar-iuran">Lihat bentuk kode iuran</a>' : '') + '</div>';
+    } else {
+      isi = '<div class="sh-fokus-teks"><h1 class="sh-tanya">Selesai. Mohon simpan bukti bayarnya.</h1><p>Bukti bayar tersedia di aplikasi bank atau dompet digital Anda.</p>' +
+        lipat('Saran saat membayar dengan QRIS', bullets(B.tipsQris)) +
+        (B.metodeLain ? lipat('Membayar tanpa QRIS', '<p>' + esc(B.metodeLain.teks) + '</p>' + (B.metodeLain.grup || []).map(function(g){ return '<p><b>' + esc(g.judul) + '</b><br>' + esc(g.isi) + '</p>'; }).join('') + '<p class="sh-kecil">' + esc(B.metodeLain.catatan || '') + '</p>') : '') +
+        '<p class="sh-kecil">' + esc(B.keamanan) + '</p>' + tombol(B.kanal, 'sh-btn') + '</div><figure class="sh-fokus-gambar is-sampul">' + gambar('kontak') + '</figure>';
     }
-    var recent = SH.recent.list().slice(0, 3);
-    app.innerHTML =
-      '<section class="sh-section" style="margin-top:28px" aria-labelledby="doorTitle">' + sectionHead('Mulai dari kebutuhan Anda', '', null, 'doorTitle') +
-        '<div class="sh-doors">' + DOORS.map(door).join('') + '</div>' +
-        (recent.length ? '<div class="sh-recent" style="margin-top:14px" aria-label="Terakhir dibuka"><span>Terakhir dibuka:</span>' + recent.map(function(r){
-          return '<a class="sh-chip" href="' + esc(r.u) + '" title="' + esc(ago(r.ts)) + '">' + I(r.i || 'history', 'xs') + esc(r.t) + '</a>';
-        }).join('') + '</div>' : '') +
-      '</section>';
+    document.body.classList.add('sh-modefokus');
+    app.innerHTML = '<section class="sh-fokus" id="bayar-iuran" aria-label="Cara bayar iuran">' +
+      '<div class="sh-bilah"><a class="sh-bulat" href="' + (i ? ke(i - 1) : '#') + '" aria-label="Kembali">' + I('back') + '</a>' +
+        '<div class="sh-maju" role="img" aria-label="' + (i > n ? 'Selesai' : i ? 'Langkah ' + i + ' dari ' + n : 'Persiapan') + '">' + L.map(function(_, k){ return '<i' + (k < i ? ' class="ya"' : '') + '></i>'; }).join('') + '</div>' +
+        '<a class="sh-bulat" href="#" aria-label="Tutup">' + I('close') + '</a></div>' +
+      '<div class="sh-fokus-isi' + (i && i <= n ? '' : ' is-teks') + '">' + isi + '</div>' +
+      '<div class="sh-bawah"><a class="sh-utama" href="' + (i > n ? '#' : ke(i + 1)) + '">' + (i === 0 ? 'Mulai' : i > n ? 'Selesai' : 'Lanjut') + '</a></div></section>';
+    if(L[i]) new Image().src = dir + L[i].gambar;
+    window.scrollTo(0, 0);
+    var h = app.querySelector('h1'); if(h && bayarView.siap){ h.tabIndex = -1; h.focus({ preventScroll:true }); } bayarView.siap = true;
+  }
+  R.simulasi = function(app){
+    var OPSI = [
+      { s:'pu', t:'Pekerja Badan Usaha', d:'Karyawan toko, warung, bengkel, pabrik, kantor' },
+      { s:'bpu', t:'Pekerja Mandiri/Informal', d:'Ojek online, petani, nelayan, pedagang' },
+      { s:'jakon', t:'Pekerja Proyek', d:'Proyek bangunan, jalan, dan renovasi' },
+      { s:'pmi', t:'Pekerja Migran', d:'Bekerja di luar negeri' }
+    ];
+    function pintu(){
+      document.body.classList.remove('sh-modefokus');
+      app.innerHTML = '<div class="sh-hitung" id="hitungAwal" data-mode="awal">' +
+        '<h1 class="sh-tanya">Siapa yang akan dihitung iurannya?</h1>' +
+        '<div class="sh-carirow"><form class="sh-search is-garis" id="simSearch" role="search" action="' + SH.url('simulasi') + '" method="get">' + I('search') +
+          '<label class="sh-sr" for="simInput">Ketik pekerjaan atau jenis usaha</label><input id="simInput" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Pekerjaan atau usahanya">' +
+          '<button type="button" class="sh-clear" hidden aria-label="Hapus teks">' + I('close', 'sm') + '</button><button type="button" class="sh-mic" hidden aria-label="Ucapkan pekerjaan atau usahanya" aria-pressed="false">' + I('mic') + '</button></form>' +
+          '<div class="sh-listen">Kami mendengarkan. Silakan berbicara.</div></div>' +
+        '<div id="simResults" aria-live="polite"></div>' +
+        '<div class="sh-awal"><p class="sh-kecil">atau pilih langsung</p><nav class="sh-pilih is-dua" aria-label="Jenis peserta">' + OPSI.map(function(o){
+          return '<a href="' + esc(SH.href(SIM_OF[o.s])) + '">' + gambar(o.s) + '<span><b>' + esc(o.t) + '</b><small>' + esc(o.d) + '</small></span></a>';
+        }).join('') + '</nav><a class="sh-tautan" href="#bayar-iuran">Sudah menjadi peserta? Lihat cara bayar iuran</a></div></div>';
+      var root = document.getElementById('hitungAwal');
+      pasangCari({ root:root, form:'simSearch', results:'simResults' });
+    }
+    function tampil(){ var b = bayarHash(); if(b !== null && K.bayarIuran) bayarView(app, b); else pintu(); }
+    window.addEventListener('hashchange', tampil);
+    tampil();
   };
 
   /* =================================================================
-     INFO PROGRAM: siapa ikut apa, skala usaha, 5 program, dasar hukum
-     (menggantikan halaman Program, Segmen Peserta, dan Peraturan)
+     KLAIM & MANFAAT: pilih keadaan → jawaban, dokumen, rincian program
+     Hash lama tetap berlaku: #jkk #jkm #jht #jp #jkp #skala-usaha #dasar-hukum
      ================================================================= */
   var HUKUM = window.PERATURAN || { items:[], programs:{} };
+  function kejadian(id){ return KL.kejadian.filter(function(x){ return x.id === id; })[0]; }
+  function ikutHtml(p){
+    return '<div class="sh-baris is-rapat">' + PG.segmen.filter(function(s){ return (s.program || {})[p.id]; }).map(function(s){
+      return '<div><span class="t">' + esc(s.nama) + ' ' + badge(s.program[p.id]) + ((p.iuran || {})[s.id] ? '<small>' + esc(p.iuran[s.id]) + '</small>' : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  /* formulir resmi (data/formulir.js) */
+  function semuaFormulir(){ var F = window.FORMULIR, o = []; if(F) F.kelompok.forEach(function(g){ g.isi.forEach(function(x){ o.push(x); }); }); return o; }
+  function barisFormulir(x){
+    if(x.isi) return '<a id="' + esc(x.id) + '" href="' + esc(SH.url('isi', null, x.id)) + '"><span class="t">' + esc(x.judul) + '<small>' + esc(x.nomor) + ', isi di sini lalu unduh</small></span>' + I('chevron', 'sm') + '</a>';
+    return '<a id="' + esc(x.id) + '" href="' + esc(SH.tautanFormulir(x)) + '" target="_blank" rel="noopener noreferrer"><span class="t">' + esc(x.judul) + '<small>' + esc(x.nomor) + '</small></span>' + I('external', 'sm') + '</a>';
+  }
+  function formulirKlaim(k){
+    var f = semuaFormulir().filter(function(x){ return (k.formulir || []).indexOf(x.id) >= 0; });
+    return f.length ? '<section><h3>Formulir</h3><div class="sh-baris">' + f.map(barisFormulir).join('') + '</div><a class="sh-tautan" href="' + esc(SH.url('formulir')) + '">Semua formulir</a></section>' : '';
+  }
+  function rinciHtml(k){
+    var p = progById(k.id) || {}, t = k.tombol || [];
+    return '<section class="sh-blok">' + (k.sapa ? '<p class="ket">' + esc(k.sapa) + '</p>' : '') + '<h2>' + esc(k.utama) + '</h2><p class="ket">' + esc(k.ket) + '</p>' +
+        '<div class="sh-aksi">' + t.map(function(o, i){ return tombol(o, i ? 'sh-kedua' : 'sh-utama is-putih'); }).join('') + '</div></section>' +
+      '<section><h3>' + esc(k.daftarJudul) + '</h3>' + centang(k.daftar) + '</section>' +
+      '<section><h3>' + esc(k.siapkanJudul) + '</h3>' + centang(k.siapkan) + (k.catatan ? '<p class="sh-kecil">' + esc(k.catatan) + '</p>' : '') + '</section>' + formulirKlaim(k) +
+      '<div class="sh-lipatgrup">' +
+        lipat('Manfaat lengkap ' + esc(p.kode || ''), '<p>' + esc(p.singkat || '') + '</p>' + bullets(p.manfaat) + SH.sourceHtml(p.sumber, 'Sumber')) +
+        lipat('Siapa yang ikut dan iurannya', ikutHtml(p) + '<p class="sh-kecil"><a href="' + esc(SH.url('simulasi')) + '">Hitung iurannya</a></p>') +
+      '</div>' +
+      '<button type="button" class="sh-tautan" data-sh-konsul="Klaim &amp; manfaat: ' + esc(k.judul) + '">' + I('headset', 'sm') + 'Minta dibantu petugas</button>' +
+      SH.statusBadge(KL.status, KL.diperiksa);
+  }
+  function matriks(){
+    return '<div class="sh-table-wrap"><table class="sh-table sh-matriks"><thead><tr><th>Program</th>' + PG.segmen.map(function(s){ return '<th scope="col">' + esc(s.nama) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      PG.program.map(function(p){ return '<tr><th scope="row"><a href="#' + p.id + '">' + esc(p.nama.replace('Jaminan ', '')) + '</a></th>' + PG.segmen.map(function(s){ return '<td>' + badge((s.program || {})[p.id] || '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div><p class="sh-kecil">Karyawan tetap perusahaan konstruksi termasuk Pekerja Badan Usaha.</p>';
+  }
+  function skalaHtml(){
+    var S = PG.skalaUsaha; if(!S) return '';
+    return '<p>' + esc(S.sub) + '</p><div class="sh-baris is-rapat">' + S.baris.map(function(r){
+      return '<div><span class="t">' + esc(r.skala) + '<small>' + esc(r.acuan) + '</small></span><span class="u">' + r.wajib.map(function(id){ return progById(id).kode; }).join(', ') + '</span></div>';
+    }).join('') + '</div><p class="sh-kecil">' + esc(S.catatan) + '</p>' + SH.sourceHtml(S.sumber, 'Dasar');
+  }
   function hukumHtml(){
-    if(!(HUKUM.items || []).length) return '';
-    return '<section class="sh-section sh-anchor" id="dasar-hukum" aria-label="Dasar hukum">' +
-      '<details class="sh-disclosure" id="dhBox"><summary>Dasar hukum (' + HUKUM.items.length + ' peraturan)</summary><div class="sh-disclosure-body">' +
-        '<div class="sh-chips" role="group" aria-label="Saring menurut program">' +
-          [''].concat(Object.keys(HUKUM.programs)).map(function(k){
-            return '<button type="button" class="sh-chip" data-prog="' + k + '" aria-pressed="false">' + esc(k ? HUKUM.programs[k] : 'Semua') + '</button>';
-          }).join('') + '</div>' +
-        '<div id="perList" class="sh-hukum"></div>' +
-        '<p class="sh-sub" style="margin:10px 0 0">Ringkasan bukan pengganti teks resmi.' + (HUKUM.diperiksa ? ' Tautan diperiksa ' + esc(SH.fmtDate(HUKUM.diperiksa)) + '.' : '') + '</p>' +
-      '</div></details></section>';
+    return '<div class="sh-chips" role="group" aria-label="Saring menurut program">' + [''].concat(Object.keys(HUKUM.programs)).map(function(k){
+        return '<button type="button" class="sh-chip" data-prog="' + k + '" aria-pressed="false">' + esc(k ? HUKUM.programs[k] : 'Semua') + '</button>'; }).join('') + '</div>' +
+      '<div id="perList" class="sh-hukum"></div><p class="sh-kecil">Ringkasan ini bukan pengganti teks resmi.' + (HUKUM.diperiksa ? ' Tautan diperiksa ' + esc(SH.fmtDate(HUKUM.diperiksa)) + '.' : '') + '</p>';
   }
   function hukumInit(app){
-    var box = document.getElementById('dhBox'); if(!box) return;
+    var box = document.getElementById('dasar-hukum'); if(!box) return;
     var prog = SH.param('program') || '';
     if(!HUKUM.programs[prog]) prog = '';
     function draw(){
@@ -191,12 +227,12 @@
           '<small>' + esc(it.ringkas) + '</small>' +
           ((it.tautan || []).length ? '<span class="sh-hukum-links">' + it.tautan.map(function(t){ return '<a href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.label) + ' ' + I('external', 'xs') + '</a>'; }).join('') + '</span>' : '') +
         '</div>';
-      }).join('') || '<div class="sh-empty">Belum ada peraturan untuk program ini.</div>';
+      }).join('') || '<p>Belum ada peraturan untuk program ini.</p>';
     }
     function open(p){
       if(p != null) prog = HUKUM.programs[p] ? p : '';
       draw(); box.open = true;
-      setTimeout(function(){ jumpTo(document.getElementById('dasar-hukum')); }, 0);
+      setTimeout(function(){ jumpTo(box); }, 0);
     }
     app.addEventListener('click', function(e){
       var b = e.target.closest('[data-prog]');
@@ -207,229 +243,108 @@
     draw();
     if(prog || location.hash === '#dasar-hukum') open();
   }
-  /* ikon program V7 (assets/img/ilustrasi-v7/ikon-<id>.webp); program lain memakai ikon garis */
-  var PROG_IKON = { jkk:1, jkm:1, jht:1, jp:1, jkp:1 };
-  function progIcon(p, small){
-    if(!PROG_IKON[p.id]) return small ? '' : '<span class="ic">' + I(p.ikon) + '</span>';
-    var s = small ? 20 : 52;
-    return '<img class="picon" src="' + esc((SH.base || '') + 'assets/img/ilustrasi-v7/ikon-' + p.id + '.webp') + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" decoding="async">';
-  }
   R.program = function(app){
-    var S = PG.skalaUsaha;
     app.innerHTML =
-      '<nav class="sh-chips sh-progswitch" aria-label="Pilih program">' + PG.program.map(function(p){
-        return '<a class="sh-chip" href="#' + esc(p.id) + '" data-prog-chip="' + esc(p.id) + '">' + progIcon(p, true) + esc(p.kode) + ' · ' + esc(p.nama.replace('Jaminan ', '')) + '</a>';
-      }).join('') + '</nav>' +
-      '<section class="sh-section" aria-labelledby="mxTitle">' + sectionHead('Siapa ikut program apa?', 'Ketuk kode segmen untuk menghitung iurannya.', null, 'mxTitle') +
-        matrix() + '<p class="sh-sub" style="margin-top:10px">Karyawan tetap perusahaan konstruksi (staf kantor, admin) termasuk <b>Penerima Upah</b>.</p></section>' +
-      (S ? '<section class="sh-section sh-anchor" id="skala-usaha" aria-labelledby="skTitle">' + sectionHead(S.judul, esc(S.sub || ''), null, 'skTitle') + skalaHtml() + '</section>' : '') +
-      PG.program.map(function(p){
-        var segs = PG.segmen.filter(function(s){ return (s.program || {})[p.id]; });
-        var iur = PG.segmen.filter(function(s){ return (p.iuran || {})[s.id]; });
-        var hukum = (HUKUM.items || []).some(function(it){ return it.program.indexOf(p.id) >= 0; });
-        return '<section class="sh-card sh-progcard sh-anchor" id="' + esc(p.id) + '">' +
-          '<div class="sh-block-head"><div class="sh-prog-head">' + progIcon(p) + '<div><div class="code">' + esc(p.kode) + '</div><h2 class="sh-h2">' + esc(p.nama) + '</h2></div></div>' + SH.statusBadge(p.status, p.diperiksa) + '</div>' +
-          '<p>' + esc(p.singkat) + '</p>' + bullets(p.manfaat) +
-          '<details class="sh-disclosure"><summary>Siapa yang ikut' + (iur.length ? ', iuran,' : '') + ' & sumber</summary><div class="sh-disclosure-body">' +
-            '<div class="sh-prog-for" style="margin-top:0">' + segs.map(function(s){ return '<a' + SH.aAttrs(SIM_OF[s.id]) + '>' + esc(s.nama) + ' ' + badge(s.program[p.id]) + '</a>'; }).join('') + '</div>' +
-            (iur.length ? '<div class="sh-iuran">' + iur.map(function(s){ return '<div><b>' + esc(s.kode) + '</b><span>' + esc(p.iuran[s.id]) + '</span></div>'; }).join('') + '</div>' : '') +
-            SH.sourceHtml(p.sumber) +
-          '</div></details>' +
-          '<div class="sh-btn-row">' +
-            btn({ label:'Cara klaim ' + p.kode, page:'home', query:{ q:(p.klaim && p.klaim.q) || 'klaim ' + p.kode.toLowerCase() } }, 'is-primary') +
-            btn({ label:'Hitung iuran', page:'simulasi' }) +
-            (hukum ? '<a class="sh-btn is-outline is-small" href="#dasar-hukum" data-hukum="' + esc(p.id) + '">Dasar hukum ' + I('arrow', 'xs') + '</a>' : '') +
-          '</div>' +
-        '</section>';
-      }).join('') +
-      hukumHtml();
-    progSwitch(app);
+      '<div class="sh-klaim" id="klaimDua"><div class="sh-klaim-pilih"><h1 class="sh-tanya">' + esc(KL.tanya) + '</h1><nav class="sh-pilih" aria-label="Keadaan">' + KL.kejadian.map(function(k){
+          return '<a href="#' + k.id + '" data-kej="' + k.id + '">' + ikonProgram(k.id) + '<span><b>' + esc(k.judul) + '</b><small>' + esc((progById(k.id) || {}).nama || '') + '</small></span></a>';
+        }).join('') + '</nav></div>' +
+        '<div class="sh-klaim-isi" id="klaimIsi" aria-live="polite"></div></div>' +
+      '<section class="sh-lipatgrup sh-klaim-lain" aria-label="Penjelasan lain">' +
+        '<a href="' + esc(SH.url('formulir')) + '">Formulir klaim dan kepesertaan' + I('chevron', 'sm') + '</a>' +
+        lipat('Siapa ikut program apa', matriks(), 'siapa-ikut') + lipat(esc((PG.skalaUsaha || {}).judul || 'Program menurut ukuran usaha'), skalaHtml(), 'skala-usaha') +
+        ((HUKUM.items || []).length ? lipat('Dasar hukum (' + HUKUM.items.length + ' peraturan)', hukumHtml(), 'dasar-hukum') : '') + '</section>';
+    var dua = document.getElementById('klaimDua'), isi = document.getElementById('klaimIsi'), pertama = true;
+    function tampil(){
+      var h = decodeURIComponent(location.hash.slice(1)), k = kejadian(h), d = document.getElementById(h);
+      dua.classList.toggle('is-rinci', !!k);
+      app.classList.toggle('is-rinci', !!k);
+      SH.kepala(k ? { judul:k.pendek || k.judul, sub:(progById(k.id) || {}).nama, kembali:'#' } : null);
+      var x = k || KL.kejadian[0];
+      if(isi.getAttribute('data-id') !== x.id){ isi.setAttribute('data-id', x.id); isi.innerHTML = rinciHtml(x); SH.applyLinks(isi); }
+      dua.querySelectorAll('[data-kej]').forEach(function(a){ if(a.getAttribute('data-kej') === x.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if(!k && d && d.tagName === 'DETAILS'){ d.open = true; setTimeout(function(){ jumpTo(d); }, 0); }
+      else if(!pertama || k) window.scrollTo(0, 0);
+      pertama = false;
+    }
     hukumInit(app);
+    window.addEventListener('hashchange', tampil);
+    tampil();
   };
 
   /* =================================================================
-     SIMULASI (hub)
-     ================================================================= */
-  /* ---------- cara bayar iuran (data: KONTEN.bayarIuran) — tampil di simulasi.html#bayar-iuran ---------- */
-  function bayarHtml(){
-    var B = K.bayarIuran; if(!B || !(B.langkah || []).length) return '';
-    var dir = (SH.base || '') + 'assets/tutorial/', n = B.langkah.length;
-    var qrisAt = B.langkah.map(function(l){ return !!l.qris; }).indexOf(true);
-    function shot(src, alt){
-      return '<a class="pb-shot" href="' + esc(dir + src) + '" target="_blank" rel="noopener" aria-label="Perbesar gambar: ' + esc(alt) + '">' +
-        '<img src="' + esc(dir + src) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" width="560" height="700"></a>';
-    }
-    var dots = B.langkah.map(function(l, i){ return '<button type="button" class="pb-dot' + (l.qris ? ' is-qris' : '') + '" data-pb-go="' + i + '" aria-label="Langkah ' + (i + 1) + ': ' + esc(l.judul) + '"></button>'; }).join('');
-    return '<section class="sh-section sh-anchor pb" id="bayar-iuran" aria-labelledby="pbTitle">' +
-      sectionHead(B.judul, esc(B.ringkas), null, 'pbTitle') +
-      '<div class="sh-card is-accent pb-intro">' +
-        '<div class="pb-qris"><span class="pb-qris-badge">QRIS</span><div><strong>Paling mudah: bayar dengan QRIS</strong>' +
-          '<small>Bisa dari hampir semua aplikasi bank dan e-wallet. Langkah ' + (qrisAt + 1) + '–' + n + ' di bawah.</small></div></div>' +
-        ((B.siapkan || []).length ? '<details class="sh-disclosure"><summary>Yang perlu disiapkan</summary><div class="sh-disclosure-body">' + checklist(B.siapkan) + '</div></details>' : '') +
-        '<details class="sh-disclosure pb-kode"><summary>Format kode iuran per segmen</summary><div class="sh-disclosure-body">' +
-          '<div class="sh-table-wrap"><table class="sh-table"><thead><tr><th>Segmen</th><th>Kode iuran</th></tr></thead><tbody>' +
-          (B.kode || []).map(function(k){ return '<tr><td>' + esc(k.segmen) + '</td><td>' + esc(k.format) + '<br><code>' + esc(k.contoh) + '</code></td></tr>'; }).join('') +
-          '</tbody></table></div>' +
-          '<p class="sh-sub" style="margin:10px 0 0">Belum tahu kode iuran Anda? <button type="button" class="sh-linkbtn" data-sh-konsul="Cara bayar iuran: menanyakan kode iuran">Konsultasi Langsung</button> atau datangi kantor cabang.</p>' +
-        '</div></details>' +
-        '<div class="sh-btn-row"><a class="sh-btn is-primary"' + SH.aAttrs(B.kanal) + '>' + I('wallet', 'sm') + esc(B.kanal.label) + ' ' + I('external', 'xs') + '</a></div>' +
-      '</div>' +
-      '<div class="pb-stepper">' +
-        '<div class="pb-bar"><span class="pb-count" aria-live="polite">Langkah <b data-pb-now>1</b> dari ' + n + '</span>' +
-          '<span class="pb-nav"><button type="button" class="pb-arrow" data-pb-dir="-1" aria-label="Langkah sebelumnya">' + I('back', 'sm') + '</button>' +
-          '<button type="button" class="pb-arrow" data-pb-dir="1" aria-label="Langkah berikutnya">' + I('arrow', 'sm') + '</button></span></div>' +
-        '<ol class="pb-track" tabindex="0" aria-label="Langkah pembayaran, geser ke samping">' + B.langkah.map(function(l, i){
-          return '<li class="pb-step' + (l.qris ? ' is-qris' : '') + '">' +
-            shot(l.gambar, 'Langkah ' + (i + 1) + ': ' + l.judul) +
-            '<div class="pb-text"><div class="pb-num"><span>' + (i + 1) + '</span>' + (l.qris ? '<em>QRIS</em>' : '') + '</div>' +
-            '<h3>' + esc(l.judul) + '</h3><p>' + esc(l.teks) + '</p></div></li>';
-        }).join('') + '</ol>' +
-        '<div class="pb-dots">' + dots + '</div>' +
-      '</div>' +
-      ((B.tipsQris || []).length ? '<details class="sh-disclosure pb-tips"><summary>Tips bayar dengan QRIS</summary><div class="sh-disclosure-body">' + bullets(B.tipsQris) + '</div></details>' : '') +
-      (B.metodeLain ? '<details class="sh-disclosure pb-lain"><summary>Metode lain: mobile banking, internet banking, bank</summary><div class="sh-disclosure-body pb-lain-body">' +
-          shot(B.metodeLain.gambar, 'Pilihan metode pembayaran lain') +
-          '<div><p style="margin-top:0">' + esc(B.metodeLain.teks) + '</p>' +
-          (B.metodeLain.grup || []).map(function(g){ return '<p class="pb-grup"><strong>' + esc(g.judul) + '</strong><span>' + esc(g.isi) + '</span></p>'; }).join('') +
-          (B.metodeLain.catatan ? '<p class="sh-sub">' + esc(B.metodeLain.catatan) + '</p>' : '') + '</div>' +
-        '</div></details>' : '') +
-      (B.keamanan ? SH.safe(esc(B.keamanan)) : '') +
-      '<div class="sh-block-head" style="margin-top:6px">' + SH.statusBadge(B.status, B.diperiksa) + '</div>' +
-      SH.sourceHtml(B.sumber) +
-    '</section>';
-  }
-  function bayarInit(root){
-    var sec = root.querySelector('#bayar-iuran'); if(!sec) return;
-    var track = sec.querySelector('.pb-track'), items = [].slice.call(track.children);
-    var dots = [].slice.call(sec.querySelectorAll('.pb-dot')), now = sec.querySelector('[data-pb-now]');
-    var prev = sec.querySelector('[data-pb-dir="-1"]'), next = sec.querySelector('[data-pb-dir="1"]');
-    function cur(){
-      var x = track.scrollLeft, best = 0, d = 1e9;
-      items.forEach(function(it, i){ var dd = Math.abs(it.offsetLeft - track.offsetLeft - x); if(dd < d){ d = dd; best = i; } });
-      return best;
-    }
-    function go(i){
-      i = Math.max(0, Math.min(items.length - 1, i));
-      track.scrollTo({ left:items[i].offsetLeft - track.offsetLeft, behavior:'smooth' });
-    }
-    function sync(){
-      var i = cur(), end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      var vis = Math.max(1, Math.floor((track.clientWidth + 12) / ((items[0].offsetWidth || 1) + 12)));
-      if(end) i = Math.max(i, items.length - vis);
-      now.textContent = vis > 1 ? (i + 1) + '–' + Math.min(items.length, i + vis) : (i + 1);
-      dots.forEach(function(d, k){ d.classList.toggle('is-on', k === i); d.setAttribute('aria-current', k === i ? 'step' : 'false'); });
-      prev.disabled = track.scrollLeft <= 4; next.disabled = end;
-    }
-    var t; track.addEventListener('scroll', function(){ clearTimeout(t); t = setTimeout(sync, 60); }, { passive:true });
-    sec.addEventListener('click', function(e){
-      var a = e.target.closest('[data-pb-dir]'); if(a){ go(cur() + (+a.getAttribute('data-pb-dir'))); return; }
-      var g = e.target.closest('[data-pb-go]'); if(g) go(+g.getAttribute('data-pb-go'));
-    });
-    track.addEventListener('keydown', function(e){
-      if(e.key === 'ArrowRight'){ e.preventDefault(); go(cur() + 1); }
-      if(e.key === 'ArrowLeft'){ e.preventDefault(); go(cur() - 1); }
-    });
-    window.addEventListener('resize', sync);
-    sync();
-  }
-
-
-  R.simulasi = function(app){
-    var S = K.simulasi || {}, segs = S.segmen || [], P = S.pertanyaan || { opsi:[] }, by = {};
-    segs.forEach(function(s){ by[s.id] = s; });
-    var ICON = { pu:'building', bpu:'user', jakon:'helmet', pmi:'plane' };
-    app.innerHTML =
-      '<section class="sh-section" style="margin-top:4px" aria-labelledby="simQ">' + sectionHead(P.judul, '', null, 'simQ') +
-        '<div class="sh-simcards">' + P.opsi.map(function(o){
-          var s = by[o.ke]; if(!s) return '';
-          return '<a class="sh-simcard"' + SH.aAttrs({ page:s.page, query:s.query }) + '>' +
-            (function(a){ return '<span class="art"><img src="' + esc(a.src) + '" alt="" width="' + a.w + '" height="' + a.h + '" loading="lazy" decoding="async"></span>'; })(SH.artInfo(s.id)) +
-            '<span class="tx"><small class="seg">' + I(ICON[s.id], 'xs') + esc(s.label) + '</small><strong>' + esc(o.label) + '</strong>' +
-              '<small class="ex">Contoh: ' + esc(s.contoh) + '</small>' +
-              '<span class="go">Mulai hitung ' + I('arrow', 'xs') + '</span></span></a>';
-        }).join('') + '</div></section>' +
-      '<section class="sh-section" id="cari" aria-labelledby="simCari">' + sectionHead('Belum yakin? Ketik usaha atau pekerjaan', '', null, 'simCari') +
-        '<div id="simSearchWrap"><form class="sh-search" id="simSearch" role="search" action="' + SH.url('simulasi') + '" method="get">' + I('search') +
-          '<label class="sh-sr" for="simInput">Cari jenis usaha atau pekerjaan</label>' +
-          '<input id="simInput" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Contoh: bengkel las, ojol, kontraktor"><button type="submit" class="sh-go">Cari</button></form>' +
-        '<div id="simResults" aria-live="polite"></div></div></section>' +
-      bayarHtml() +
-      '<p class="sh-sub">Hasil hitung adalah perkiraan. Besaran resmi mengikuti tagihan dari kanal resmi.</p>';
-    if(SH.initSiteSearch) SH.initSiteSearch({ form:'simSearch', input:'simInput', results:'simResults', root:document.getElementById('simSearchWrap') });
-    bayarInit(app);
-  };
-
-
-  /* =================================================================
-     TANYA PETUGAS: Konsultasi Langsung, kantor cabang, kanal resmi
+     TANYA PETUGAS: nomor HP langsung di layar, kantor, kanal resmi
      ================================================================= */
   R.kontak = function(app){
-    var o = C.office || {}, ct = C.contact || {}, cc = ct.callCenter || '175';
-    var hasOffice = !!(o.name || o.address || o.hours || o.mapsUrl);
-    var rows = [
-      o.address ? ['pin', 'Alamat', esc(o.address)] : null,
-      o.hours ? ['clock', 'Jam layanan', esc(o.hours)] : null,
-      o.phone ? ['phone', 'Telepon', '<a href="tel:' + esc(String(o.phone).replace(/[^\d+]/g, '')) + '">' + esc(o.phone) + '</a>'] : null
-    ].filter(Boolean);
-    var CHANNELS = [
-      { ikon:'phone', label:'Contact Center ' + cc, desc:'Telepon layanan resmi', url:'tel:' + cc },
-      { ikon:'globe', label:'Situs resmi', desc:'bpjsketenagakerjaan.go.id', ext:'officialSite' },
-      { ikon:'smartphone', label:'Aplikasi JMO', desc:'Untuk peserta', page:'home', query:{ q:'aplikasi jmo' } },
-      { ikon:'wallet', label:'Lapak Asik', desc:'Klaim online', ext:'lapakAsik' },
-      { ikon:'search', label:'Lacak status klaim', ext:'trackingKlaim' },
-      { ikon:'monitor', label:'SIPP Online', desc:'Untuk perusahaan', ext:'sipp' },
-      { ikon:'helmet', label:'E-Jakon', desc:'Proyek konstruksi', ext:'ejakon' },
-      { ikon:'plane', label:'Portal PMI', desc:'Pekerja migran', ext:'pmiPortal' },
-      { ikon:'briefcase', label:'SIAPkerja (Kemnaker)', desc:'Lapor PHK dan klaim JKP', ext:'siapKerja' }
+    var o = C.office || {}, cc = (C.contact || {}).callCenter || '175';
+    var KANAL = [
+      { label:'Aplikasi JMO', desc:'Untuk peserta', ext:'jmo' },
+      { label:'Lapak Asik', desc:'Klaim dari rumah', ext:'lapakAsik' },
+      { label:'Lacak status klaim', ext:'trackingKlaim' },
+      { label:'SIPP Online', desc:'Untuk perusahaan', ext:'sipp' },
+      { label:'E-Jakon', desc:'Proyek konstruksi', ext:'ejakon' },
+      { label:'Portal PMI', desc:'Pekerja migran', ext:'pmiPortal' },
+      { label:'SIAPkerja', desc:'Lapor PHK dan klaim JKP (Kemnaker)', ext:'siapKerja' },
+      { label:'Situs resmi', desc:'bpjsketenagakerjaan.go.id', ext:'officialSite' }
     ];
-    var MAIN = CHANNELS.slice(0, 3).concat([CHANNELS[5]]), OTHER = CHANNELS.filter(function(c){ return MAIN.indexOf(c) < 0; });
-    function tile(o){
-      return '<a' + SH.aAttrs(o) + '><span class="ic">' + I(o.ikon, 'sm') + '</span><span class="tx">' + esc(o.label) + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span>' +
-        '<span class="go">' + I(SH.isExternal(o) ? 'external' : 'chevron', 'xs') + '</span></a>';
-    }
-    app.innerHTML =
-      '<div class="sh-kontak-grid">' +
-      '<section class="sh-anchor" id="kantor">' +
-        (hasOffice
-          ? '<div class="sh-office">' +
-              '<div class="sh-office-head"><span class="ic">' + I('building') + '</span><div><small>Kantor cabang</small><h3>' + esc(o.name || 'Kantor cabang') + '</h3></div></div>' +
-              (rows.length ? '<dl class="sh-office-dl">' + rows.map(function(r){ return '<div><dt>' + I(r[0], 'sm') + esc(r[1]) + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl>' : '') +
-              '<div class="sh-btn-row">' +
-                (o.mapsUrl ? '<a class="sh-btn is-primary" href="' + esc(o.mapsUrl) + '" target="_blank" rel="noopener noreferrer">' + I('navigate', 'sm') + 'Petunjuk arah</a>' : '') +
-                (o.address ? '<button type="button" class="sh-btn is-outline" data-copy-address>' + I('copy', 'sm') + 'Salin alamat</button>' : '') +
-                '<a class="sh-btn is-outline"' + SH.aAttrs({ ext:'officeDirectory' }) + '>' + I('pin', 'sm') + 'Kantor lain ' + I('external', 'xs') + '</a>' +
-              '</div>' +
-            '</div>'
-          : '<div class="sh-card" style="margin-top:0"><h2 class="sh-h2" style="margin-bottom:8px">Kantor cabang</h2><p><span class="sh-status draft">Belum diatur</span> Alamat kantor belum diisi pengelola. Gunakan direktori kantor resmi.</p>' + btnRow([{ label:'Direktori kantor resmi', ext:'officeDirectory' }], 'is-primary') + '</div>') +
-      '</section>' +
-      '<section class="sh-card sh-konsul-card sh-anchor" id="konsultasi"><span id="petugas"></span>' +
-        '<div class="sh-kicker" style="margin-bottom:8px">Konsultasi Langsung</div>' +
-        '<h2 class="sh-h2" style="margin:0 0 6px">Minta dihubungi</h2>' +
-        '<p style="margin-top:0">Tinggalkan nomor HP, kami yang menghubungi lewat telepon atau WhatsApp' + (o.hours ? ' (' + esc(o.hours) + ')' : '') + '.</p>' +
-        '<div class="sh-btn-row"><button type="button" class="sh-btn is-primary is-block" data-sh-konsul="Halaman Tanya petugas">' + I('headset', 'sm') + 'Konsultasi Langsung</button>' +
-          (SH.hasWhatsApp() ? '<button type="button" class="sh-btn is-outline" data-sh-wa="">' + I('chat', 'sm') + 'Chat WhatsApp</button>' : '') +
-          '<a class="sh-btn is-outline" href="tel:' + esc(cc) + '">' + I('phone', 'sm') + 'Telepon ' + esc(cc) + '</a></div>' +
-        SH.safe('Cukup nomor HP. Jangan kirim NIK, KPJ, foto KTP/KK, rekening, OTP, atau kata sandi.') +
-      '</section>' +
-      '</div>' +
-      '<section class="sh-section sh-anchor" id="kanal"><span id="kanal-resmi"></span>' +
-        sectionHead('Kanal resmi BPJS Ketenagakerjaan', 'Transaksi dan data pribadi hanya di kanal resmi berakhiran <b>bpjsketenagakerjaan.go.id</b>.', null, 'kanalTitle') +
-        '<div class="sh-linkgrid">' + MAIN.map(tile).join('') + '</div>' +
-        '<details class="sh-disclosure"><summary>Kanal lain (' + OTHER.length + ')</summary><div class="sh-disclosure-body">' + list(OTHER) + '</div></details>' +
-      '</section>';
+    app.innerHTML = '<div class="sh-tanyadua">' +
+      '<section class="sh-blok" id="konsultasi"><h1 id="petugas">Silakan tinggalkan nomor HP Anda</h1>' +
+        '<p class="ket">Petugas kami akan menghubungi melalui telepon atau WhatsApp' + (SH.jamLayanan() ? ' pada ' + esc(SH.jamLayanan()) : '') + '.</p><div id="kiForm"></div>' +
+        '<p class="ket sh-kecil">Cukup nomor HP. Mohon tidak mengirim NIK, KPJ, OTP, atau kata sandi.</p></section>' +
+      '<div class="sh-tanyalain">' +
+        '<a class="sh-kanal" href="tel:' + esc(cc) + '"><span class="wadah">' + I('phone') + '</span><span class="t"><b>Telepon ' + esc(cc) + '</b><small>Contact Center resmi</small></span>' + I('chevron', 'sm') + '</a>' +
+        '<section class="sh-kanal is-kantor sh-anchor" id="kantor"><span class="wadah">' + I('pin') + '</span><div class="t"><b>' + esc((o.name || 'Kantor cabang').replace(/^BPJS Ketenagakerjaan\s+/, '')) + '</b>' +
+          '<small>' + esc(o.address || '') + '</small>' + (o.hours ? '<small>' + esc(SH.jamLayanan()) + '</small>' : '') +
+          '<div class="sh-btn-row">' + (o.mapsUrl ? '<a class="sh-btn is-primary" href="' + esc(o.mapsUrl) + '" target="_blank" rel="noopener noreferrer">Petunjuk arah</a>' : '') +
+          (o.address ? '<button type="button" class="sh-btn" data-copy-address>Salin alamat</button>' : '') + '<a class="sh-btn"' + SH.aAttrs({ ext:'officeDirectory' }) + '>Kantor lain</a></div></div></section>' +
+        '<details class="sh-kanal is-lipat" id="kanal"><summary><span class="wadah">' + I('globe') + '</span><span class="t"><b id="kanal-resmi">Situs dan aplikasi resmi</b><small>JMO, Lapak Asik, SIPP, E-Jakon, dan lainnya</small></span>' + I('turun', 'sm') + '</summary>' +
+          '<div class="sh-baris">' + KANAL.map(function(k){ return '<a' + SH.aAttrs(k) + '><span class="t">' + esc(k.label) + (k.desc ? '<small>' + esc(k.desc) + '</small>' : '') + '</span>' + I('external', 'sm') + '</a>'; }).join('') + '</div></details>' +
+      '</div></div>';
+    SH.konsulInline(document.getElementById('kiForm'), 'Halaman Tanya petugas');
     app.addEventListener('click', function(e){
-      if(e.target.closest('[data-copy-address]')) SH.copyText((o.name ? o.name + ', ' : '') + o.address, 'Alamat kantor disalin.');
+      if(e.target.closest('[data-copy-address]')) SH.copyText((o.name ? o.name + ', ' : '') + o.address, 'Alamat kantor sudah disalin.');
     });
+    function bukaKanal(){ if(/^#kanal/.test(location.hash)) document.getElementById('kanal').open = true; }
+    window.addEventListener('hashchange', bukaKanal); bukaKanal();
   };
 
   /* =================================================================
      404: alamat halaman lama diarahkan ke pengganti yang setara
      ================================================================= */
+  /* =================================================================
+     FORMULIR: tautan unduhan dari situs resmi (data/formulir.js)
+     ================================================================= */
+  R.formulir = function(app){
+    var F = window.FORMULIR;
+    if(!F){ SH.loadScript('data/formulir.js').then(function(){ if(window.FORMULIR) R.formulir(app); }); return; }
+    app.innerHTML = '<h1 class="sh-tanya">Formulir apa yang Anda perlukan?</h1>' +
+      '<p class="sh-kecil">Formulir klaim diunduh dari situs resmi. Formulir kepesertaan dapat diisi di sini, lalu diunduh dan dicetak.</p>' +
+      '<nav class="sh-tab" aria-label="Kelompok formulir">' + F.kelompok.map(function(g){ return '<button type="button" data-kel="' + g.id + '">' + esc(g.pendek || g.judul) + '</button>'; }).join('') + '</nav>' +
+      '<div class="sh-duakol" id="formKel">' + F.kelompok.map(function(g){ 
+        var kosong = g.isi.filter(function(x){ return x.isi; });
+        return '<section data-kel-isi="' + g.id + '"><h2>' + esc(g.judul) + '</h2>' +
+          (g.id === 'klaim' ? '<a class="sh-resmi" href="' + esc(F.halaman) + '" target="_blank" rel="noopener noreferrer"><span class="t"><b>Halaman formulir di situs resmi</b><small>Setelah terbuka, silakan pilih tab Formulir</small></span>' + I('external', 'sm') + '</a>' : '') +
+          '<div class="sh-baris">' + g.isi.map(barisFormulir).join('') + '</div>' +
+          (kosong.length ? '<div class="sh-lipatgrup">' + lipat('Perlu formulir yang masih kosong?', '<div class="sh-baris">' + kosong.map(function(x){ return '<a href="' + esc(SH.tautanFormulir(x)) + '" target="_blank" rel="noopener noreferrer"><span class="t">' + esc(x.nomor) + '<small>Dari situs resmi</small></span>' + I('external', 'sm') + '</a>'; }).join('') + '</div>') + '</div>' : '') + '</section>'; }).join('') + '</div>' +
+      '<button type="button" class="sh-tautan" data-sh-konsul="Formulir: bantuan memilih atau mengisi formulir">' + I('headset', 'sm') + 'Belum yakin? Tanya petugas kami</button>' +
+      '<p class="sh-ditinjau">Tautan diperiksa ' + esc(SH.fmtDate(F.diperiksa)) + '. Bila ada yang tidak terbuka, silakan membuka <a href="' + esc(F.halaman) + '" target="_blank" rel="noopener noreferrer">halaman formulir resmi</a>.</p>';
+    function pilih(id){
+      app.querySelectorAll('[data-kel]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-kel') === id ? 'true' : 'false'); });
+      app.querySelectorAll('[data-kel-isi]').forEach(function(s){ s.classList.toggle('is-on', s.getAttribute('data-kel-isi') === id); });
+    }
+    app.addEventListener('click', function(e){ var b = e.target.closest('[data-kel]'); if(b) pilih(b.getAttribute('data-kel')); });
+    function tuju(){
+      var h = decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h), g = el && el.closest('[data-kel-isi]');
+      pilih(g ? g.getAttribute('data-kel-isi') : (h === 'peserta' ? 'peserta' : F.kelompok[0].id));
+      if(g){ el.classList.add('is-tuju'); setTimeout(function(){ jumpTo(el); }, 0); }
+    }
+    window.addEventListener('hashchange', tuju); tuju();
+  };
+
   var PINDAH = {
     'daftar': { q:'daftar', hash:{ pu:'daftar perusahaan', bpu:'daftar bpu', jakon:'daftar proyek konstruksi', pmi:'daftar pmi' } },
-    'klaim': { q:'klaim', hash:{ jht:'klaim jht', jkk:'klaim jkk', jkm:'klaim jkm', jp:'klaim jp', jkp:'klaim jkp' } },
+    'klaim': { page:'program', keepHash:true },
     'jmo': { q:'aplikasi jmo', hash:{ akun:'aktivasi jmo', saldo:'cek saldo jht', 'klaim-jht':'klaim jht', status:'lacak status klaim' } },
-    'formulir': { q:'formulir' },
+    'formulir': { page:'formulir' },
     'administrasi-pekerja': { q:'tambah karyawan' },
     'segmen': { page:'program' },
     'peraturan': { page:'program', hash:'dasar-hukum', keepQuery:true },
@@ -448,17 +363,12 @@
   }
   R['404'] = function(app){
     var to = pindahUrl();
-    if(to){ app.innerHTML = '<p class="sh-sub">Halaman ini sudah dipindahkan. Membuka penggantinya…</p>'; location.replace(to); return; }
-    app.innerHTML =
-      '<div id="nfWrap"><form class="sh-search" id="nfSearch" role="search" action="' + SH.url('home') + '" method="get">' + I('search') + '<label class="sh-sr" for="nfInput">Cari layanan</label>' +
-        '<input id="nfInput" name="q" type="search" autocomplete="off" placeholder="Contoh: klaim JHT, daftar BPU, bengkel"><button type="submit" class="sh-go">Cari</button></form>' +
-      '<div id="nfResults" aria-live="polite"></div></div>' +
-      '<section class="sh-section"><div class="sh-doors">' + DOORS.map(door).join('') + '</div></section>';
-    if(SH.initSiteSearch){
-      SH.initSiteSearch({ form:'nfSearch', input:'nfInput', results:'nfResults', root:document.getElementById('nfWrap'), readUrl:false, updateUrl:false });
-      var guess = decodeURIComponent(location.pathname.split('/').pop() || '').replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').trim();
-      if(guess && guess !== '404' && SH.siteSearch && SH.siteSearch.run){ document.getElementById('nfInput').value = guess; SH.siteSearch.run(guess); }
-    }
+    if(to){ app.innerHTML = '<p>Halaman ini sudah dipindahkan. Mohon tunggu sebentar.</p>'; location.replace(to); return; }
+    app.innerHTML = '<div class="sh-hitung" id="nfWrap" data-mode="awal"><h1 class="sh-tanya">Mohon maaf, halaman ini tidak ditemukan</h1>' +
+      '<div class="sh-carirow"><form class="sh-search is-garis" id="nfSearch" role="search" action="' + SH.url('home') + '" method="get">' + I('search') + '<label class="sh-sr" for="nfInput">Cari pekerjaan, usaha, atau layanan</label>' +
+        '<input id="nfInput" name="q" type="search" autocomplete="off" placeholder="Silakan ketik yang Anda cari"><button type="button" class="sh-clear" hidden aria-label="Hapus teks">' + I('close', 'sm') + '</button></form></div>' +
+      '<div id="nfResults" aria-live="polite"></div><div class="sh-awal">' + pintuHtml() + '</div></div>';
+    if(SH.initSiteSearch) pasangCari({ root:document.getElementById('nfWrap'), form:'nfSearch', results:'nfResults' });
   };
 
   /* =================================================================
@@ -467,9 +377,10 @@
   R.status = function(app){
     var rows = [], ext = [], cards = [];
     function stat(section, label, status, href, date){ rows.push({ section:section, label:label, status:status || 'draf', href:href, date:date }); }
+    if(KL.kejadian) stat('Klaim', 'Lima keadaan di Klaim & manfaat', KL.status, SH.url('program'), KL.diperiksa);
     PG.program.forEach(function(p){ stat('Program', p.kode + ' — ' + p.nama, p.status, SH.url('program', null, p.id), p.diperiksa); });
     PG.segmen.forEach(function(s){ stat('Segmen', s.nama + ' (' + s.kode + ')', s.status, SH.url('program'), s.diperiksa); });
-    if(PG.skalaUsaha) stat('Program', 'Program wajib menurut skala usaha', PG.skalaUsaha.status, SH.url('program', null, 'skala-usaha'), PG.skalaUsaha.diperiksa);
+    if(PG.skalaUsaha) stat('Program', 'Program wajib menurut ukuran usaha', PG.skalaUsaha.status, SH.url('program', null, 'skala-usaha'), PG.skalaUsaha.diperiksa);
     if(K.bayarIuran) stat('Hitung iuran', 'Cara bayar iuran (QRIS)', K.bayarIuran.status, SH.url('simulasi', null, 'bayar-iuran'), K.bayarIuran.diperiksa);
     /* kartu jawaban pencarian (data/layanan.js): kalimat jawaban baru tampil untuk umum setelah terverifikasi */
     ((window.LAYANAN_INDEX || {}).docs || []).forEach(function(d){
@@ -481,6 +392,7 @@
     });
     ((window.PERATURAN || {}).items || []).forEach(function(it){ (it.tautan || []).forEach(function(t){ ext.push({ label:it.nomor + ' — ' + t.label, url:t.url }); }); });
     PG.program.concat(PG.segmen).forEach(function(x){ (x.sumber || []).forEach(function(s){ if(s.url) ext.push({ label:'Sumber ' + (x.kode || '') + ' — ' + s.label, url:s.url }); }); });
+    semuaFormulir().forEach(function(x){ ext.push({ label:x.nomor, url:SH.tautanFormulir(x) }); });
     Object.keys(C.links || {}).reverse().forEach(function(k){ if(C.links[k]) ext.unshift({ label:'links.' + k, url:C.links[k] }); });
     var seenU = {}; ext = ext.filter(function(x){ if(seenU[x.url]) return false; seenU[x.url] = 1; return true; });
 
@@ -491,7 +403,7 @@
     var cfg = [
       ['Nama kantor cabang', 'office.name', o.name, 1], ['Alamat kantor', 'office.address', o.address, 1],
       ['Jam layanan', 'office.hours', o.hours, 1], ['Tautan Google Maps', 'office.mapsUrl', o.mapsUrl, 1],
-      ['Konsultasi Langsung: cara kirim', 'konsultasi.appsScriptUrl / emailTujuan', kCara, 1],
+      ['Minta dihubungi: cara kirim', 'konsultasi.appsScriptUrl / emailTujuan', kCara, 1],
       ['Telepon kantor (opsional)', 'office.phone', o.phone, 0],
       ['Nomor WhatsApp petugas (opsional)', 'contact.whatsappNumber', (C.contact || {}).whatsappNumber, 0],
       ['Batas upah minimal simulasi PU / BPU', 'simulasi.minUpahPU / minPenghasilanBPU', (SIM.minUpahPU ? SH.rupiah(SIM.minUpahPU) : '—') + ' / ' + (SIM.minPenghasilanBPU ? SH.rupiah(SIM.minPenghasilanBPU) : '—'), 0]
@@ -510,10 +422,11 @@
           return '<tr><td>' + esc(c[0]) + (c[2] && typeof c[2] === 'string' && c[2].length < 70 ? '<br><small class="sh-muted">' + esc(c[2]) + '</small>' : '') + '</td><td><code>' + esc(c[1]) + '</code></td><td>' +
             (c[2] ? '<span class="sh-status ok">Terisi</span>' : (c[3] ? '<span class="sh-status draft">Kosong</span>' : '<span class="sh-badge tidak">Kosong</span>')) + '</td></tr>';
         })) +
-        (KS.emailTujuan && !KS.appsScriptUrl ? '<p class="sh-sub" style="margin-top:10px">Konsultasi Langsung memakai FormSubmit. Kirim satu permintaan uji dari website yang sudah online, lalu klik <b>Activate Form</b> di email yang masuk ke ' + esc(KS.emailTujuan) + '. Untuk rekap otomatis di Google Sheets, pakai <code>tools/konsultasi-apps-script.gs</code> (README bagian 11).</p>' : '') +
-        '<div class="sh-btn-row"><button type="button" class="sh-btn is-soft is-small" data-sh-konsul="Uji dari halaman Status Konten">' + I('headset', 'xs') + 'Uji formulir Konsultasi Langsung</button></div>' +
+        '<p class="sh-sub" style="margin-top:10px">Mode pemilik (Google Sheet): <b id="isiPemilik">' + (SH.isi.aktif ? 'memeriksa sambungan…' : 'belum dipasang') + '</b>. Cara memasang dan memakainya ada di README bagian 12.</p>' +
+        (KS.emailTujuan && !KS.appsScriptUrl ? '<p class="sh-sub" style="margin-top:10px">Permintaan dihubungi memakai FormSubmit. Kirim satu permintaan uji dari website yang sudah online, lalu klik <b>Activate Form</b> di email yang masuk ke ' + esc(KS.emailTujuan) + '. Untuk rekap otomatis di Google Sheets, pakai <code>tools/konsultasi-apps-script.gs</code> (README bagian 11).</p>' : '') +
+        '<div class="sh-btn-row"><button type="button" class="sh-btn is-soft is-small" data-sh-konsul="Uji dari halaman Status Konten">' + I('headset', 'xs') + 'Uji formulir Minta dihubungi</button></div>' +
       '</section>' +
-      '<section class="sh-section"><h2 class="sh-h2">Status konten</h2><p class="sh-sub">Setelah dicek terhadap sumber resmi, ubah <code>status</code> menjadi <code>\'terverifikasi\'</code> dan isi <code>diperiksa</code> (YYYY-MM-DD) di <code>data/program.js</code>, <code>data/konten.js</code>, atau <code>data/layanan.js</code> (kartu jawaban).</p>' +
+      '<section class="sh-section"><h2 class="sh-h2">Status konten</h2><p class="sh-sub">Setelah dicek terhadap sumber resmi, ubah <code>status</code> menjadi <code>\'terverifikasi\'</code> dan isi <code>diperiksa</code> (YYYY-MM-DD) di <code>data/klaim.js</code>, <code>data/program.js</code>, <code>data/konten.js</code>, atau <code>data/layanan.js</code> (kartu jawaban).</p>' +
         table(['Bagian','Blok','Status'], rows.map(function(r){ return '<tr><td>' + esc(r.section) + '</td><td><a href="' + esc(r.href) + '">' + esc(r.label) + '</a></td><td>' + SH.statusBadge(r.status, r.date) + '</td></tr>'; })) + '</section>' +
       '<section class="sh-section"><h2 class="sh-h2">Kartu jawaban pencarian (' + cards.length + ')</h2><p class="sh-sub">Kalimat jawaban hanya tampil untuk umum bila <code>status: \'terverifikasi\'</code>. Selama draf, kartu hanya menampilkan judul, keterangan singkat, dan tombol. Ubah di <code>data/layanan.js</code>.</p>' +
         table(['Kartu','Kalimat jawaban','Tombol','Status'], cards.map(function(c){
@@ -528,6 +441,9 @@
         table(['Label','URL'], ext.map(function(x){ return '<tr><td>' + esc(x.label) + '</td><td style="word-break:break-all"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.url) + '</a></td></tr>'; })) +
       '</div></details></section>';
 
+    if(SH.isi.aktif) SH.isi.ambil().then(function(j){ document.getElementById('isiPemilik').textContent = 'terhubung, isi yang tayang dari ' + (j.waktu || '-') + ' WIB'; },
+      function(){ var x = document.getElementById('isiPemilik'); x.textContent = 'belum terbaca. Mohon periksa alamat isi.url, dan pastikan akses deployment PUBLIK adalah Siapa saja'; x.className = 'unset'; });
+
     if(!SH.siteSearch) return;
     SH.siteSearch.engine().then(function(eng){
       var au = eng.audit(), jobs = 0;
@@ -540,7 +456,7 @@
         '<div><small>Pekerjaan BPU · layanan terindeks</small><b>' + jobs + ' pekerjaan · ' + (((window.LAYANAN_INDEX || {}).docs || []).length) + ' layanan</b></div>' +
         (function(st){ return '<div><small>Panduan SIPP di pencarian (sipp/data/sipp-data.js)</small><b' + (st ? '' : ' class="unset"') + '>' +
           (st ? st.tutorial + ' tutorial · ' + st.langkah + ' langkah · ' + st.gagal + ' masalah · ' + st.istilah + ' istilah' : 'Gagal dimuat') + '</b></div>'; })(SH.siteSearch.statSipp && SH.siteSearch.statSipp()) +
-      '</div>' + btnRow([{ label:'Buka mode kurator kamus PU', page:'pu', query:{ kurator:1 } }], 'is-soft');
+      '</div>' + btnRow([{ label:'Buka mode kurator kamus PU', page:'pu', query:{ kurator:1 } }], '');
       var cases = window.UJI_PENCARIAN || [], pass = 0, out = [];
       var chain = Promise.resolve();
       cases.forEach(function(c){
@@ -558,26 +474,26 @@
       });
     }).catch(function(e){ document.getElementById('dataStats').innerHTML = '<p>' + esc(e.message) + '</p>'; });
   };
-
   /* ---------- jalankan ---------- */
+  /* isi baru dari pemilik tiba setelah halaman tampil: perbarui selama pengunjung belum menyentuh halaman */
+  document.addEventListener('jp-isi', function(){
+    if(SH.page === 'home'){ umumkan(); return; }
+    var app = document.getElementById('app'); if(!app || SH.isi.tersentuh() || !/^(program|kontak|formulir)$/.test(SH.page)) return;
+    var baru = app.cloneNode(false); app.parentNode.replaceChild(baru, app); R[SH.page](baru); SH.applyLinks(baru); SH.reviewPill();
+  });
   SH.ready(function(){
     var app = document.getElementById('app'), pg = SH.page;
-    if(TITLES[pg]) SH.crumbs([{ label:TITLES[pg] }]);
-    if(!app) return;
-    try {
-      if(R[pg]) R[pg](app);
-      else return;
-    } catch(err){
-      app.innerHTML = '<div class="sh-warn">Konten gagal dimuat: ' + esc(err.message) + '. Periksa berkas di folder data/.</div>';
+    if(!app || !R[pg]) return;
+    try { R[pg](app); }
+    catch(err){
+      app.innerHTML = '<div class="sh-note">' + I('info', 'sm') + '<div>Mohon maaf, isi halaman belum dapat dimuat. Silakan muat ulang halaman, atau telepon 175.</div></div>';
       if(window.console) console.error(err);
       return;
     }
     SH.applyLinks(app);
     SH.reviewPill();
-    SH.reveal(app.children);
-    // hash menuju elemen yang baru dirender (bukan tab). Saat pengguna menekan "Kembali",
-    // posisi gulir terakhir dipulihkan browser — jangan dipaksa kembali ke #target.
+    // hash menuju elemen yang baru dirender. Saat pengguna menekan "Kembali", posisi gulir dipulihkan peramban.
     var h = decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h);
-    if(el && !el.hasAttribute('role') && SH.navType !== 'back_forward') setTimeout(function(){ jumpTo(el); }, 0);
+    if(el && pg !== 'program' && pg !== 'simulasi' && SH.navType !== 'back_forward') setTimeout(function(){ jumpTo(el); }, 0);
   });
 })();

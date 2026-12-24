@@ -1,14 +1,14 @@
 /* =====================================================================
    JagaPekerja — inti bersama
-   Header, navigasi bawah (ponsel), panel pencarian global,
-   Konsultasi Langsung (tombol + formulir nomor HP → email pengelola),
-   kotak bantuan, footer, ikon, banner kepala halaman, dan helper (SH.*).
+   Kepala halaman, menu (satu daftar untuk laptop, HP, dan Panduan SIPP),
+   panel pencarian, lembar pilihan, minta dihubungi (nomor HP → pengelola),
+   kaki halaman, ikon, dan helper (SH.*).
    Dimuat tepat setelah <header data-sh-header> di setiap halaman.
    ===================================================================== */
 (function(){
   'use strict';
   var C = window.SITE_CONFIG || {};
-  var SH = window.SH = { config: C };
+  var SH = window.SH = { config: C, base: window.SH_BASE || '' };   // SH_BASE = '../' untuk halaman di dalam folder (sipp/)
 
   /* ---------- helper umum ---------- */
   SH.esc = function(s){
@@ -17,7 +17,7 @@
     });
   };
   SH.rupiah = function(n){
-    return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Math.round(n || 0));
+    return 'Rp' + new Intl.NumberFormat('id-ID', { maximumFractionDigits:0 }).format(Math.round(n || 0));
   };
   SH.param = function(name){
     try { return new URLSearchParams(location.search).get(name); } catch(e){ return null; }
@@ -33,7 +33,7 @@
       if(q.length) u += '?' + q.join('&');
     }
     if(hash) u += '#' + hash;
-    return u;
+    return SH.base && u && !/^([a-z]+:|\/|#|\.\.)/i.test(u) ? SH.base + u : u;
   };
   /* 'jmo' = toko aplikasi sesuai perangkat (App Store untuk iPhone/iPad, selain itu Google Play) */
   SH.link = function(key){
@@ -76,7 +76,7 @@
   var loaded = {};
   SH.loadScript = function(src){
     if(!loaded[src]) loaded[src] = new Promise(function(res, rej){
-      var s = document.createElement('script'); s.src = src; s.onload = res;
+      var s = document.createElement('script'); s.src = (/^([a-z]+:|\/)/i.test(src) ? '' : SH.base) + src; s.onload = res;
       s.onerror = function(){ delete loaded[src]; rej(new Error('Gagal memuat ' + src)); };
       document.head.appendChild(s);
     });
@@ -92,6 +92,62 @@
     try{ var n = performance.getEntriesByType('navigation')[0]; return n ? n.type : ''; }catch(e){ return ''; }
   })();
 
+  /* ---------- isi dari pemilik (Google Sheet) ----------
+     SITE_CONFIG.isi.url = alamat PUBLIK Apps Script (tools/isi-situs-apps-script.gs). Kosong atau gagal dimuat =
+     situs memakai isi di folder data/ seperti biasa. Hanya bagian di bawah ini yang bisa berubah:
+     teks klaim, kantor, tautan formulir, keterangan menu dan video SIPP, kata pencarian, dan pengumuman.
+     Tarif, kode usaha, dan rumus tidak pernah dibaca dari sini. */
+  SH.isi = (function(){
+    var K = C.isi || {}, X = null, KUNCI = 'jp-isi', sentuh = false, A = {};
+    function t(v, n){ return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n || 300) : ''; }
+    function u(v){ return typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; }
+    function daftar(a){ return Array.isArray(a) ? a.slice(0, 12).map(function(x){ return Array.isArray(x) ? [t(x[0], 120), t(x[1], 60)] : t(x, 160); }).filter(function(x){ return Array.isArray(x) ? x[0] : x; }) : []; }
+    A.pasang = function(){
+      if(!X) return;
+      var o = C.office, k = X.kantor || {}, m = X.menu || {}, f = X.formulir || {}, S = window.SIPP;
+      if(o){ if(t(k.alamat)) o.address = t(k.alamat); if(t(k.jam)) o.hours = t(k.jam, 80); if(u(k.peta)) o.mapsUrl = u(k.peta); if('telepon' in k) o.phone = t(k.telepon, 40); }
+      if(window.KLAIM) window.KLAIM.kejadian.forEach(function(x){
+        var b = (X.klaim || {})[x.id]; if(!b) return; var d = daftar(b.daftar), s = daftar(b.siapkan);
+        if(t(b.utama)) x.utama = t(b.utama, 90); if(t(b.ket)) x.ket = t(b.ket); if(d.length) x.daftar = d; if(s.length) x.siapkan = s; if('catatan' in b) x.catatan = t(b.catatan);
+      });
+      if(window.FORMULIR){ if(u(f.halaman)) window.FORMULIR.halaman = u(f.halaman); window.FORMULIR.kelompok.forEach(function(g){ g.isi.forEach(function(x){ if(u(f[x.id])) x.tautan = u(f[x.id]); }); }); }
+      if(S && S.peta) S.peta.menu.forEach(function(x){ if(x.id in m) x.guna = t(m[x.id], 200); });
+      if(S && S.video && Array.isArray(X.video)) S.video = X.video.slice(0, 40).filter(function(v){ return v && /^[A-Za-z0-9_-]{11}$/.test(v.id) && t(v.judul); }).map(function(v){
+        return { id:v.id, mulai:+v.mulai || 0, judul:t(v.judul, 90), kanal:t(v.kanal, 60), panduan:(Array.isArray(v.panduan) ? v.panduan : []).filter(function(p){ return S.tutorial.some(function(y){ return y.id === p; }); }), kata:daftar(v.kata) }; });
+    };
+    /* "bakul" → "pedagang keliling": kata sehari-hari yang diarahkan pemilik */
+    A.arahkan = function(q){
+      var a = (X && X.kata) || [], s = ' ' + String(q).toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
+      for(var i = 0; i < a.length && i < 300; i++){ var k = t(a[i] && a[i].kata, 60).toLowerCase(), ke = t(a[i] && a[i].ke, 80).toLowerCase(); if(k && ke && s.indexOf(' ' + k + ' ') >= 0) return s.replace(' ' + k + ' ', ' ' + ke + ' ').trim(); }
+      return q;
+    };
+    A.pengumuman = function(){
+      var h; try{ h = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jakarta', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); }catch(e){ h = new Date().toISOString().slice(0, 10); }
+      return ((X && X.pengumuman) || []).filter(function(p){ return p && t(p.teks) && /^\d{4}-\d\d-\d\d$/.test(p.akhir) && p.akhir >= h && (!p.mulai || p.mulai <= h); }).slice(0, 3).map(function(p){ return { teks:t(p.teks, 220), tautan:u(p.tautan) }; });
+    };
+    A.tersentuh = function(){ return sentuh; };
+    A.aktif = /^https:\/\/script\.google\.com\//.test(K.url || '');
+    A.ambil = function(){
+      var ctl = window.AbortController ? new AbortController() : null, w = ctl && setTimeout(function(){ ctl.abort(); }, 8000);
+      return fetch(K.url + (K.url.indexOf('?') < 0 ? '?' : '&') + 'isi=1', ctl ? { signal:ctl.signal } : {}).then(function(r){ return r.json(); }).then(function(j){
+        clearTimeout(w); if(!j || j.ok !== true || !j.isi || typeof j.isi !== 'object') throw new Error('isi belum tersedia'); return j;
+      });
+    };
+    if(!A.aktif) return A;
+    var S0 = SH.store.get(KUNCI, null); if(S0 && S0.isi && S0.url === K.url) X = S0.isi;
+    A.pasang();
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function(n){ window.addEventListener(n, function(){ sentuh = true; }, { capture:true, passive:true, once:true }); });
+    if(!S0 || S0.url !== K.url || Date.now() - S0.ambil > (K.menit || 5) * 60000 || SH.param('segar')) setTimeout(function(){
+      A.ambil().then(function(j){
+        var beda = JSON.stringify(j.isi) !== JSON.stringify(X); SH.store.set(KUNCI, { url:K.url, ambil:Date.now(), waktu:t(j.waktu, 30), isi:j.isi });
+        if(!beda) return; X = j.isi; A.pasang(); document.dispatchEvent(new CustomEvent('jp-isi'));
+      }).catch(function(){ /* tetap memakai isi yang ada */ });
+    }, 0);
+    return A;
+  })();
+  /* alamat berkas satu formulir resmi */
+  SH.tautanFormulir = function(x){ return x.tautan || (window.FORMULIR || {}).alamat + x.berkas; };
+
   /* ---------- ikon (SVG garis, 24×24) ---------- */
   var ICONS = {
     search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
@@ -103,6 +159,10 @@
     back:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
     arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
     chevron:'<path d="m9 6 6 6-6 6"/>',
+    turun:'<path d="m6 9 6 6 6-6"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>',
+    jaga:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
     external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/>',
     menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -177,7 +237,7 @@
   SH.openWhatsApp = function(text){
     var num = (C.contact || {}).whatsappNumber;
     if(!num){
-      SH.konsultasi.open({ konteks: String(text || '').replace(/^Halo Pak\/Bu,?\s*/i, '') });
+      SH.konsultasi.open({ konteks: String(text || '').replace(/^Halo (Pak\/Bu|Bapak\/Ibu),?\s*/i, '') });
       return false;
     }
     window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text || ''), '_blank', 'noopener');
@@ -211,7 +271,7 @@
   /* ---------- status konten & sumber ----------
      Label DRAF per blok hanya tampil untuk pengelola: buka halaman mana pun dengan
      ?pengelola=1 (tersimpan di browser itu), matikan dengan ?pengelola=0.
-     Pengunjung umum cukup melihat satu pita kecil "Isi sedang ditinjau". */
+     Pengunjung umum cukup melihat satu baris di akhir halaman. */
   (function(){
     var v = SH.param('pengelola');
     if(v === '1') SH.store.set('sh-pengelola', 1);
@@ -225,17 +285,11 @@
     SH.hasDraft = true;
     return SH.pengelola ? '<span class="sh-status draft">DRAF · belum diverifikasi</span>' : '';
   };
-  /* satu pita ringkas di kepala halaman bila ada isi yang belum diverifikasi */
+  /* satu baris di akhir halaman bila ada isi yang belum diverifikasi */
   SH.reviewPill = function(){
-    if(!SH.hasDraft || SH.pengelola) return;
-    var ph = document.querySelector('.sh-pagehead'); if(!ph || ph.querySelector('.sh-review-pill')) return;
-    var p = document.createElement('div');
-    p.className = 'sh-review-pill';
-    p.innerHTML = SH.icon('info', 'xs') + 'Isi sedang ditinjau · ikuti ketentuan di kanal resmi';
-    var body = ph.querySelector('.sh-head-body');
-    if(body){ body.appendChild(p); return; }
-    var art = ph.querySelector('.sh-art');
-    ph.insertBefore(p, art || null);
+    var app = document.getElementById('app');
+    if(!SH.hasDraft || SH.pengelola || !app || document.querySelector('.sh-ditinjau')) return;
+    app.insertAdjacentHTML('beforeend', '<p class="sh-ditinjau">Sebagian isi halaman ini masih kami tinjau. Mohon mengikuti ketentuan di kanal resmi.</p>');
   };
   /* catatan keamanan ringkas (satu baris) */
   SH.safe = function(html){ return '<p class="sh-safe">' + SH.icon('lock', 'sm') + '<span>' + html + '</span></p>'; };
@@ -258,7 +312,7 @@
     function set(v){ on = v; btn.classList.toggle('on', v); btn.setAttribute('aria-pressed', v ? 'true' : 'false'); if(statusEl) statusEl.classList.toggle('on', v); }
     btn.addEventListener('click', function(){
       if(on){ try{ rec.stop(); }catch(e){} return; }
-      try{ rec = new SR(); }catch(e){ SH.toast('Pencarian suara tidak didukung di browser ini.'); return; }
+      try{ rec = new SR(); }catch(e){ SH.toast('Mohon maaf, pencarian suara belum didukung di peramban ini.'); return; }
       rec.lang = 'id-ID'; rec.interimResults = true; rec.maxAlternatives = 1;
       rec.onstart = function(){ set(true); };
       rec.onresult = function(ev){
@@ -268,9 +322,9 @@
         input.dispatchEvent(new Event('input', { bubbles:true }));
       };
       rec.onerror = function(ev){
-        if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed') SH.toast('Izin mikrofon ditolak. Aktifkan mikrofon di pengaturan browser, atau ketik pencarian Anda.');
-        else if(ev.error === 'no-speech') SH.toast('Suara belum terdengar. Tekan ikon mikrofon lalu bicara.');
-        else if(ev.error === 'network') SH.toast('Pencarian suara memerlukan koneksi internet.');
+        if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed') SH.toast('Mikrofon belum diizinkan. Silakan aktifkan di pengaturan peramban, atau ketik yang Anda cari.');
+        else if(ev.error === 'no-speech') SH.toast('Suara belum terdengar. Silakan tekan mikrofon, lalu berbicara.');
+        else if(ev.error === 'network') SH.toast('Pencarian suara memerlukan sambungan internet.');
       };
       rec.onend = function(){ set(false); };
       try{ rec.start(); }catch(e){ set(false); }
@@ -297,80 +351,97 @@
     var m = /^([A-Z][a-z]+)([A-Z][A-Za-z]*)$/.exec(n || '');
     return m ? '<span class="b1">' + E(m[1]) + '</span><span class="b2">' + E(m[2]) + '</span>' : E(n || '');
   };
-  /* ---------- tema: Terang, Gelap, atau Ikuti sistem (sama dengan Panduan SIPP) ---------- */
-  var TEMA = ['sistem', 'terang', 'gelap'], TEMA_LABEL = { sistem:'Ikuti sistem', terang:'Terang', gelap:'Gelap' }, TEMA_IKON = { sistem:'otomatis', terang:'surya', gelap:'bulan' };
-  function temaKini(){ try { var v = localStorage.getItem('jp-tema'); return TEMA.indexOf(v) > -1 ? v : 'sistem'; } catch(e){ return 'sistem'; } }
-  function temaTerap(v){
-    var r = document.documentElement;
-    if(v === 'terang' || v === 'gelap') r.setAttribute('data-theme', v); else r.removeAttribute('data-theme');
+  /* ---------- tema: satu tombol terang/gelap di kepala halaman (HP: di Beranda, laptop: semua halaman).
+     Selama belum diketuk, tampilan mengikuti pengaturan HP atau laptop. ---------- */
+  var MQG = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches:false }, tema = temaBaca();
+  function temaBaca(){ try { var v = localStorage.getItem('jp-tema'); return v === 'terang' || v === 'gelap' ? v : ''; } catch(e){ return ''; } }
+  function temaTerap(){
+    var r = document.documentElement, g = tema ? tema === 'gelap' : MQG.matches;
+    if(tema) r.setAttribute('data-theme', tema); else r.removeAttribute('data-theme');
     document.querySelectorAll('[data-sh-tema]').forEach(function(b){
-      b.innerHTML = I(TEMA_IKON[v], 'sm') + '<span class="sh-tema-l">' + TEMA_LABEL[v] + '</span>';
-      b.setAttribute('aria-label', 'Tema: ' + TEMA_LABEL[v] + '. Ketuk untuk mengganti.');
+      b.innerHTML = I(g ? 'surya' : 'bulan'); b.title = g ? 'Tampilan terang' : 'Tampilan gelap';
+      b.setAttribute('aria-label', 'Ganti ke tampilan ' + (g ? 'terang' : 'gelap'));
     });
   }
   function temaGanti(){
-    var v = TEMA[(TEMA.indexOf(temaKini()) + 1) % TEMA.length];
-    try { localStorage.setItem('jp-tema', v); } catch(e){}
-    temaTerap(v);
+    var g = !(tema ? tema === 'gelap' : MQG.matches);
+    tema = g === MQG.matches ? '' : g ? 'gelap' : 'terang';
+    try { if(tema) localStorage.setItem('jp-tema', tema); else localStorage.removeItem('jp-tema'); } catch(e){}
+    temaTerap();
   }
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-sh-tema]')) temaGanti(); });
-  window.addEventListener('storage', function(e){ if(e.key === 'jp-tema') temaTerap(temaKini()); });
+  window.addEventListener('storage', function(e){ if(e.key === 'jp-tema'){ tema = temaBaca(); temaTerap(); } });
+  if(MQG.addEventListener) MQG.addEventListener('change', temaTerap);
 
+  /* Satu menu untuk semua tempat: SITE_CONFIG.menu (laptop memakai "label", HP memakai "pendek") */
+  var MENU = C.menu || [];
+  function judulHalaman(){
+    var m = MENU.filter(isCurrent)[0];
+    return document.body.getAttribute('data-judul') || (m ? m.label : (C.brand || {}).name);
+  }
+  function kantorPendek(){ return ((C.office || {}).name || '').replace(/^BPJS Ketenagakerjaan\s+/, '').replace(/^Kantor Cabang/, 'KC') || 'kantor cabang'; }
+  SH.kantorPendek = kantorPendek;
   function renderHeader(){
     var host = document.querySelector('[data-sh-header]');
     if(!host) return;
-    var b = C.brand || {};
-    host.classList.add('sh-header');
+    var b = C.brand || {}, dalam = page !== 'home';
+    host.classList.add('sh-header'); if(dalam) host.classList.add('is-dalam');
     host.innerHTML =
       '<a class="sh-skip" href="#main">Langsung ke isi</a>' +
       '<div class="sh-header-inner">' +
-        '<a class="sh-brand" href="' + SH.url('home') + '" aria-label="' + E(b.name) + ' — Beranda">' +
-          (b.logo ? '<img class="sh-logo" src="' + E((SH.base || '') + b.logo) + '" alt="" width="42" height="42" decoding="async">'
+        '<a class="sh-brand" href="' + SH.url('home') + '" aria-label="' + E(b.name) + ', ke Beranda">' +
+          (b.logo ? '<img class="sh-logo" src="' + E(SH.base + b.logo) + '" alt="" width="44" height="44" decoding="async">'
                   : '<span class="sh-mark" aria-hidden="true"><i></i><i></i><i></i></span>') +
-          '<span class="sh-brand-text"><strong>' + SH.brandName(b.name) + '</strong><small>' + E(b.sub) + '</small></span>' +
+          '<span class="sh-brand-text"><strong>' + SH.brandName(b.name) + '</strong><small>Panduan staf<span class="sh-kc"> ' + E(kantorPendek()) + '</span>, bukan situs resmi</small></span>' +
         '</a>' +
-        '<nav class="sh-topnav" aria-label="Navigasi utama">' + (C.topNav || []).map(function(it){
+        (dalam ? '<div class="sh-judul"><b>' + E(judulHalaman()) + '</b><small>' + E(b.name) + ', bukan situs resmi</small></div>' : '') +
+        '<nav class="sh-topnav" aria-label="Menu utama">' + MENU.map(function(it){
           return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' + E(it.label) + '</a>';
         }).join('') + '</nav>' +
-        '<button type="button" class="sh-hbtn" data-sh-search>' + I('search', 'sm') + 'Cari</button>' +
-        '<button type="button" class="sh-hbtn sh-tema" data-sh-tema aria-label="Tema"></button>' +
+        '<button type="button" class="sh-bulat sh-tema" data-sh-tema></button>' +
+        (dalam ? '<button type="button" class="sh-bulat" data-sh-search aria-label="Cari">' + I('search') + '</button>' : '') +
       '</div>';
-    temaTerap(temaKini());
-    /* pita pembeda status: selalu terlihat di bawah header, ikut tergulir */
-    if(!document.querySelector('.sh-ribbon')){
-      var rb = document.createElement('div');
-      rb.className = 'sh-ribbon'; rb.setAttribute('role', 'note');
-      rb.innerHTML = '<div class="sh-ribbon-in">' + I('info', 'xs') +
-        '<span><span class="d">Panduan bantu dari staf KC Pamekasan, bukan situs resmi BPJS Ketenagakerjaan.</span>' +
-        '<span class="m">Panduan staf KC Pamekasan, bukan situs resmi.</span></span>' +
-        '<a' + SH.aAttrs({ ext:'officialSite' }) + '>Kanal resmi ' + I('external', 'xs') + '</a></div>';
-      host.insertAdjacentElement('afterend', rb);
-    }
+    temaTerap();
   }
 
-  /* ---------- navigasi bawah (ponsel): 5 tombol, tanpa menu laci ---------- */
-  function renderBottomNav(){
+  /* ganti judul di kepala halaman (HP): SH.kepala({judul, sub, kembali:'#…'}) · SH.kepala(null) = kembali ke judul semula */
+  SH.kepala = function(o){
+    var host = document.querySelector('[data-sh-header]'), j = host && host.querySelector('.sh-judul'); if(!j) return;
+    var lama = host.querySelector('.sh-kembali'); if(lama) lama.remove();
+    host.classList.toggle('is-kembali', !!(o && o.kembali));
+    j.innerHTML = o ? '<b>' + E(o.judul) + '</b>' + (o.sub ? '<small>' + E(o.sub) + '</small>' : '') : '<b>' + E(judulHalaman()) + '</b><small>' + E((C.brand || {}).name) + ', bukan situs resmi</small>';
+    if(o && o.kembali) j.insertAdjacentHTML('beforebegin', '<a class="sh-bulat sh-kembali" href="' + E(o.kembali) + '" aria-label="Kembali">' + I('back') + '</a>');
+  };
+
+  /* ---------- lima tombol menu (HP): menempel di bawah layar, di semua halaman selain Beranda ----------
+     Beranda tidak memakainya karena empat pintunya menuju tempat yang sama.
+     Nama dan urutannya sama dengan menu laptop (SITE_CONFIG.menu). */
+  function renderMenu5(){
+    var host = document.querySelector('[data-sh-header]'); if(!host || page === 'home' || document.querySelector('.sh-menu5')) return;
     var nav = document.createElement('nav');
-    nav.className = 'sh-bottomnav'; nav.setAttribute('aria-label', 'Navigasi cepat');
-    function tab(it, ikon, label){
-      return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '>' + I(ikon) + '<span>' + label + '</span></a>';
-    }
-    nav.innerHTML =
-      tab({ page:'home' }, 'home', 'Beranda') +
-      '<button type="button" data-sh-search>' + I('search') + '<span>Cari</span></button>' +
-      tab({ page:'simulasi', cocok:['pu', 'bpu', 'pmi'] }, 'calculator', 'Hitung') +
-      tab({ page:'sipp' }, 'monitor', 'SIPP') +
-      tab({ page:'kontak' }, 'headset', 'Tanya');
-    document.body.appendChild(nav);
-    document.body.classList.add('sh-has-nav');
+    nav.className = 'sh-menu5'; nav.setAttribute('aria-label', 'Menu utama');
+    nav.innerHTML = [{ page:'home', pendek:'Beranda', ikon:'home' }].concat(MENU).map(function(it){
+      return '<a href="' + E(navHref(it)) + '"' + (isCurrent(it) ? ' aria-current="page"' : '') + '><span class="wadah">' + I(it.ikon) + '</span>' + E(it.pendek || it.label) + '</a>';
+    }).join('');
+    host.insertAdjacentElement('afterend', nav);
+    document.body.classList.add('sh-bermenu');
   }
 
   /* ---------- panel pencarian global ---------- */
   var sp = null, spReady = null, spFocus = null;
-  var POPULER = C.searchPopular || ['Cairkan JHT','Daftar pekerja mandiri','Iuran karyawan','Kecelakaan kerja','Kena PHK','Kantor terdekat'];
-  SH.popularChips = function(bare){
-    var h = POPULER.map(function(p){ return '<button type="button" class="sh-chip" data-q="' + E(p.toLowerCase()) + '">' + E(p) + '</button>'; }).join('');
-    return bare ? h : '<div class="sh-chips">' + h + '</div>';
+  /* saran saat kolom cari masih kosong: pekerjaan & usaha (→ hitung iuran), layanan, lalu yang terakhir dibuka */
+  SH.saranCari = function(){
+    var S = C.saran || {}, recent = SH.recent ? SH.recent.list().slice(0, 3) : [];
+    function chip(x){ return '<button type="button" class="sh-chip" data-q="' + E((x.q || x.t || x).toLowerCase()) + '">' + E(x.t || x) + '</button>'; }
+    return '<div class="sh-saran">' +
+      ((S.usaha || []).length ? '<h2>Hitung iuran untuk</h2><div class="sh-chips">' + S.usaha.map(chip).join('') + '</div>' : '') +
+      ((S.layanan || []).length ? '<h2>Sering dicari</h2><div class="sh-baris">' + S.layanan.map(function(x){
+        return '<button type="button" data-q="' + E((x.q || x.t).toLowerCase()) + '"><span class="t">' + E(x.t) + '</span>' + I('chevron', 'sm') + '</button>';
+      }).join('') + '</div>' : '') +
+      (recent.length ? '<h2>Terakhir Anda buka</h2><div class="sh-baris">' + recent.map(function(r){
+        return '<a href="' + E(r.u) + '"><span class="t">' + E(r.t) + '</span>' + I('chevron', 'sm') + '</a>';
+      }).join('') + '</div>' : '') +
+    '</div>';
   };
   function ensureSearchScripts(){
     if(!spReady){
@@ -385,33 +456,18 @@
   function buildSearchPanel(){
     sp = document.createElement('div');
     sp.className = 'sh-searchpanel'; sp.id = 'sh-searchpanel';
-    sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-modal', 'true'); sp.setAttribute('aria-label', 'Cari informasi');
+    sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-modal', 'true'); sp.setAttribute('aria-label', 'Cari');
     sp.innerHTML =
       '<div class="sh-searchpanel-box">' +
-        '<div class="sh-searchpanel-top">' +
-          '<form class="sh-search" id="shq-form" role="search" action="' + SH.url('home') + '" method="get">' +
-            '<button type="button" class="sh-back" data-close aria-label="Tutup pencarian">' + I('back') + '</button>' +
-            '<label class="sh-sr" for="shq">Cari informasi</label>' +
-            '<input id="shq" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ketik kebutuhan Anda…">' +
-            '<button type="button" class="sh-clear" hidden aria-label="Hapus teks">' + I('close', 'sm') + '</button>' +
-            '<button type="button" class="sh-mic" hidden aria-label="Cari dengan suara" aria-pressed="false">' + I('mic') + '</button>' +
-          '</form>' +
-          '<div class="sh-searchpanel-inner"><div class="sh-listen" id="shq-listen">Mendengarkan… silakan bicara.</div></div>' +
-        '</div>' +
-        '<div class="sh-searchpanel-body"><div class="sh-searchpanel-inner">' +
-          '<div id="shq-results" aria-live="polite"></div>' +
-          '<div id="shq-idle">' +
-            '<div class="sh-chips-label">Sering dicari</div>' + SH.popularChips() +
-            '<div class="sh-chips-label">Langsung ke</div>' +
-            '<div class="sh-list" style="margin-top:10px">' + [
-              { page:'simulasi', label:'Hitung iuran', ikon:'calculator' },
-              { page:'sipp', label:'Panduan SIPP', ikon:'monitor' },
-              { page:'program', label:'Info program', ikon:'shield' },
-              { page:'kontak', label:'Tanya petugas', ikon:'headset' }
-            ].map(function(x){ return '<a class="sh-item" href="' + E(SH.url(x.page, null, x.hash)) + '"><span class="ic">' + I(x.ikon, 'sm') + '</span><span class="body"><span class="t">' + E(x.label) + '</span></span><span class="chev">' + I('chevron', 'xs') + '</span></a>'; }).join('') +
-            '</div>' +
-          '</div>' +
-        '</div></div>' +
+        '<form class="sh-search is-garis" id="shq-form" role="search" action="' + SH.url('home') + '" method="get">' +
+          '<button type="button" class="sh-bulat" data-close aria-label="Tutup pencarian">' + I('back') + '</button>' +
+          '<label class="sh-sr" for="shq">Cari pekerjaan, usaha, atau layanan</label>' +
+          '<input id="shq" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Pekerjaan atau usaha">' +
+          '<button type="button" class="sh-clear" hidden aria-label="Hapus teks">' + I('close', 'sm') + '</button>' +
+          '<button type="button" class="sh-mic" hidden aria-label="Ucapkan yang Anda cari" aria-pressed="false">' + I('mic') + '</button>' +
+        '</form>' +
+        '<div class="sh-listen" id="shq-listen">Kami mendengarkan. Silakan berbicara.</div>' +
+        '<div class="sh-searchpanel-body"><div id="shq-results" aria-live="polite"></div><div id="shq-idle">' + SH.saranCari() + '</div></div>' +
       '</div>';
     document.body.appendChild(sp);
     var input = sp.querySelector('#shq'), clear = sp.querySelector('.sh-clear');
@@ -425,7 +481,6 @@
   SH.openSearch = function(q){
     var inline = document.querySelector('[data-sh-inline-search]');
     if(inline){
-      inline.scrollIntoView({ block:'center' });
       if(q != null){ inline.value = q; inline.dispatchEvent(new Event('input', { bubbles:true })); }
       inline.focus();
       return;
@@ -452,10 +507,45 @@
     if(spFocus && spFocus.focus) spFocus.focus();
   };
 
+  /* ---------- lembar pilihan: HP muncul dari bawah, laptop di tengah ----------
+     SH.lembar.buka({ judul, html, tutup:fn }) · SH.lembar.tutup() */
+  var LB = null, lbFokus = null, lbTutup = null;
+  SH.lembar = {
+    el: function(){ return LB; },
+    buka: function(o){
+      if(!LB){
+        LB = document.createElement('div'); LB.className = 'sh-lembar-ov';
+        LB.innerHTML = '<div class="sh-lembar" role="dialog" aria-modal="true" aria-labelledby="lbJudul"><div class="sh-lembar-kepala"><h2 id="lbJudul" tabindex="-1"></h2>' +
+          '<button type="button" class="sh-bulat" data-lb-tutup aria-label="Tutup">' + I('close') + '</button></div><div class="sh-lembar-isi"></div></div>';
+        document.body.appendChild(LB);
+        LB.addEventListener('click', function(e){ if(e.target === LB || e.target.closest('[data-lb-tutup]')) SH.lembar.tutup(); });
+        LB.addEventListener('keydown', function(e){
+          if(e.key !== 'Tab') return;
+          var f = Array.prototype.filter.call(LB.querySelectorAll('button, a[href], input, textarea, select'), function(x){ return x.offsetParent !== null && !x.disabled; });
+          if(!f.length) return;
+          if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+          else if(!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+        });
+      }
+      lbFokus = document.activeElement; lbTutup = o.tutup || null;
+      LB.querySelector('#lbJudul').textContent = o.judul || '';
+      LB.querySelector('.sh-lembar-isi').innerHTML = o.html || '';
+      LB.classList.add('open'); document.body.classList.add('sh-no-scroll');
+      setTimeout(function(){ var i = !SH.touch && LB.querySelector('.sh-lembar-isi input'); (i || LB.querySelector('#lbJudul')).focus(); }, 40);
+      return LB.querySelector('.sh-lembar-isi');
+    },
+    tutup: function(){
+      if(!LB || !LB.classList.contains('open')) return;
+      LB.classList.remove('open'); document.body.classList.remove('sh-no-scroll');
+      if(lbTutup) lbTutup();
+      if(lbFokus && lbFokus.focus) lbFokus.focus();
+    }
+  };
+
   /* =====================================================================
      KONSULTASI LANGSUNG
-     Alur: tombol "Konsultasi" → formulir nomor HP → validasi format Indonesia
-     (08…, 628…, +628…) → "Kirim Permintaan" → email ke pengelola
+     Alur: tombol "Minta dihubungi" → nomor HP → validasi format Indonesia
+     (08…, 628…, +628…) → email ke pengelola
      (Google Apps Script bila appsScriptUrl diisi, selain itu FormSubmit ke emailTujuan)
      → pengelola menghubungi nomor tersebut secara manual.
      Tidak ada data selain nomor HP, waktu, dan halaman asal yang dikirim.
@@ -463,28 +553,28 @@
   /* Validasi nomor HP Indonesia. Spasi, tanda hubung, titik, dan kurung diabaikan. */
   SH.validasiHP = function(raw){
     var s = String(raw == null ? '' : raw).trim();
-    if(!s) return { ok:false, pesan:'Masukkan nomor HP Anda.' };
-    if(/[^\d\s+().\-]/.test(s)) return { ok:false, pesan:'Nomor HP hanya boleh berisi angka (boleh diawali tanda +).' };
+    if(!s) return { ok:false, pesan:'Mohon isi nomor HP Anda.' };
+    if(/[^\d\s+().\-]/.test(s)) return { ok:false, pesan:'Mohon isi dengan angka saja, boleh diawali tanda +.' };
     var plus = s.charAt(0) === '+';
-    if((s.match(/\+/g) || []).length > (plus ? 1 : 0)) return { ok:false, pesan:'Tanda + hanya boleh di depan, contoh: +6281234567890.' };
+    if((s.match(/\+/g) || []).length > (plus ? 1 : 0)) return { ok:false, pesan:'Tanda + cukup di depan, contoh: +6281234567890.' };
     var d = s.replace(/\D/g, ''), nsn;
     if(plus){
-      if(d.indexOf('62') !== 0) return { ok:false, pesan:'Gunakan nomor Indonesia: +62 lalu 8…, contoh +6281234567890.' };
+      if(d.indexOf('62') !== 0) return { ok:false, pesan:'Mohon gunakan nomor Indonesia, contoh +6281234567890.' };
       nsn = d.slice(2);
     } else if(d.indexOf('62') === 0) nsn = d.slice(2);
     else if(d.charAt(0) === '0') nsn = d.slice(1);
-    else return { ok:false, pesan:'Awali nomor dengan 08, 628, atau +628.' };
+    else return { ok:false, pesan:'Mohon awali nomor dengan 08, 628, atau +628.' };
     if(nsn.charAt(0) === '0') return { ok:false, pesan:'Setelah 62 langsung angka 8, tanpa 0. Contoh: 6281234567890.' };
-    if(nsn.charAt(0) !== '8') return { ok:false, pesan:'Nomor HP Indonesia diawali 08 (atau 628 / +628). Nomor telepon rumah/kantor belum bisa dipakai.' };
-    if(!/^8[1-9]/.test(nsn)) return { ok:false, pesan:'Nomor HP tidak dikenali. Periksa lagi angka setelah 08.' };
+    if(nsn.charAt(0) !== '8') return { ok:false, pesan:'Mohon gunakan nomor HP yang diawali 08. Telepon rumah atau kantor belum dapat dipakai.' };
+    if(!/^8[1-9]/.test(nsn)) return { ok:false, pesan:'Mohon periksa kembali angka setelah 08.' };
     var len = nsn.length + 1;            // panjang dalam format 08…
-    if(len < 10) return { ok:false, pesan:'Nomor terlalu pendek. Nomor HP Indonesia umumnya 10–13 angka (08…).' };
-    if(len > 13) return { ok:false, pesan:'Nomor terlalu panjang. Nomor HP Indonesia umumnya 10–13 angka (08…).' };
-    if(/^(\d)\1+$/.test(nsn.slice(2))) return { ok:false, pesan:'Nomor HP tidak valid. Periksa kembali.' };
+    if(len < 10) return { ok:false, pesan:'Nomornya masih kurang. Umumnya 10 sampai 13 angka.' };
+    if(len > 13) return { ok:false, pesan:'Nomornya terlalu panjang. Umumnya 10 sampai 13 angka.' };
+    if(/^(\d)\1+$/.test(nsn.slice(2))) return { ok:false, pesan:'Mohon periksa kembali nomor HP Anda.' };
     var lok = '0' + nsn, rest = lok.slice(4), half = Math.ceil(rest.length / 2);
     return { ok:true, lokal:lok, intl:'62' + nsn, e164:'+62' + nsn, tampil:lok.slice(0, 4) + '-' + rest.slice(0, half) + '-' + rest.slice(half) };
   };
-  var KF = null, kState = { konteks:'', busy:false, lastFocus:null };
+  var kState = { konteks:'', busy:false };
   function kcfg(){ return C.konsultasi || {}; }
   function kReady(){ var k = kcfg(); return !!(k.appsScriptUrl || k.emailTujuan); }
   /* waktu dalam WIB, apa pun zona waktu perangkat pengunjung */
@@ -556,236 +646,136 @@
     }
     return Promise.reject(Object.assign(new Error('Belum diatur'), { kode:'belum' }));
   };
-  function buildKonsul(){
-    var k = kcfg(), o = C.office || {}, cc = (C.contact || {}).callCenter || '175';
-    KF = document.createElement('div');
-    KF.className = 'sh-konsul-ov'; KF.id = 'sh-konsul';
-    KF.innerHTML =
-      '<div class="sh-konsul" role="dialog" aria-modal="true" aria-labelledby="skTitle" aria-describedby="skDesc">' +
-        '<div class="sh-konsul-head">' +
-          '<span class="ic">' + I('headset') + '</span>' +
-          '<div><h2 id="skTitle">' + E(k.judul || 'Konsultasi Langsung') + '</h2><p id="skDesc">Tinggalkan nomor HP Anda, kami yang menghubungi.</p></div>' +
-          '<button type="button" class="sh-iconbtn" data-close aria-label="Tutup">' + I('close', 'sm') + '</button>' +
-        '</div>' +
-        /* langkah 1: formulir */
-        '<div class="sh-konsul-body" data-step="form">' +
-          '<ol class="sh-konsul-flow" aria-label="Cara kerja"><li><b>1</b>Isi nomor HP</li><li><b>2</b>Kirim permintaan</li><li><b>3</b>Kami menghubungi Anda</li></ol>' +
-          '<form id="skForm" novalidate>' +
-            '<label class="sh-konsul-label" for="skHp">Nomor HP / WhatsApp aktif</label>' +
-            '<div class="sh-hp">' + I('phone', 'sm') +
-              '<input id="skHp" name="hp" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="Contoh: 0812 3456 7890" aria-describedby="skHelp skMsg" aria-invalid="false">' +
-              '<span class="sh-hp-ok" aria-hidden="true">' + I('check', 'xs') + '</span>' +
-            '</div>' +
-            '<div class="sh-hp-help" id="skHelp">Format: <b>08…</b>, <b>628…</b>, atau <b>+628…</b></div>' +
-            '<div class="sh-hp-msg" id="skMsg" aria-live="polite"></div>' +
-            '<div class="sh-hp-trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
-            '<div class="sh-konsul-ctx" id="skCtx" hidden></div>' +
-            '<button type="submit" class="sh-btn is-primary is-block sh-konsul-send">' + I('send', 'sm') + '<span>Kirim Permintaan</span></button>' +
-            '<p class="sh-konsul-note">' + I('lock', 'xs') + '<span>Kami menghubungi Anda melalui telepon atau WhatsApp' + (o.hours ? ' pada jam layanan <b>' + E(o.hours) + '</b>' : '') +
-              '. Dengan menekan <b>Kirim Permintaan</b>, Anda setuju dihubungi melalui nomor ini. Jangan kirim NIK, nomor KPJ, OTP, atau kata sandi.</span></p>' +
-          '</form>' +
-          '<div class="sh-konsul-alt">Perlu jawaban sekarang? <a href="tel:' + E(cc) + '">Telepon ' + E(cc) + '</a>' +
-            (SH.hasWhatsApp() ? ' · <button type="button" class="sh-linkbtn" data-sh-wa>Chat WhatsApp</button>' : '') +
-            ' · <a href="' + SH.url('kontak', null, 'kantor') + '">Kantor cabang</a></div>' +
-        '</div>' +
-        /* langkah 2: berhasil */
-        '<div class="sh-konsul-body sh-konsul-done" data-step="ok" hidden>' +
-          '<div class="sh-konsul-badge">' + I('check') + '</div>' +
-          '<h3 tabindex="-1">Permintaan terkirim</h3>' +
-          '<p>Kami akan menghubungi <b data-ok-hp></b> melalui telepon atau WhatsApp' + (o.hours ? ' pada jam layanan (' + E(o.hours) + ')' : '') + '. Pastikan HP aktif.</p>' +
-          '<div class="sh-konsul-ref">Kode permintaan <b data-ok-id></b> · <span data-ok-time></span></div>' +
-          '<button type="button" class="sh-btn is-primary is-block" data-close>Selesai</button>' +
-        '</div>' +
-        /* langkah 3: gagal */
-        '<div class="sh-konsul-body sh-konsul-done is-err" data-step="err" hidden>' +
-          '<div class="sh-konsul-badge">' + I('alert') + '</div>' +
-          '<h3 tabindex="-1">Permintaan belum terkirim</h3>' +
-          '<p data-err-msg></p>' +
-          '<div class="sh-btn-row" style="justify-content:center">' +
-            '<button type="button" class="sh-btn is-primary" data-k-retry>' + I('refresh', 'sm') + 'Coba lagi</button>' +
-            '<a class="sh-btn is-outline" href="tel:' + E(cc) + '">' + I('phone', 'sm') + 'Telepon ' + E(cc) + '</a>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(KF);
-    var input = KF.querySelector('#skHp'), msg = KF.querySelector('#skMsg'), wrap = KF.querySelector('.sh-hp'), touched = false;
+  /* formulir nomor HP: dipakai di dialog dan langsung di halaman Tanya petugas */
+  function formHtml(id){
+    return '<form class="sh-hpform" id="' + id + '" novalidate>' +
+      '<label class="sh-sr" for="' + id + 'Hp">Nomor HP atau WhatsApp yang aktif</label>' +
+      '<div class="sh-hp">' + I('phone') +
+        '<input id="' + id + 'Hp" name="hp" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="0812 3456 7890" aria-describedby="' + id + 'Msg" aria-invalid="false">' +
+        '<span class="sh-hp-ok" aria-hidden="true">' + I('check', 'xs') + '</span></div>' +
+      '<div class="sh-hp-msg" id="' + id + 'Msg" aria-live="polite"></div>' +
+      '<div class="sh-hp-trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+      '<button type="submit" class="sh-utama is-emas sh-konsul-send"><span>Minta dihubungi</span></button>' +
+    '</form>';
+  }
+  /* pasang(form, {konteks:fn, selesai:fn(data), gagal:fn(pesan)}) */
+  function pasangForm(form, opt){
+    var input = form.querySelector('input[name="hp"]'), msg = form.querySelector('.sh-hp-msg'), wrap = form.querySelector('.sh-hp'), btn = form.querySelector('.sh-konsul-send'), touched = false;
+    var cc = (C.contact || {}).callCenter || '175';
     function paint(v, force){
-      var empty = !input.value.trim();
-      wrap.classList.toggle('is-ok', !!v.ok);
-      wrap.classList.toggle('is-bad', !v.ok && (touched || force) && !empty);
-      input.setAttribute('aria-invalid', !v.ok && (touched || force) ? 'true' : 'false');
-      if(v.ok){ msg.className = 'sh-hp-msg ok'; msg.textContent = 'Nomor valid: ' + v.tampil; }
-      else if((touched || force) && (!empty || force)){ msg.className = 'sh-hp-msg bad'; msg.textContent = v.pesan; }
-      else { msg.className = 'sh-hp-msg'; msg.textContent = ''; }
+      var empty = !input.value.trim(), bad = !v.ok && (touched || force);
+      wrap.classList.toggle('is-ok', !!v.ok); wrap.classList.toggle('is-bad', bad && !empty);
+      input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      msg.className = 'sh-hp-msg' + (bad && (!empty || force) ? ' bad' : '');
+      msg.textContent = bad && (!empty || force) ? v.pesan : '';
     }
+    function busy(on){ kState.busy = on; btn.disabled = on; btn.classList.toggle('is-busy', on); btn.querySelector('span').textContent = on ? 'Mohon tunggu…' : 'Minta dihubungi'; }
     input.addEventListener('input', function(){ paint(SH.validasiHP(input.value)); });
     input.addEventListener('blur', function(){ if(input.value.trim()){ touched = true; paint(SH.validasiHP(input.value)); } });
-    KF.querySelector('#skForm').addEventListener('submit', function(e){
+    form.addEventListener('submit', function(e){
       e.preventDefault();
       if(kState.busy) return;
-      var v = SH.validasiHP(input.value);
-      touched = true; paint(v, true);
-      if(!v.ok){
-        wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
-        input.focus(); return;
-      }
+      var v = SH.validasiHP(input.value); touched = true; paint(v, true);
+      if(!v.ok){ wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); input.focus(); return; }
       var K2 = kcfg(), last = SH.store.get('sh-konsul', null), now = Date.now();
-      if(last && last.n === v.intl && now - last.t < (K2.ulangMenit || 30) * 60000){
-        showDone({ id:last.id, tampil:v.tampil, waktu:last.w, ulang:true }); return;
-      }
-      if(last && now - last.t < (K2.jedaDetik || 60) * 1000){
-        msg.className = 'sh-hp-msg bad'; msg.textContent = 'Permintaan baru saja dikirim. Tunggu sebentar sebelum mengirim lagi.'; return;
-      }
-      if(!kReady()){ showErr('Fitur ini belum diaktifkan oleh pengelola. Silakan telepon Contact Center ' + ((C.contact || {}).callCenter || '175') + ' atau datang ke kantor cabang.'); return; }
-      if(navigator.onLine === false){ showErr('Perangkat sedang tidak terhubung ke internet. Periksa koneksi, lalu coba lagi.'); return; }
-      var trap = (KF.querySelector('input[name="website"]').value || '').trim();
-      setBusy(true);
-      SH.kirimKonsultasi(v, kState.konteks, trap).then(function(r){
+      if(last && last.n === v.intl && now - last.t < (K2.ulangMenit || 30) * 60000){ opt.selesai({ id:last.id, tampil:v.tampil, waktu:last.w, ulang:true }); return; }
+      if(last && now - last.t < (K2.jedaDetik || 60) * 1000){ msg.className = 'sh-hp-msg bad'; msg.textContent = 'Permintaan baru saja terkirim. Mohon tunggu sebentar sebelum mengirim lagi.'; return; }
+      if(!kReady()){ opt.gagal('Layanan ini belum aktif. Silakan menelepon ' + cc + ' atau datang ke kantor cabang.'); return; }
+      if(navigator.onLine === false){ opt.gagal('Perangkat Anda belum tersambung ke internet. Mohon periksa sambungan, lalu coba lagi.'); return; }
+      busy(true);
+      SH.kirimKonsultasi(v, opt.konteks ? opt.konteks() : '', (form.querySelector('input[name="website"]').value || '').trim()).then(function(r){
         var w = wib(new Date());
         SH.store.set('sh-konsul', { t:Date.now(), n:v.intl, id:r.id, w:w.panjang });
-        setBusy(false); showDone({ id:r.id, tampil:v.tampil, waktu:w.panjang });
+        busy(false); opt.selesai({ id:r.id, tampil:v.tampil, waktu:w.panjang });
       }).catch(function(err){
-        setBusy(false);
-        if(err && err.kode === 'aktivasi') showErr('Layanan pengiriman sedang diaktifkan oleh pengelola. Silakan coba lagi nanti, atau telepon Contact Center ' + ((C.contact || {}).callCenter || '175') + '.');
-        else if(err && err.name === 'AbortError') showErr('Koneksi terlalu lambat sehingga permintaan belum terkirim. Coba lagi sebentar lagi.');
-        else showErr('Terjadi gangguan saat mengirim. Periksa koneksi internet lalu coba lagi. Bila tetap gagal, telepon Contact Center ' + ((C.contact || {}).callCenter || '175') + ' atau datang ke kantor cabang.');
+        busy(false);
+        if(err && err.kode === 'aktivasi') opt.gagal('Layanan sedang kami siapkan. Silakan coba lagi nanti atau menelepon ' + cc + '.');
+        else if(err && err.name === 'AbortError') opt.gagal('Sambungan terlalu lambat sehingga permintaan belum terkirim. Mohon coba lagi.');
+        else opt.gagal('Permintaan belum terkirim. Mohon periksa sambungan internet, lalu coba lagi. Anda juga dapat menelepon ' + cc + ' atau datang ke kantor cabang.');
       });
     });
-    KF.addEventListener('click', function(e){
-      if(e.target === KF || e.target.closest('[data-close]')){ SH.konsultasi.close(); return; }
-      if(e.target.closest('[data-k-retry]')){ step('form'); setTimeout(function(){ input.focus(); }, 30); }
-    });
-    KF.addEventListener('keydown', function(e){
-      if(e.key !== 'Tab') return;   // fokus tetap di dalam dialog
-      var f = Array.prototype.filter.call(KF.querySelectorAll('button, a[href], input:not([tabindex="-1"])'), function(x){ return x.offsetParent !== null; });
-      if(!f.length) return;
-      if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
-      else if(!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
-    });
-    function setBusy(on){
-      kState.busy = on;
-      var b = KF.querySelector('.sh-konsul-send');
-      b.disabled = on; b.classList.toggle('is-busy', on);
-      b.querySelector('span').textContent = on ? 'Mengirim…' : 'Kirim Permintaan';
-    }
-    function step(s){
-      KF.querySelectorAll('[data-step]').forEach(function(x){ x.hidden = x.getAttribute('data-step') !== s; });
-      var h = KF.querySelector('[data-step="' + s + '"] h3'); if(h) setTimeout(function(){ h.focus(); }, 30);
-    }
-    function showDone(o){
-      KF.querySelector('[data-ok-hp]').textContent = o.tampil;
-      KF.querySelector('[data-ok-id]').textContent = o.id;
-      KF.querySelector('[data-ok-time]').textContent = o.ulang ? 'sudah diterima ' + (o.waktu || '') : (o.waktu || '');
-      KF.querySelector('[data-step="ok"] h3').textContent = o.ulang ? 'Permintaan sudah kami terima' : 'Permintaan terkirim';
-      step('ok');
-    }
-    function showErr(t){ KF.querySelector('[data-err-msg]').textContent = t; step('err'); }
-    SH._konsulStep = step;
+    return input;
   }
+  function jamLayanan(){ return ((C.office || {}).hours || '').replace('–', ' sampai ').replace('–', ' sampai '); }
+  SH.jamLayanan = jamLayanan;
+  function doneHtml(o){
+    return '<div class="sh-konsul-done"><span class="sh-konsul-badge">' + I('check') + '</span><h3 tabindex="-1">' + (o.ulang ? 'Permintaan Anda sudah kami terima' : 'Terima kasih, permintaan terkirim') + '</h3>' +
+      '<p>Petugas kami akan menghubungi <b>' + E(o.tampil) + '</b>' + (jamLayanan() ? ' pada ' + E(jamLayanan()) : '') + '. Mohon pastikan HP Anda aktif.</p>' +
+      '<small>Kode permintaan ' + E(o.id) + '</small></div>';
+  }
+  function errHtml(t){
+    var cc = (C.contact || {}).callCenter || '175';
+    return '<div class="sh-konsul-done is-err"><h3 tabindex="-1">Mohon maaf, belum terkirim</h3><p>' + E(t) + '</p>' +
+      '<div class="sh-btn-row"><button type="button" class="sh-btn is-primary" data-k-retry>Coba lagi</button><a class="sh-btn" href="tel:' + E(cc) + '">Telepon ' + E(cc) + '</a></div></div>';
+  }
+  /* pasang formulir di dalam halaman (Tanya petugas) */
+  SH.konsulInline = function(host, konteks){
+    function form(){
+      host.innerHTML = formHtml('ki');
+      pasangForm(host.querySelector('form'), { konteks:function(){ return konteks || ''; },
+        selesai:function(o){ host.innerHTML = doneHtml(o); host.querySelector('h3').focus(); },
+        gagal:function(t){ host.innerHTML = errHtml(t); host.querySelector('[data-k-retry]').addEventListener('click', form); host.querySelector('h3').focus(); } });
+    }
+    form();
+  };
   SH.konsultasi = {
     open: function(opt){
       opt = opt || {};
-      if(!KF) buildKonsul();
       SH.closeSearch();
       kState.konteks = String(opt.konteks || '').slice(0, 600);
-      kState.lastFocus = document.activeElement;
-      var ctx = KF.querySelector('#skCtx');
-      ctx.hidden = !kState.konteks;
-      ctx.innerHTML = kState.konteks ? I('info', 'xs') + '<span>Ikut terkirim: ' + E(kState.konteks.length > 140 ? kState.konteks.slice(0, 137) + '…' : kState.konteks) + '</span>' : '';
-      if(!kState.busy) SH._konsulStep('form');
-      KF.classList.add('open'); document.body.classList.add('sh-no-scroll');
-      var input = KF.querySelector('#skHp');
-      // di ponsel keyboard angka langsung muncul; dialog ditempatkan di atas agar tidak tertutup keyboard
-      setTimeout(function(){ try{ input.focus({ preventScroll:true }); }catch(e){ input.focus(); } }, 60);
+      var cc = (C.contact || {}).callCenter || '175';
+      function tampil(){
+        var isi = SH.lembar.buka({ judul:'Silakan tinggalkan nomor HP Anda', html:
+          '<p>Petugas kami akan menghubungi melalui telepon atau WhatsApp' + (jamLayanan() ? ' pada ' + E(jamLayanan()) : '') + '.</p>' + formHtml('sk') +
+          '<p class="sh-kecil">Cukup nomor HP. Mohon tidak mengirim NIK, KPJ, OTP, atau kata sandi.' + (kState.konteks ? ' Ringkasan halaman yang Anda buka ikut kami terima.' : '') + '</p>' +
+          '<p class="sh-kecil">Perlu jawaban sekarang? <a href="tel:' + E(cc) + '">Telepon ' + E(cc) + '</a>' + (SH.hasWhatsApp() ? ' atau <button type="button" class="sh-linkbtn" data-sh-wa>chat WhatsApp</button>' : '') + '.</p>' });
+        var input = pasangForm(isi.querySelector('form'), { konteks:function(){ return kState.konteks; },
+          selesai:function(o){ isi.innerHTML = doneHtml(o) + '<button type="button" class="sh-utama" data-lb-tutup>Selesai</button>'; isi.querySelector('h3').focus(); },
+          gagal:function(t){ isi.innerHTML = errHtml(t); isi.querySelector('[data-k-retry]').addEventListener('click', tampil); isi.querySelector('h3').focus(); } });
+        setTimeout(function(){ try{ input.focus({ preventScroll:true }); }catch(e){ input.focus(); } }, 80);
+      }
+      tampil();
     },
-    close: function(){
-      if(!KF || !KF.classList.contains('open')) return;
-      KF.classList.remove('open'); document.body.classList.remove('sh-no-scroll');
-      if(kState.lastFocus && kState.lastFocus.focus) kState.lastFocus.focus();
-    },
+    close: function(){ SH.lembar.tutup(); },
     siap: kReady
   };
 
-  /* ---------- bantuan & footer ---------- */
-  function renderHelp(){
-    var foot = document.querySelector('[data-sh-footer]');
-    if(!foot || page === 'kontak' || page === 'status' || document.body.hasAttribute('data-sh-nohelp')) return;
-    var ct = C.contact || {}, cc = ct.callCenter || '175';
-    var sec = document.createElement('section');
-    sec.className = 'sh-help'; sec.setAttribute('aria-label', 'Bantuan');
-    sec.innerHTML = '<div class="sh-help-card"><div><h2>Masih butuh bantuan?</h2><p>Tinggalkan nomor HP, kami yang menghubungi.</p></div>' +
-      '<div class="sh-help-actions">' +
-        '<button type="button" class="is-main" data-sh-konsul>' + I('headset') + 'Konsultasi Langsung</button>' +
-        '<a href="' + SH.url('kontak', null, 'kantor') + '">' + I('pin') + 'Kantor terdekat</a>' +
-        '<a href="tel:' + E(cc) + '">' + I('phone') + 'Telepon ' + E(cc) + '</a>' +
-      '</div></div>';
-    foot.parentNode.insertBefore(sec, foot);
-  }
+  /* ---------- kaki halaman: satu penjelasan ----------
+     Tautan pendek sudah punya tempat sendiri: Cara daftar, Cara bayar, dan Kantor di bawah kolom cari Beranda
+     (SITE_CONFIG.saran.pintas), Formulir di Klaim & manfaat, Telepon 175 dan situs resmi di Tanya petugas. */
   function renderFooter(){
     var host = document.querySelector('[data-sh-footer]');
     if(!host) return;
-    var b = C.brand || {}, o = C.office || {}, cc = (C.contact || {}).callCenter || '175';
-    var P = function(p, l, h){ return '<li><a href="' + SH.url(p, null, h) + '">' + l + '</a></li>'; };
-    host.classList.add('sh-footer');
+    host.classList.add('sh-kaki');
     host.innerHTML =
-      '<div class="sh-footer-inner">' +
-        '<div><p class="sh-footer-brand">' + (b.logo ? '<img src="' + E((SH.base || '') + b.logo) + '" alt="" width="44" height="44" loading="lazy">' : '') + '<span>' + SH.brandName(b.name) + '</span></p>' +
-          '<p>Panduan bantu dari staf ' + E(o.name ? o.name.replace(/^BPJS Ketenagakerjaan /, '') : 'kantor cabang') + ', bukan situs resmi. Transaksi dan data pribadi hanya lewat kanal resmi BPJS Ketenagakerjaan.</p>' +
-          '<p><strong>Website ini tidak pernah meminta NIK, KPJ, OTP, atau kata sandi.</strong></p>' +
-          (o.name ? '<span class="sh-footer-office">' + I('pin', 'xs') + E(o.name) + (o.hours ? ' · ' + E(o.hours) : '') + '</span>' : '') + '</div>' +
-        '<nav aria-label="Jelajahi"><h2>Jelajahi</h2><ul class="sh-footer-links">' +
-          P('simulasi', 'Hitung iuran') + P('sipp', 'Panduan SIPP') + P('program', 'Info program') + P('kontak', 'Tanya petugas') +
-          '<li><a' + SH.aAttrs({ ext:'officialSite' }) + '>Kanal resmi ' + I('external', 'xs') + '</a></li>' +
-          '<li><a href="tel:' + E(cc) + '">Contact Center ' + E(cc) + '</a></li>' +
-        '</ul></nav>' +
-        '<div class="sh-footer-meta"><span>Disusun oleh staf ' + E(o.name || 'BPJS Ketenagakerjaan') + '</span>' +
-          '<span>' + E(C.version || '') + ' · <a href="' + SH.url('status') + '">Status konten</a></span></div>' +
+      '<div class="sh-kaki-in">' +
+        '<p>Kami tidak pernah meminta OTP atau kata sandi. Isian formulir tidak kami simpan atau kirim ke mana pun. Halaman ini disusun staf ' + E(kantorPendek()) + ' sebagai panduan, bukan situs resmi. Pendaftaran dan pembayaran hanya melalui <a' + SH.aAttrs({ ext:'officialSite' }) + '>kanal resmi BPJS Ketenagakerjaan</a>.</p>' +
+        (SH.pengelola ? '<p class="sh-kaki-kelola">' + E(C.version || '') + ' · <a href="' + SH.url('status') + '">Status konten</a></p>' : '') +
       '</div>';
   }
 
-  /* ---------- breadcrumb ---------- */
-  SH.crumbs = function(items){
-    var host = document.querySelector('[data-sh-crumbs]');
-    if(!host) return;
-    host.className = 'sh-crumbs'; host.setAttribute('aria-label', 'Jejak halaman');
-    host.innerHTML = '<a href="' + SH.url('home') + '">Beranda</a>' + (items || []).map(function(it){
-      return ' <span aria-hidden="true">›</span> ' + (it.href ? '<a href="' + E(it.href) + '">' + E(it.label) + '</a>' : '<span aria-current="page">' + E(it.label) + '</span>');
-    }).join('');
-  };
+  /* jejak halaman tidak dipakai lagi sejak V8; fungsi dibiarkan agar halaman lama tidak galat */
+  SH.crumbs = function(){ var h = document.querySelector('[data-sh-crumbs]'); if(h) h.remove(); };
 
-  /* ---------- kepala halaman: ilustrasi V7 + pita miring ----------
-     <div class="sh-pagehead" data-art="program"> → ilustrasi di kanan bawah (mulai 760 px) dan tiga pita miring.
-     Ilustrasi V7 (WebP, latar transparan) ada di assets/img/ilustrasi-v7/; nama lain memakai SVG lama
-     di assets/img/ilustrasi/<nama>.svg. Gambar memakai loading="lazy", jadi tidak diunduh di ponsel
-     (di sana ilustrasi disembunyikan). */
+  /* ---------- ilustrasi V7 (WebP, latar transparan) di assets/img/ilustrasi-v7/ ---------- */
   var ART7 = {
-    beranda:['hero-pekerja', 900, 866], simulasi:['hitung-iuran', 380, 347], program:['info-program', 380, 351],
-    kontak:['kontak', 380, 329], sipp:['panduan-sipp', 380, 337],
-    pu:['segmen-pu', 360, 292], bpu:['segmen-bpu', 360, 352], jakon:['segmen-jakon', 360, 357], pmi:['segmen-pmi', 360, 331]
+    beranda:['hero-pekerja', 900, 866], simulasi:['hitung-iuran', 480, 444], program:['info-program', 480, 440],
+    kontak:['kontak', 480, 414], sipp:['panduan-sipp', 480, 430],
+    pu:['segmen-pu', 460, 373], bpu:['segmen-bpu', 460, 447], jakon:['segmen-jakon', 460, 453], pmi:['segmen-pmi', 460, 423]
   };
   SH.artInfo = function(name){
     var a = ART7[name];
-    return a ? { src:(SH.base || '') + 'assets/img/ilustrasi-v7/' + a[0] + '.webp', w:a[1], h:a[2] }
-             : { src:(SH.base || '') + 'assets/img/ilustrasi/' + name + '.svg', w:320, h:240 };
+    return a ? { src:SH.base + 'assets/img/ilustrasi-v7/' + a[0] + '.webp', w:a[1], h:a[2] }
+             : { src:SH.base + 'assets/img/ilustrasi/' + name + '.svg', w:320, h:240 };
   };
   SH.artSrc = function(name){ return SH.artInfo(name).src; };
   SH.art = function(name, cls){
     var a = SH.artInfo(name);
     return '<img class="sh-art' + (cls ? ' ' + cls : '') + '" src="' + E(a.src) + '" alt="" width="' + a.w + '" height="' + a.h + '" loading="lazy" decoding="async">';
   };
-  SH.headMedia = function(el, name){
-    if(!el || !name || el.classList.contains('has-art')) return;
-    el.classList.add('has-art');
-    el.insertAdjacentHTML('afterbegin', '<span class="sh-stripes" aria-hidden="true"><i></i><i></i><i></i></span>');
-    el.insertAdjacentHTML('beforeend', SH.art(name));
-  };
-  SH.decorateHeads = function(root){
-    (root || document).querySelectorAll('[data-art]').forEach(function(el){ SH.headMedia(el, el.getAttribute('data-art')); });
-  };
-
   /* ---------- lanjutkan: halaman terakhir dibuka (hanya di browser ini, tanpa data pribadi) ---------- */
-  var PAGE_META = { simulasi:{ t:'Hitung iuran', i:'calculator' }, pu:{ t:'Hitung iuran PU & Jasa Konstruksi', i:'calculator' }, bpu:{ t:'Hitung iuran BPU', i:'calculator' },
-    pmi:{ t:'Hitung iuran PMI', i:'calculator' }, program:{ t:'Info program', i:'shield' }, kontak:{ t:'Tanya petugas', i:'headset' } };
+  var PAGE_META = { simulasi:{ t:'Hitung iuran', i:'calculator' }, pu:{ t:'Hitung iuran pekerja badan usaha', i:'calculator' }, bpu:{ t:'Hitung iuran pekerja mandiri/informal', i:'calculator' },
+    pmi:{ t:'Hitung iuran pekerja migran', i:'calculator' }, program:{ t:'Klaim & manfaat', i:'shield' }, kontak:{ t:'Tanya petugas', i:'headset' } };
   var SEG_OF = { pu:'pu', bpu:'bpu', pmi:'pmi' };
   SH.recent = {
     /* hanya halaman yang masih ada (riwayat lama bisa berisi halaman yang sudah dihapus) */
@@ -865,30 +855,20 @@
     var k = e.target.closest('[data-sh-konsul]');
     if(k){ e.preventDefault(); SH.konsultasi.open({ konteks: k.getAttribute('data-sh-konsul') || '' }); return; }
     var w = e.target.closest('[data-sh-wa]');
-    if(w){ e.preventDefault(); SH.openWhatsApp(w.getAttribute('data-sh-wa') || 'Halo Pak/Bu, saya membutuhkan bantuan informasi layanan BPJS Ketenagakerjaan.'); }
+    if(w){ e.preventDefault(); SH.openWhatsApp(w.getAttribute('data-sh-wa') || 'Halo Bapak/Ibu, saya memerlukan bantuan informasi layanan BPJS Ketenagakerjaan.'); }
   });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
-    if(KF && KF.classList.contains('open')) SH.konsultasi.close();
+    if(LB && LB.classList.contains('open')) SH.lembar.tutup();
     else if(sp && sp.classList.contains('open')) SH.closeSearch();
   });
 
-  /* transisi antarhalaman: Panduan SIPP (sipp/) belum ikut transisi, jadi pembatalannya ditangkap agar tidak menjadi galat */
-  window.addEventListener('pageswap', function(e){
-    var vt = e.viewTransition; if(!vt) return;
-    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function(p){ if(p && p.catch) p.catch(function(){}); });
-    try{ if(/\/sipp\//.test(e.activation.entry.url)) vt.skipTransition(); }catch(err){}
-  });
-
   renderHeader();
+  renderMenu5();
   SH.ready(function(){
-    renderBottomNav();
-    renderHelp();
     renderFooter();
     SH.applyLinks();
-    SH.decorateHeads();
     SH.recent.touch();
-    SH.reveal(document.querySelectorAll('.sh-help'));
     // ?konsultasi=1 (mis. dari QR atau poster) langsung membuka formulir Konsultasi Langsung
     if(SH.param('konsultasi') === '1') setTimeout(function(){ SH.konsultasi.open({ konteks:'Dibuka dari tautan/QR konsultasi' }); }, 250);
   });

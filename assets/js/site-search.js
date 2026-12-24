@@ -1,5 +1,5 @@
 /* =====================================================================
-   PENCARIAN GABUNGAN (beranda, panel Cari di semua halaman, hub simulasi, 404)
+   PENCARIAN GABUNGAN (Beranda, panel Cari di semua halaman, Hitung iuran, 404)
    Satu kotak pencarian untuk:
    1. Layanan & panduan        → data/layanan.js
    2. Pekerjaan BPU            → data/bpu-pekerjaan.js  (deep link ?pekerjaan=)
@@ -14,9 +14,11 @@
    - Panduan SIPP (sipp/data/sipp-data.js) ikut dicari: tutorial, langkah, masalah umum, dan istilah.
    - Kalimat berangka ("warung kopi 3 orang gaji 2,5 juta") dibaca: jumlah pekerja dan upah dibawa
      ke simulator yang sudah terisi.
-   - Entri layanan yang punya "tombol" menjadi KARTU JAWABAN saat berada di urutan teratas:
-     judul, kalimat jawaban (hanya bila terverifikasi), tombol kanal resmi, dan Minta dihubungi.
-     Di urutan bawah, entri itu berupa tautan index.html?q=<kunci> yang membuka kartunya.
+   - V8: hasil teratas tampil sebagai satu JAWABAN di blok hijau, sisanya baris biasa.
+     Usaha + upah  → angka iuran ketiga ukuran usaha (tarif: assets/js/tarif.js)
+     Usaha/pekerjaan yang bisa dua jalur → "Siapa yang akan dihitung?" (karyawan / bekerja sendiri)
+     Layanan & Panduan SIPP → judul, kalimat jawaban (hanya bila terverifikasi), dan tombolnya.
+     Entri layanan ber-"tombol" di urutan bawah berupa tautan index.html?q=<kunci> yang membuka kartunya.
    ===================================================================== */
 (function(){
   'use strict';
@@ -40,12 +42,14 @@
   function ensureEngine(){
     if(eng) return Promise.resolve(eng);
     if(!engPromise){
-      var sipp = (window.SIPP && window.SIPP.tutorial) ? Promise.resolve() : load('sipp/data/sipp-data.js').catch(function(){});   // tanpa Panduan SIPP pun pencarian tetap jalan
+      var form = window.FORMULIR ? Promise.resolve() : load('data/formulir.js').catch(function(){});                              // tanpa daftar formulir: kartu umum tetap ada
+      var tarif = window.TARIF ? Promise.resolve() : load('assets/js/tarif.js').catch(function(){});                                // tanpa tarif: kartu tampil tanpa angka
+      var sipp = (window.SIPP && window.SIPP.tutorial) ? Promise.resolve() : load('sipp/data/sipp-data.js').then(function(){ return Promise.all([ load('sipp/data/sipp-peta.js'), load('sipp/data/sipp-video.js') ]); }).catch(function(){});   // tanpa Panduan SIPP pun pencarian tetap jalan
       engPromise = Promise.all([
         (window.KAMUS_USAHA_PU ? Promise.resolve() : load('data/kamus-usaha-pu.js'))
           .then(function(){ return window.createFinderEngine ? null : load('assets/js/finder-engine.js'); }),
-        sipp
-      ]).then(function(){ eng = window.createFinderEngine(window.KAMUS_USAHA_PU); prepare(); return eng; });
+        sipp, tarif, form
+      ]).then(function(){ eng = window.createFinderEngine(window.KAMUS_USAHA_PU); SH.isi.pasang(); prepare(); return eng; });
       engPromise.catch(function(){ engPromise = null; });
     }
     return engPromise;
@@ -73,14 +77,28 @@
   function stemSet(tokens){ var s = new Set(); tokens.forEach(function(t){ eng.stems(t).forEach(function(x){ s.add(x); }); }); return s; }
   function clean(tokens){ return tokens.filter(function(t){ return !SERVICE_STOP[t]; }); }
 
+  /* ---------- formulir resmi: satu kartu untuk setiap berkas di data/formulir.js ---------- */
+  function formulirDocs(){
+    var F = window.FORMULIR, o = []; if(!F) return o;
+    F.kelompok.forEach(function(g){ g.isi.forEach(function(x){
+      if(x.isi){ o.push({ id:'form-' + x.id, formulir:true, kat:'Formulir', judul:x.judul + ' (' + x.nomor + ')', kunci:x.kata[0], status:'terverifikasi', diperiksa:F.diperiksa, desc:'Dapat diisi di sini, lalu dicetak.', kata:x.kata.concat(x.kata.slice(0, 4).map(function(k){ return 'isi ' + k; })),
+        jawab:'Silakan isi di sini, unduh sebagai PDF, lalu cetak dan serahkan ke petugas. Isian Anda tidak disimpan.',
+        tombol:[ { label:'Isi formulirnya', page:'isi', hash:x.id }, { label:'Unduh yang kosong', url:SH.tautanFormulir(x) } ] }); return; }
+      o.push({ id:'form-' + x.id, formulir:true, kat:'Formulir', judul:x.judul + ' (' + x.nomor + ')', kunci:x.kata[0], status:'terverifikasi', diperiksa:F.diperiksa, desc:'Dari situs resmi BPJS Ketenagakerjaan.', kata:x.kata,
+        jawab:'Berkasnya dibuka dari situs resmi BPJS Ketenagakerjaan. Setelah diisi, mohon diserahkan ke kantor cabang.',
+        tombol:[ { label:'Unduh formulir', url:SH.tautanFormulir(x) }, x.ke ? { label:'Syarat dan dokumen', page:'program', hash:x.ke } : { label:'Formulir lain', page:'formulir' } ] });
+    }); });
+    return o;
+  }
+
   /* ---------- persiapan indeks ---------- */
   var SERVICES = [], BYID = {}, JOBS = [], SITE_TOK = new Set(), SIPP_IDX = [], SIPP_SYN = {}, SIPP_STAT = null;
   function prepare(){
     if(prepared) return; prepared = true;
     prepSipp();
-    ((window.LAYANAN_INDEX || {}).docs || []).forEach(function(d){
+    ((window.LAYANAN_INDEX || {}).docs || []).concat(formulirDocs()).forEach(function(d){
       var kata = (d.kata || []).map(function(k){ return eng.canon(k); }).filter(function(k){ return k.length; });
-      var title = eng.canon(d.judul);
+      var title = d.formulir ? [] : eng.canon(d.judul);   // kartu formulir hanya dicocokkan lewat katanya
       var toks = new Set(); kata.forEach(function(k){ k.forEach(function(t){ toks.add(t); }); }); title.forEach(function(t){ toks.add(t); });
       toks.forEach(function(t){ SITE_TOK.add(t); });
       var x = { d: d, kata: kata, toks: toks, stems: stemSet(Array.from(toks)) };
@@ -111,11 +129,19 @@
       var toks = new Set(); kk.forEach(function(k){ k.forEach(function(x){ toks.add(x); SITE_TOK.add(x); }); });
       return Object.assign({ kind:kind, t:t, kata:kk, toks:toks, stems:stemSet(Array.from(toks)), ok: !!ok[t.id] }, extra || {});
     }
-    var n = { tutorial:0, langkah:0, gagal:0, istilah:0 };
+    var n = { tutorial:0, langkah:0, gagal:0, istilah:0, video:0, menu:0 };
     S.tutorial.forEach(function(t){
       SIPP_IDX.push(mk('tutorial', t, [t.judul].concat(t.kata || [], tambah[t.id] || []))); n.tutorial++;
       (t.langkah || []).forEach(function(l, i){ SIPP_IDX.push(mk('langkah', t, [l.judul], { n:i + 1, l:l })); n.langkah++; });
       if(ok[t.id]) (t.gagal || []).forEach(function(g){ SIPP_IDX.push(mk('gagal', t, [g[0]], { g:g })); n.gagal++; });
+    });
+    (S.video || []).forEach(function(v){
+      var kk = ['video ' + v.judul].concat((v.kata || []).map(function(k){ return 'video ' + k; }));
+      SIPP_IDX.push(mk('video', { id:'' }, kk, { v:v })); n.video++;
+    });
+    ((S.peta || {}).menu || []).forEach(function(m){
+      if(svcKata[key(m.nama)]) return;      // "Klaim" dan "Laporan" tetap milik layanan situs utama
+      SIPP_IDX.push(mk('menu', { id:'' }, ['menu ' + m.nama + ' sipp', 'menu ' + m.nama, m.nama + ' sipp', m.nama], { m:m })); n.menu++;
     });
     (S.istilah || []).forEach(function(it){
       var term = it[0]; if(lewati[key(term)]) return;
@@ -202,7 +228,8 @@
       if(sub && q.n < 2) return;
       var r = scoreService(x, q, { syn:true, rev:sub });
       if(!r) return;
-      if(x.kind === 'istilah' && !r.exact) return;
+      if((x.kind === 'istilah' || x.kind === 'menu') && !r.exact) return;
+      if(x.kind === 'video' && q.toks.indexOf('video') < 0) return;      // video tersendiri hanya bila memang dicari; panduan terkait tetap menampilkan videonya
       var sc = r.score + (hrd ? 20 : 0) - (jmo ? 60 : 0) + (x.kind === 'istilah' ? 5 : 0);
       if(sub){ if(r.score < 80) return; sc += x.kind === 'gagal' ? 40 : 25; if(!r.phrase) sc -= 20; }
       // kata yang sama persis dengan layanan situs utama ("hitung iuran") tetap dimenangkan layanan itu
@@ -214,29 +241,27 @@
     return out;
   }
   function plain(t){ return String(t || '').replace(/\[\[|\]\]/g, ''); }
-  /* Panduan SIPP V7.3 (mode fokus): satu langkah asli = satu kartu. SIPP.v7.gabung hanya menentukan langkah yang tampil;
-     langkah "cek hasil" (SIPP.v7.selesai) menjadi kartu Selesai. */
-  function sippV7(){ return (window.SIPP && window.SIPP.v7) || { gabung:{}, selesai:{} }; }
-  function sippKartu(t){ var g = sippV7().gabung[t.id]; return g ? [].concat.apply([], g.map(function(x){ return x.filter(function(y){ return typeof y === 'number'; }); })) : t.langkah.map(function(_, i){ return i + 1; }); }
-  function sippJumlah(t){ return sippKartu(t).length; }
-  function sippNomor(t, n){
-    var v = sippV7(), k = sippKartu(t);
-    if(v.selesai && v.selesai[t.id] === n) return 'selesai';
-    var i = k.indexOf(n);
-    return i > -1 ? i + 1 : k.length;
-  }
+  /* Panduan SIPP V8: nomor langkah sama dengan urutan di sipp-data.js; langkah tambahan (SIPP.peta.tambahan) tidak ikut dihitung */
+  function sippTambahan(t){ return (((window.SIPP || {}).peta || {}).tambahan || {})[t.id] || []; }
+  function sippJumlah(t){ return t.langkah.length - sippTambahan(t).length; }
+  function sippVideo(id){ return ((window.SIPP || {}).video || []).filter(function(v){ return (v.panduan || []).indexOf(id) >= 0; })[0] || null; }
+  function videoUrl(v){ return 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + (v.mulai ? '&t=' + v.mulai + 's' : ''); }
   function sippItem(x, score, exact){
     var t = x.t, P = function(h){ return { page:'sipp', hash:h }; };
     var full = { label:'Semua langkah', page:'sipp', hash:'s-' + t.id };
     var it = { type:'sipp', card:true, icon:'monitor', score:score, exact:exact, sipp:x.kind };
     if(x.kind === 'tutorial') return Object.assign(it, { id:'sipp-' + t.id, kat:'Panduan SIPP', judul:t.judul, href:SH.url('sipp', null, 't-' + t.id),
       desc:t.ringkas, teks:t.ringkas + ' ' + sippJumlah(t) + ' langkah' + (t.menit ? ', sekitar ' + t.menit + ' menit' : '') + '.',
-      tombol:[ Object.assign({ label:'Mulai langkah 1' }, P('t-' + t.id + '/1')), full ] });
+      tombol:[ Object.assign({ label:'Mulai langkah 1' }, P('t-' + t.id + '/1')), full ], video:sippVideo(t.id) });
+    if(x.kind === 'video') return Object.assign(it, { id:'sipp-video-' + x.v.id, kat:'Video tutorial SIPP', judul:x.v.judul, icon:'play', href:videoUrl(x.v), ext:true, desc:'Video, dibuka di YouTube.', teks:'',
+      tombol:[ { label:'Tonton videonya', url:videoUrl(x.v) } ].concat((x.v.panduan || []).slice(0, 1).map(function(id){ return Object.assign({ label:'Panduan bergambar' }, P('t-' + id)); })), video:x.v });
+    if(x.kind === 'menu') return Object.assign(it, { id:'sipp-menu-' + x.m.id, kat:'Panduan SIPP · Peta menu', judul:'Menu ' + x.m.nama, href:SH.url('sipp', null, 'peta/' + x.m.id), desc:x.m.guna || 'Letaknya di menu kiri SIPP.', teks:x.m.guna || 'Letaknya di menu kiri SIPP. Keterangannya menyusul.',
+      tombol:[ Object.assign({ label:'Lihat letaknya' }, P('peta/' + x.m.id)) ].concat((x.m.panduan || []).slice(0, 1).map(function(id){ return Object.assign({ label:'Buka panduannya' }, P('t-' + id)); })) });
     if(x.kind === 'langkah'){
-      var m = sippNomor(t, x.n), cek = m === 'selesai';
-      return Object.assign(it, { id:'sipp-' + t.id + '-' + x.n, kat:'Panduan SIPP · ' + t.judul, judul:(cek ? 'Cek hasil: ' : 'Langkah ' + m + ': ') + x.l.judul,
-        href:SH.url('sipp', null, 't-' + t.id + '/' + m), desc:plain(x.l.teks), teks:plain(x.l.teks),
-        tombol:[ Object.assign({ label:cek ? 'Buka cek hasil' : 'Buka langkah ' + m }, P('t-' + t.id + '/' + m)), full ] });
+      var ekstra = sippTambahan(t).indexOf(x.n) >= 0;
+      return Object.assign(it, { id:'sipp-' + t.id + '-' + x.n, kat:'Panduan SIPP · ' + t.judul, judul:(ekstra ? '' : 'Langkah ' + x.n + ': ') + x.l.judul,
+        href:SH.url('sipp', null, 't-' + t.id + '/' + x.n), desc:plain(x.l.teks), teks:plain(x.l.teks),
+        tombol:[ Object.assign({ label:ekstra ? 'Lihat caranya' : 'Buka langkah ' + x.n }, P('t-' + t.id + '/' + x.n)), full ] });
     }
     var kunci = x.kata.length ? x.kata[0].join(' ') : '';
     if(x.kind === 'gagal') return Object.assign(it, { id:'sipp-' + t.id + '-masalah', kat:'Panduan SIPP · Masalah', judul:x.g[0], icon:'alert',
@@ -267,39 +292,42 @@
     return r;
   }
   function rp(n){ return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+  function besar(t){ t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function minUpah(){ return ((SH.config.simulasi || {}).minUpahPU) || 0; }
   function hitungKartu(out, ang){
-    var u = out.usaha, j = out.job, upah = ang.harian ? 0 : ang.upah;
-    var catHarian = ang.harian ? ' Angka itu upah harian: isi upah sebulan di simulasi.' : '';
+    var u = out.usaha, j = out.job, upah = ang.harian ? 0 : ang.upah, T = window.TARIF;
+    var isi = function(o){ if(upah) o.upah = upah; if(ang.tk) o.tk = ang.tk; return o; };
+    var rinci = [ ang.tk ? ang.tk + ' pekerja' : '', upah ? 'upah ' + rp(upah) : '' ].filter(Boolean).join(', ');
     if(j && (!u || u.bpuFirst || out.jobScore >= 95)){
       var qb = { pekerjaan:j.id }; if(upah) qb.penghasilan = upah;
-      return { type:'hitung', card:true, kat:'Hitung iuran · Pekerja mandiri (BPU)', judul:'Perkiraan iuran: ' + j.label, icon:'calculator', score:400,
-        href:SH.url('bpu', qb), desc:'', teks:[ j.label, upah ? 'penghasilan ' + rp(upah) + ' sebulan' : '' ].filter(Boolean).join(' · ') + '.' + catHarian + ' Perkiraan dihitung di simulasi.',
-        tombol:[ { label:'Lihat perkiraan iuran', page:'bpu', query:qb }, { label:'Ganti pekerjaan', page:'bpu' } ] };
+      var it = { type:'hitung', card:true, kat:'Pekerja Mandiri/Informal', judul:j.label, icon:'calculator', score:400, href:SH.url('bpu', qb), desc:'',
+        teks:ang.harian ? 'Mohon isi penghasilan sebulan, bukan harian.' : '', tombol:[ { label:upah ? 'Lihat rinciannya' : 'Hitung iurannya', page:'bpu', query:qb }, { label:'Ganti pekerjaan', page:'bpu' } ] };
+      var h = upah && T ? T.bpuHitung(upah, { sektor:(j.policySector || (out.jobGrup || {}).policySector), govPaid:false, jht:false }) : null;
+      if(h){ it.angka = { satu:h.adjustedJkk + h.adjustedJkm, coret:h.activePolicy ? h.normalJkk + h.normalJkm : 0, sampai:h.activePolicy ? h.activePolicy.valid_to : '' }; it.teks = 'Penghasilan ' + rp(upah) + ' sebulan'; }
+      return it;
     }
-    var isi = function(o){ if(upah) o.upah = upah; if(ang.tk) o.tk = ang.tk; return o; };
     if(!u && out.usahaRagu){
       var qr = isi({ q:out.usahaRagu.text });
-      return { type:'hitung', card:true, kat:'Hitung iuran · Penerima Upah', judul:'Perkiraan iuran: ' + out.usahaRagu.text, icon:'calculator', score:400,
-        href:SH.url('pu', qr), desc:'', teks:'Pilih dulu kegiatan usahanya untuk menentukan kelompok risiko JKK' + (upah || ang.tk ? '; ' + [ ang.tk ? ang.tk + ' pekerja' : '', upah ? 'upah ' + rp(upah) : '' ].filter(Boolean).join(' dan ') + ' ikut terisi' : '') + '.' + catHarian,
-        tombol:[ { label:'Pilih kegiatan usaha', page:'pu', query:qr } ] };
+      return { type:'hitung', card:true, kat:'Pekerja Badan Usaha', judul:besar(out.usahaRagu.text), icon:'calculator', score:400, href:SH.url('pu', qr), desc:'', tanya:true,
+        teks:(rinci ? besar(rinci) + ' sudah kami catat. ' : '') + 'Mohon pilih kegiatan usahanya.', tombol:[ { label:'Pilih kegiatan usaha', page:'pu', query:qr } ] };
     }
     if(u){
-      var e = u.e, qp = isi({ id:e.id });
-      return { type:'hitung', card:true, kat:'Hitung iuran · Penerima Upah', judul:'Perkiraan iuran: ' + u.text, icon:'calculator', score:400,
-        href:SH.url('pu', qp), desc:'',
-        teks:e.official_name + ' · kelompok risiko ' + ROMAN[e.group] + ' · JKK ' + String(e.jkk_percent).replace('.', ',') + (ang.tk ? ' · ' + ang.tk + ' pekerja' : '') + (upah ? ' · upah ' + rp(upah) + ' sebulan' : '') + '.' +
-          catHarian + (u.viaInferred ? ' Kategori terdekat, perlu dipastikan petugas KC.' : '') + ' Skala usaha dipilih di simulasi.',
-        tombol:[ { label:'Lihat perkiraan iuran', page:'pu', query:qp }, { label:'Ganti jenis usaha', page:'pu', query:{ q:u.text } } ] };
+      var e = u.e, qp = isi({ id:e.id }), nama = u.klaster ? u.klaster.label : besar(u.text), rendah = upah && upah < minUpah();
+      var kartu = { type:'hitung', card:true, kat:'Pekerja Badan Usaha', judul:nama, icon:'calculator', score:400, href:SH.url('pu', qp), desc:'',
+        teks:ang.harian ? 'Mohon isi upah sebulan, bukan harian.' : rendah ? 'Upah di bawah ' + rp(minUpah()) + ' sebulan mohon dikonsultasikan dengan petugas kami.' : rinci ? besar(rinci) : '',
+        tombol:[ { label:upah ? 'Lihat rinciannya' : 'Isi upahnya', page:'pu', query:qp }, { label:'Ganti jenis usaha', page:'pu', query:{ q:u.text } } ] };
+      if(upah && !rendah && T) kartu.angka = { baris:T.puBanding(e.group, upah, ang.tk || 1).map(function(x){ return { label:x.id === 'mediumlarge' ? 'Menengah/besar' : 'Usaha ' + x.label.toLowerCase(), total:x.total, href:SH.url('pu', Object.assign({}, qp, { skala:x.url })) }; }), ragu:u.viaInferred };
+      return kartu;
     }
     return null;
   }
   function hitungUmum(ang, score){
     var upah = ang.harian ? 0 : ang.upah, qp = {}, qb = {};
     if(upah){ qp.upah = upah; qb.penghasilan = upah; } if(ang.tk) qp.tk = ang.tk;
-    var t = [ ang.tk ? ang.tk + ' pekerja' : '', ang.upah ? (ang.harian ? 'upah harian ' : 'upah ') + rp(ang.upah) : '' ].filter(Boolean).join(' · ');
-    return { type:'hitung', card:true, kat:'Hitung iuran', judul:'Sebutkan jenis usaha atau pekerjaannya', icon:'calculator', score:score || 50, href:SH.url('simulasi'), desc:'',
-      teks:(t ? t.charAt(0).toUpperCase() + t.slice(1) + ' sudah dicatat. ' : '') + 'Contoh: warung kopi 3 orang gaji 2,5 juta, atau ojol penghasilan 3 juta.',
-      tombol:[ { label:'Karyawan / perusahaan', page:'pu', query:qp } ].concat(ang.tk ? [] : [ { label:'Pekerja mandiri', page:'bpu', query:qb } ]).concat([ { label:'Proyek atau migran', page:'simulasi' } ]) };
+    var t = [ ang.tk ? ang.tk + ' pekerja' : '', ang.upah ? (ang.harian ? 'upah harian ' : 'upah ') + rp(ang.upah) : '' ].filter(Boolean).join(', ');
+    return { type:'hitung', card:true, kat:'Hitung iuran', judul:'Untuk pekerjaan atau usaha apa?', icon:'calculator', score:score || 50, href:SH.url('simulasi'), desc:'',
+      teks:(t ? besar(t) + ' sudah kami catat. ' : '') + 'Contoh: warung kopi 3 orang upah 2,5 juta.',
+      tombol:[ { label:'Pekerja Badan Usaha', page:'pu', query:qp } ].concat(ang.tk ? [] : [ { label:'Pekerja Mandiri/Informal', page:'bpu', query:qb } ]).concat([ { label:'Proyek atau migran', page:'simulasi' } ]) };
   }
   /* tombol kartu yang menuju simulator diberi pilihan yang sudah dikenali (pekerjaan BPU / jenis usaha PU) dan dipindah ke depan */
   function konteks(out, ang){
@@ -328,6 +356,7 @@
   /* ---------- pencarian ---------- */
   function search(raw){
     var out = { query: raw, items: [], hints: [], tips: [] };
+    raw = SH.isi.arahkan(raw);
     var ang = bacaAngka(raw);
     if(ang.ada){ out.angka = ang; raw = ang.sisa; }
     var toks = eng.canon(raw);
@@ -366,35 +395,34 @@
     var seg = {}, segScore = {};   // segmen yang terdeteksi → keyakinan 0..1 & skor entitas utamanya
 
     jobHits.slice(0, 2).forEach(function(h, k){
-      out.items.push({ type:'bpu', kat:'Pekerja mandiri (BPU)', judul:h.x.j.label, entity:true, icon:'user',
-        desc:'Simulasi iuran BPU dengan pekerjaan ini sudah terpilih. Untuk yang bekerja sendiri tanpa pemberi kerja.',
+      out.items.push({ type:'bpu', kat:'Pekerja Mandiri/Informal', judul:h.x.j.label, entity:true, icon:'user',
+        desc:'Hitung iuran untuk yang bekerja sendiri',
         score:h.s, href:SH.url('bpu', {pekerjaan:h.x.j.id}) });
-      if(k === 0){ seg.bpu = h.s >= 95 ? 1 : 0.7; segScore.bpu = h.s; out.job = h.x.j; out.jobScore = h.s; }
+      if(k === 0){ seg.bpu = h.s >= 95 ? 1 : 0.7; segScore.bpu = h.s; out.job = h.x.j; out.jobGrup = h.x.g; out.jobScore = h.s; }
     });
 
     if(res && res.status === 'generic' && res.generic){
-      out.items.push({ type:'pu', kat:'Jenis usaha · Penerima Upah', judul:'Sebutkan jenis usahanya', entity:true, icon:'building',
+      out.umum = res.generic;
+      out.items.push({ type:'pu', kat:'Pekerja Badan Usaha', judul:'Mohon sebutkan jenis usahanya', entity:true, icon:'building',
         desc:res.generic.message.replace(/\s*Contohnya:?$/, '') + ' Contoh: ' + res.generic.examples.slice(0, 4).join(', ') + '.', score:50, href:SH.url('pu', {q:res.text}) });
     } else if(res && res.status === 'route'){
-      out.items.push({ type:'pu', kat:'Jasa Konstruksi', judul:'Proyek jasa konstruksi', entity:true, icon:'helmet',
-        desc:'Bedakan pekerja proyek dan karyawan tetap, lalu hitung iurannya.', score:90, href:SH.url('pu', {view:'konstruksi'}) });
+      out.items.push({ type:'pu', kat:'Pekerja Proyek', judul:'Hitung iuran proyek konstruksi', entity:true, icon:'helmet', jakon:true,
+        desc:'Dari nilai proyek atau total upah pekerja', score:90, href:SH.url('pu', {view:'konstruksi'}) });
       seg.jakon = 1; segScore.jakon = 90;
     } else if(res && ['strong','consensus','weak','question'].indexOf(res.status) >= 0 && (res.candidates.length || res.question)){
       var top = res.candidates[0] || {}, e = top.e, pu;
       var fix = (res.corrected || []).length ? ' Ejaan disesuaikan: ' + res.corrected.map(function(c){ return c.from + ' → ' + c.to; }).join(', ') + '.' : '';
-      var base = { type:'pu', kat:'Jenis usaha · Penerima Upah', href:SH.url('pu', {q:res.text}), entity:true, status:res.status, icon:'building' };
+      out.res = res;
+      var base = { type:'pu', kat:'Pekerja Badan Usaha', href:SH.url('pu', {q:res.text}), entity:true, status:res.status, icon:'building' };
       var kerja = /^occupation_/.test((res.question || {}).rule || '');
       if(res.status === 'question'){
-        pu = Object.assign(base, { judul:'“' + res.text + '” — ' + (kerja ? 'pilih tempat kerjanya' : 'pilih kegiatan usahanya'),
-          desc:res.question.title + (kerja ? ' Kelompok risiko mengikuti jenis usaha tempat bekerja.' : ' Jawab satu pertanyaan untuk menentukan kelompok risiko.') + fix, score:74 });
+        pu = Object.assign(base, { judul:besar(res.text) + (kerja ? ': pilih tempat bekerjanya' : ': pilih kegiatan usahanya'),
+          desc:res.question.title + fix, score:74, tanya:true });
       } else {
         var sameAll = res.candidates.length > 1 && res.candidates.every(function(c){ return c.e.group === e.group; });
         var kl = top.cluster;   // klaster inferensi, mis. "Jasa pendidikan" → kategori terdekat di Lampiran I
-        pu = Object.assign(base, { judul:kl ? kl.label : e.official_name,
-          desc:(top.label ? 'Dikenali dari “' + top.label + '”. ' : '') +
-               'Kelompok risiko ' + ROMAN[e.group] + ' · JKK ' + String(e.jkk_percent).replace('.', ',') +
-               (top.viaInferred ? ' · perlu konfirmasi' : '') + (sameAll ? ' · kandidat lain bertarif sama' : '') + '.' +
-               (kl ? ' Kategori Lampiran I terdekat: ' + (e.official_name.length > 44 ? e.official_name.slice(0, 42).replace(/\s+\S*$/, '') + '…' : e.official_name + '.') : '') + fix,
+        pu = Object.assign(base, { judul:kl ? kl.label : besar(res.text),
+          desc:'Hitung iuran karyawan · risiko kerja ' + String(e.risk_label || '').toLowerCase() + ' (' + String(e.jkk_percent).replace('.', ',') + ')' + fix,
           score: res.status === 'strong' ? 88 : res.status === 'consensus' ? 82 : 52 });
       }
       var bpuFirst = !!(hint.bpu && jobHits.length);   // kueri bernuansa pekerja mandiri: PU jadi alternatif
@@ -407,7 +435,7 @@
       var weak = res.status === 'weak';
       if((pu.score >= 50 || mixedWeak) && !(weak && (exactService || (bpuFirst && jobHits[0].s >= 95)))){
         out.items.push(pu);
-        if(res.status === 'strong' || res.status === 'consensus') out.usaha = { e:e, text:res.text, bpuFirst:bpuFirst, viaInferred:!!top.viaInferred };
+        if(res.status === 'strong' || res.status === 'consensus') out.usaha = { e:e, text:res.text, bpuFirst:bpuFirst, viaInferred:!!top.viaInferred, klaster:kl || null };
         else if(!bpuFirst && !mixedWeak) out.usahaRagu = { text:res.text };
         if(!bpuFirst && !mixedWeak){ seg.pu = { strong:0.9, consensus:0.8, question:0.6, weak:0.4 }[res.status]; segScore.pu = pu.score; }
       }
@@ -418,8 +446,9 @@
     if(occ && occ.bpu && !jobHits.some(function(h){ return h.x.j.id === occ.bpu; })){
       var bj = JOBS.filter(function(x){ return x.j.id === occ.bpu; })[0];
       var puTop = out.items.filter(function(i){ return i.type === 'pu'; })[0];
-      if(bj) out.items.push({ type:'bpu', kat:'Pekerja mandiri (BPU)', judul:bj.j.label, entity:true, icon:'user',
-        desc:'Bila bekerja sendiri tanpa pemberi kerja. Simulasi iuran BPU dengan pekerjaan ini sudah terpilih.',
+      if(bj) out.jobAlt = bj;
+      if(bj) out.items.push({ type:'bpu', kat:'Pekerja Mandiri/Informal', judul:bj.j.label, entity:true, icon:'user',
+        desc:'Hitung iuran untuk yang bekerja sendiri',
         score:puTop ? puTop.score - 8 : 56, href:SH.url('bpu', {pekerjaan:bj.j.id}) });
     }
 
@@ -427,16 +456,16 @@
     if(hint.pmi){
       seg.pmi = 1; segScore.pmi = 80;
       if(!out.items.some(function(i){ return i.href.indexOf(SH.url('pmi')) === 0; }))
-        out.items.push({ type:'hint', kat:'Pekerja Migran', judul:'Simulasi PMI', desc:hint.pmi.message, score:80, href:SH.url('pmi'), entity:true, icon:'plane' });
+        out.items.push({ type:'hint', kat:'Pekerja Migran', judul:'Hitung iuran pekerja migran', desc:'Untuk yang akan atau sedang bekerja di luar negeri', score:80, href:SH.url('pmi'), entity:true, icon:'plane' });
     }
     if(hint.bpu && !jobHits.length){
       seg.bpu = seg.bpu || 0.6; segScore.bpu = segScore.bpu || 66;
-      out.items.push({ type:'hint', kat:'Pekerja mandiri (BPU)', judul:'Simulasi BPU', desc:hint.bpu.message, score:66, href:SH.url('bpu'), entity:true, icon:'user' });
+      out.items.push({ type:'hint', kat:'Pekerja Mandiri/Informal', judul:'Hitung iuran pekerja mandiri/informal', desc:'Untuk yang bekerja atau berusaha sendiri', score:66, href:SH.url('bpu'), entity:true, icon:'user' });
     }
     if(hint.jakon){
       seg.jakon = seg.jakon || 0.6; segScore.jakon = segScore.jakon || 64;
       if(!out.items.some(function(i){ return i.href.indexOf('view=konstruksi') >= 0; }))
-        out.items.push({ type:'hint', kat:'Jasa Konstruksi', judul:'Cek jalur Jasa Konstruksi', desc:hint.jakon.message, score:64, href:SH.url('pu', {view:'konstruksi'}), entity:true, icon:'helmet' });
+        out.items.push({ type:'hint', kat:'Pekerja Proyek', judul:'Hitung iuran proyek konstruksi', desc:'Dari nilai proyek atau total upah pekerja', score:64, href:SH.url('pu', {view:'konstruksi'}), entity:true, icon:'helmet' });
     }
 
     // 5) niat + entitas
@@ -464,46 +493,107 @@
     return out;
   }
 
-  /* ---------- tampilan ---------- */
-  /* kartu jawaban: kalimat jawaban hanya untuk isi terverifikasi (pengelola melihat draf dengan label DRAF) */
-  function cardHtml(i){
-    var I = SH.icon, E = SH.esc, d = i.d, text, tombol = i.tombol || (d && d.tombol) || [];
-    if(d){ var ok = d.status === 'terverifikasi'; text = d.jawab && (ok || SH.pengelola) ? E(d.jawab) + (ok ? '' : ' ' + SH.statusBadge(d.status, d.diperiksa)) : E(d.desc || ''); }
-    else text = E(i.teks || '');
-    var konsul = tombol.some(function(t){ return t.aksi === 'konsul'; });
-    return '<div class="sh-res-card">' +
-      '<div class="sh-res-head"><span class="ic t-layanan">' + I(i.icon || 'chevron', 'sm') + '</span>' +
-        '<span class="sh-res-main"><span class="sh-res-kat">' + E(i.kat) + '<span class="sh-res-best">Jawaban</span></span><strong>' + E(i.judul) + '</strong></span></div>' +
-      (text ? '<p class="sh-res-answer">' + text + '</p>' : '') +
-      '<div class="sh-btn-row">' + tombol.map(function(t, k){
-        var cls = 'sh-btn ' + (k === 0 ? 'is-primary' : 'is-outline') + ' is-small';
-        if(t.aksi === 'konsul') return '<button type="button" class="' + cls + '" data-ask="1">' + I('headset', 'xs') + E(t.label) + '</button>';
-        var ext = SH.isExternal(t);
-        return '<a class="' + cls + '"' + SH.aAttrs(t) + '>' + E(t.label) + ' ' + I(ext ? 'external' : 'arrow', 'xs') + '</a>';
-      }).join('') + '</div>' +
-      (konsul ? '' : '<button type="button" class="sh-linkbtn sh-res-call" data-ask="1">' + I('headset', 'xs') + 'Minta dihubungi petugas</button>') +
-    '</div>';
+  /* ---------- tampilan V8: satu jawaban di blok hijau, sisanya baris ---------- */
+  var E = function(x){ return SH.esc(x); };
+  function aksi(tb){
+    if(!tb || !tb.length) return '';
+    return '<div class="sh-aksi">' + tb.map(function(t, k){
+      var cls = k ? 'sh-kedua' : 'sh-utama is-putih';
+      if(t.aksi === 'konsul') return '<button type="button" class="' + cls + '" data-ask="1">' + E(t.label) + '</button>';
+      return '<a class="' + cls + '"' + SH.aAttrs(t) + '>' + E(t.label) + (SH.isExternal(t) ? ' ' + SH.icon('external', 'xs') : '') + '</a>';
+    }).join('') + '</div>';
   }
-  function itemHtml(i, first){
-    if(first && i.card) return cardHtml(i);
-    var I = SH.icon, t = i.ext ? 'ext' : i.type;
-    return '<a class="sh-res-item' + (first ? ' top' : '') + '" href="' + SH.esc(i.href) + '"' + (i.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-      '<span class="ic t-' + t + '">' + I(i.icon || 'chevron', 'sm') + '</span>' +
-      '<span class="sh-res-main"><span class="sh-res-kat">' + SH.esc(i.kat) + (first ? '<span class="sh-res-best">Paling sesuai</span>' : '') + '</span>' +
-      '<strong>' + SH.esc(i.judul) + '</strong><span class="sh-res-desc">' + SH.esc(i.desc || '') + (i.ext ? ' Membuka situs resmi.' : '') + '</span></span>' +
-      '<span class="sh-res-go">' + I(i.ext ? 'external' : 'chevron', 'xs') + '</span></a>';
+  function opsi(list){
+    return '<div class="sh-opsi">' + list.map(function(o){
+      return '<a href="' + E(o.href) + '"><span class="t">' + E(o.label) + (o.ket ? '<small>' + E(o.ket) + '</small>' : '') + '</span>' + (o.nilai ? '<b>' + E(o.nilai) + '</b>' : '') + SH.icon('chevron', 'sm') + '</a>';
+    }).join('') + '</div>';
+  }
+  function blokJawab(o){
+    return '<section class="sh-blok sh-jawab">' + (o.atas ? '<p class="ket">' + E(o.atas) + '</p>' : '') + '<h2' + (o.angka ? ' class="is-angka"' : '') + '>' + o.judul + '</h2>' +
+      (o.ket ? '<p class="ket">' + o.ket + '</p>' : '') + (o.isi || '') + aksi(o.tombol) + '</section>' + (o.kaki ? '<p class="sh-kecil">' + E(o.kaki) + '</p>' : '');
+  }
+  function risiko(e){ return 'risiko kerja ' + String(e.risk_label || '').toLowerCase() + ', ' + String(e.jkk_percent).replace('.', ','); }
+  function mulaiBpu(j, grup){
+    var T = window.TARIF; if(!T) return null;
+    var h = T.bpuHitung(0, { sektor:j.policySector || (grup || {}).policySector, govPaid:false, jht:false });
+    return h ? { n:h.adjustedJkk + h.adjustedJkm, p:h.activePolicy } : null;
+  }
+  function jalurProyek(){ return [ { label:'Tenaga kerja proyek', ket:'Harian, borongan, atau musiman', href:SH.url('pu', { view:'konstruksi' }) }, { label:'Karyawan tetap perusahaan konstruksi', ket:'Dihitung sebagai Pekerja Badan Usaha', href:SH.url('pu', { id:'G5-005' }) } ]; }
+  /* usaha/pekerjaan yang bisa dua jalur: punya karyawan yang digaji, atau bekerja sendiri */
+  function duaJalur(out){
+    var u = out.usaha, j = out.job || (out.jobAlt && out.jobAlt.j), gr = out.jobGrup || (out.jobAlt && out.jobAlt.g);
+    if(u && !j){   // usaha kecil yang lazim dijalankan sendiri (LAYANAN_INDEX.mandiri): tawarkan juga jalur mandiri
+      var id = ((window.LAYANAN_INDEX || {}).mandiri || {})[u.e.id], x = id && JOBS.filter(function(z){ return z.j.id === id; })[0];
+      if(x){ j = x.j; gr = x.g; }
+    }
+    if(!u || !j) return null;
+    var occ = (out.res || {}).occupation, m = mulaiBpu(j, gr), nama = u.klaster ? u.klaster.label : besar(u.text);
+    return { judul:E(nama), ket:'Siapa yang akan dihitung iurannya?', isi:opsi([
+      { label:'Karyawan yang menerima upah', ket:(occ && occ.tempat ? 'Bekerja di ' + occ.tempat : 'Pekerja Badan Usaha') + ' · ' + risiko(u.e), href:SH.url('pu', { id:u.e.id }) },
+      { label:'Saya yang bekerja sendiri', ket:'Pekerja Mandiri/Informal' + (m ? ' · mulai ' + rp(m.n) + ' sebulan' : ''), href:SH.url('bpu', { pekerjaan:j.id }) }
+    ]), pakai:['pu', 'bpu'] };
+  }
+  function tanyaKartu(out){
+    var r = out.res; if(!r || !r.question || r.question.type === 'pick') return null;
+    var list = r.question.options.map(function(o){
+      var z = eng.resolveOption(r, o.index) || {}, q = { q:r.text, jawab:o.index };
+      if(z.entry) q = { id:z.entry };
+      else if(z.action === 'route_to_jasa_konstruksi_review') q = { view:'konstruksi' };
+      if(out.angka){ if(out.angka.upah && !out.angka.harian) q.upah = out.angka.upah; if(out.angka.tk) q.tk = out.angka.tk; }
+      return { label:o.label, ket:o.example ? 'Misalnya ' + o.example : '', href:SH.url('pu', q) };
+    });
+    var j = out.job || (out.jobAlt && out.jobAlt.j);
+    if(j) list.push({ label:'Bekerja sendiri, tanpa pemberi kerja', ket:'Pekerja Mandiri/Informal', href:SH.url('bpu', { pekerjaan:j.id }) });
+    return { judul:E(besar(r.text)), ket:E(r.question.title), isi:opsi(list), pakai:['pu', 'bpu'] };
+  }
+  function kartu(out){
+    var i = out.items[0], d = i.d, a = i.angka;
+    if(i.type === 'hitung'){
+      if(a && a.baris) return { judul:'Mulai ' + rp(a.baris[0].total) + ' per bulan', ket:E(i.judul + ', ' + i.teks.charAt(0).toLowerCase() + i.teks.slice(1)), isi:opsi(a.baris.map(function(b){ return { label:b.label, nilai:rp(b.total), href:b.href }; })),
+        kaki:'Silakan pilih ukuran usahanya untuk melihat rincian. Angka ini perkiraan, bukan tagihan.' + (a.ragu ? ' Kategori usaha ini akan dipastikan petugas kami.' : '') };
+      if(a) return { atas:i.judul, angka:true, judul:rp(a.satu) + ' <small>per bulan</small>', ket:(a.coret ? 'Sudah termasuk keringanan 50% sampai ' + E(SH.fmtDate(a.sampai)) + '. ' : '') + E(i.teks), tombol:i.tombol, kaki:'Angka ini perkiraan, bukan tagihan.' };
+      if(i.tanya){ var t = tanyaKartu(out); if(t){ t.ket = E(i.teks); return t; } }
+      return { judul:E(i.judul), ket:E(i.teks), tombol:i.tombol };
+    }
+    if(i.type === 'pu' || i.type === 'bpu'){
+      if(out.umum && i.type === 'pu') return { judul:'Mohon sebutkan jenis usahanya', ket:E(out.umum.message.replace(/\s*Contohnya:?$/, '')), isi:'<div class="sh-contoh">' + out.umum.examples.slice(0, 5).map(function(x){ return '<button type="button" data-q="' + E(x) + '">' + E(x) + '</button>'; }).join('') + '</div>' };
+      if(i.jakon) return { judul:'Proyek konstruksi', ket:'Siapa yang akan dihitung iurannya?', isi:opsi(jalurProyek()) };
+      if(i.type === 'pu' && !i.tanya){ var dua = duaJalur(out); if(dua) return dua; }
+      if(i.tanya || (out.res && out.res.status === 'question')){ var k = tanyaKartu(out); if(k) return k; }
+      if(i.type === 'bpu' && out.job){
+        var m = mulaiBpu(out.job, out.jobGrup);
+        return { atas:out.job.label, angka:!!m, judul:m ? 'Mulai ' + rp(m.n) + ' <small>per bulan</small>' : E(out.job.label), ket:'Pekerja Mandiri/Informal. ' + (m && m.p ? 'Sudah termasuk keringanan 50% sampai ' + E(SH.fmtDate(m.p.valid_to)) + '.' : 'Besarnya mengikuti penghasilan.'),
+          tombol:[ { label:'Hitung iurannya', page:'bpu', query:{ pekerjaan:out.job.id } }, out.usaha ? { label:'Untuk karyawan saya', page:'pu', query:{ id:out.usaha.e.id } } : { label:'Cara daftar', page:'home', query:{ q:'daftar bpu' } } ], pakai:out.usaha ? ['pu'] : [] };
+      }
+      if(out.usaha) return { judul:E(out.usaha.klaster ? out.usaha.klaster.label : besar(out.usaha.text)), ket:E((out.usaha.viaInferred ? 'Kategori terdekat: ' : '') + out.usaha.e.official_name + '. ' + besar(risiko(out.usaha.e)) + ' dari upah.'),
+        tombol:[ { label:'Hitung iuran karyawan', page:'pu', query:{ id:out.usaha.e.id } }, { label:'Pilih usaha lain', page:'pu', query:{ q:out.usaha.text } } ], kaki:out.usaha.viaInferred ? 'Kategori usaha ini akan dipastikan petugas kami saat pendaftaran.' : '' };
+      return { judul:E(i.judul), ket:E(i.desc), tombol:[ { label:'Hitung iurannya', url:i.href } ] };
+    }
+    if(i.card){
+      var ok = !d || d.status === 'terverifikasi', teks = d ? (d.jawab && (ok || SH.pengelola) ? E(d.jawab) + (ok ? '' : ' ' + SH.statusBadge(d.status, d.diperiksa)) : E(d.desc || '')) : E(i.teks || '');
+      return { atas:i.type === 'sipp' ? i.kat : '', judul:E(i.judul), ket:teks, isi:i.video ? videoHtml(i.video) : d && d.id === 'sipp-video' ? ((window.SIPP || {}).video || []).map(videoHtml).join('') : '', tombol:i.tombol || d.tombol };
+    }
+    return { judul:E(i.judul), ket:E(i.desc || ''), tombol:[ i.ext ? { label:'Buka situs resmi', url:i.href } : { label:'Buka halaman', url:i.href } ] };
+  }
+  /* video tutorial SIPP: sampul dari YouTube dan judulnya */
+  function videoHtml(v){
+    return '<a class="sh-video" href="' + E(videoUrl(v)) + '" target="_blank" rel="noopener noreferrer"><span class="sampul"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i></span><span class="t"><b>' + E(v.judul) + '</b><small>Video' + (v.kanal ? ' dari ' + E(v.kanal) : '') + ', di YouTube</small></span></a>';
+  }
+  function barisHtml(i){
+    return '<a href="' + E(i.href) + '"' + (i.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '><span class="t">' + E(i.judul) + '<small>' + E(i.type === 'layanan' ? (i.desc || i.kat) : i.kat) + '</small></span>' + SH.icon(i.ext ? 'external' : 'chevron', 'sm') + '</a>';
   }
   function render(box, out, opts){
     if(!out.query || !out.query.trim()){ box.innerHTML = ''; box.classList.remove('show'); if(opts && opts.onRender) opts.onRender(out); return; }
     var h = '';
     if(out.items.length){
-      h += out.items.map(function(i, k){ return itemHtml(i, k === 0); }).join('');
+      var k = kartu(out), sisa = out.items.slice(1).filter(function(i){ return !(k.pakai && k.pakai.indexOf(i.type) >= 0) && !(out.items[0].type === 'hitung' && (i.type === 'pu' || i.type === 'bpu')); }).slice(0, 4);
+      h = blokJawab(k) + (sisa.length ? '<h3 class="sh-hasil-judul">Mungkin juga yang Anda cari</h3><div class="sh-baris sh-hasil">' + sisa.map(barisHtml).join('') + '</div>' : '');
     } else {
-      h += '<div class="sh-res-item"><span class="ic">' + SH.icon('info', 'sm') + '</span><span class="sh-res-main"><span class="sh-res-kat">Belum ditemukan</span><strong>Belum ada panduan untuk “' + SH.esc(out.query) + '”</strong>' +
-        '<span class="sh-res-desc">Coba kata lain, atau minta dihubungi petugas.</span></span>' +
-        '<button type="button" class="sh-res-ask" data-ask="1">Konsultasi</button></div>';
+      h = '<section class="sh-kosong"><h2>Mohon maaf, “' + E(out.query) + '” belum kami temukan</h2><p>Silakan coba kata lain, misalnya jenis usaha, pekerjaan, atau nama layanannya.</p></section>';
     }
-    (out.tips || []).forEach(function(t){ h += '<div class="sh-res-note">' + SH.esc(t.message) + '</div>'; });
+    if(!out.items.length || out.items[0].type !== 'bpu') (out.tips || []).forEach(function(t){ h += '<p class="sh-kecil">' + E(t.message) + '</p>'; });
+    h += '<button type="button" class="sh-tautan" data-ask="1">' + SH.icon('headset', 'sm') + (out.items.length ? 'Belum sesuai? Tanya petugas kami' : 'Minta dibantu petugas') + '</button>';
     box.innerHTML = h; box.classList.add('show');
     if(opts && opts.onRender) opts.onRender(out);
   }
@@ -513,28 +603,26 @@
     if(!input || !box) return;
     var root = opts.root || (form ? form.parentNode : document);
     var timer = null, seq = 0;
-    box.classList.add('sh-res');
     function run(q, fromSubmit){
       q = (q == null ? input.value : q);
       var my = ++seq;
       if(!q.trim()){ render(box, {query:''}, opts); return; }
-      if(!eng){ box.innerHTML = '<div class="sh-res-note">Memuat kamus pencarian…</div>'; box.classList.add('show'); }
+      if(!eng){ box.innerHTML = '<p class="sh-kecil">Mohon tunggu sebentar…</p>'; box.classList.add('show'); if(opts.onRender) opts.onRender({ query:q, items:[] }); }
       ensureEngine().then(function(){
         if(my !== seq) return;               // hasil ketikan lama tidak menimpa yang baru
         render(box, search(q), opts);
         if(fromSubmit && opts.updateUrl !== false){
           try{ var u = new URL(location.href); u.searchParams.set('q', q); history.replaceState(null, '', u.toString()); }catch(e){}
         }
-      }).catch(function(err){ box.innerHTML = '<div class="sh-res-note">' + SH.esc(err.message) + '. Periksa koneksi lalu coba lagi.</div>'; box.classList.add('show'); });
+      }).catch(function(err){ box.innerHTML = '<p>Pencarian belum dapat dimuat. Mohon periksa sambungan internet, lalu coba lagi.</p>'; if(window.console) console.error(err); box.classList.add('show'); });
     }
     input.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(function(){ run(); }, 120); });
     if(form) form.addEventListener('submit', function(e){
       e.preventDefault(); clearTimeout(timer); run(null, true);
-      var first = box.querySelector('.sh-res-item[href]');
-      if(first && opts.enterOpens) first.click();
+      input.blur();   // tutup papan ketik HP agar jawabannya terlihat
     });
     /* panah bawah/atas: berpindah di antara hasil */
-    function links(){ return Array.prototype.slice.call(box.querySelectorAll('.sh-res-card a.sh-btn, a.sh-res-item')); }
+    function links(){ return Array.prototype.slice.call(box.querySelectorAll('a[href]')); }
     input.addEventListener('keydown', function(e){
       if(e.key === 'ArrowDown'){ var l = links(); if(l.length){ e.preventDefault(); l[0].focus(); } }
     });
@@ -547,13 +635,13 @@
     box.addEventListener('click', function(e){
       if(e.target.closest('[data-ask]')){
         e.preventDefault();
-        if(SH.hasWhatsApp()) SH.openWhatsApp('Halo Pak/Bu, saya mencari informasi tentang "' + input.value + '" di ' + SH.config.brand.name + '. Mohon bantuannya.');
+        if(SH.hasWhatsApp()) SH.openWhatsApp('Halo Bapak/Ibu, saya mencari informasi tentang "' + input.value + '" di ' + SH.config.brand.name + '. Mohon bantuannya.');
         else SH.konsultasi.open({ konteks:'Mencari "' + input.value + '" di ' + SH.config.brand.name });
       }
     });
     root.addEventListener('click', function(e){
       var c = e.target.closest('[data-q]'); if(!c || !root.contains(c)) return;
-      e.preventDefault(); input.value = c.getAttribute('data-q'); input.dispatchEvent(new Event('input', { bubbles:true })); run(null, true); input.focus();
+      e.preventDefault(); input.value = c.getAttribute('data-q'); input.dispatchEvent(new Event('input', { bubbles:true })); run(null, true); if(!SH.touch) input.focus();
     });
     var q0 = SH.param('q');
     if(q0 && opts.readUrl !== false){ input.value = q0; run(q0); }
