@@ -1,4 +1,22 @@
 /* =====================================================================
+   ALAMAT LAMA → ALAMAT BARU. Berkas ini KHUSUS untuk GitHub: assets/js/site-config.js
+   Semua halaman di hibahtiar.github.io/jaga-pekerja memuat berkas ini, jadi satu berkas ini
+   cukup untuk memindahkan semuanya, termasuk tautan dan kode QR yang sudah dibagikan.
+   Pengunjung dipindahkan setelah satu gambar kecil dari situs baru berhasil dimuat.
+   Bila situs baru sedang terganggu, halaman lama tetap tampil seperti biasa.
+   ===================================================================== */
+(function(){
+  var BARU = 'https://jagapekerja.web.id';
+  if(location.hostname !== 'hibahtiar.github.io') return;
+  var jalur = location.pathname.replace(/^\/jaga-pekerja(?=\/|$)/i, '') || '/', akar = document.documentElement, g = new Image();
+  function tampil(){ akar.style.visibility = ''; }
+  akar.style.visibility = 'hidden';                       // halaman lama tidak sempat terlihat
+  g.onload = function(){ location.replace(BARU + jalur + location.search + location.hash); };
+  g.onerror = tampil; setTimeout(tampil, 5000);
+  g.src = BARU + '/assets/img/brand/favicon-32.png?pindah';
+})();
+
+/* =====================================================================
    KONFIGURASI SITUS JagaPekerja — cukup ubah file ini untuk nama, kontak,
    kantor, minta dihubungi, batas simulasi, tautan resmi, menu,
    dan saran pencarian. Tidak perlu menyentuh kode halaman lain.
@@ -10,7 +28,7 @@ window.SITE_CONFIG = {
     tagline: 'Pusat informasi perlindungan pekerja melalui program BPJS Ketenagakerjaan.',
     logo: 'assets/img/brand/logo-mark.png'   // lambang di header (gambar persegi, latar transparan)
   },
-  version: 'V8 · tampilan fokus, Panduan SIPP baru, isi formulir, PDF hasil baru, motif Madura · 24 Des 2026',
+  version: 'V8.1 · ornamen banyak profesi, keringanan iuran BPU bisa diatur · 24 Des 2026',
 
   /* Kontak petugas. Nomor WhatsApp: format internasional tanpa + / spasi / nol awal, mis. 6281234567890.
      Selama kosong, semua tombol bantuan membuka formulir "Minta dihubungi". */
@@ -39,13 +57,13 @@ window.SITE_CONFIG = {
                          agar alamat asli tidak terlihat di kode website. */
   konsultasi: {
     appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzvNeROqg5s5DgoDxEnWuNCTrdfcdjO7u6CukbFFS8ZlRon0lCuVvRpqECKPcxxZ4nwxA/exec',
-    emailTujuan: 'hi.bahtiar@gmail.com',
+    emailTujuan: '',
     judul: 'Konsultasi Langsung',
     jedaDetik: 60,         // jeda minimal antar-kiriman dari browser yang sama
     ulangMenit: 30         // nomor yang sama tidak dikirim ulang dalam rentang ini
   },
 
-  /* ISI DARI PEMILIK — mengubah teks situs lewat Google Sheet, tanpa menyentuh GitHub (README bagian 12).
+  /* ISI DARI PEMILIK — mengubah teks situs lewat Google Sheet, tanpa mengunggah berkas (README bagian 12).
      url   = alamat PUBLIK Apps Script (tools/isi-situs-apps-script.gs), berakhiran /exec. Kosong = tidak dipakai.
      menit = jeda pemeriksaan isi baru di perangkat pengunjung */
   isi: { url:'', menit:5 },
@@ -55,6 +73,18 @@ window.SITE_CONFIG = {
   simulasi: {
     minUpahPU: 1500000,
     minPenghasilanBPU: 0          // 0 = tanpa batas (BPU memakai tabel resmi mulai penghasilan terendah)
+  },
+
+  /* KERINGANAN IURAN PEKERJA MANDIRI/INFORMAL (potongan JKK dan JKM). Diatur di satu tempat ini saja.
+     dihitung: true  → potongan dihitung selama tanggalnya, lalu berhenti sendiri sesudah "sampai"
+     dihitung: false → potongan tidak dihitung; semua angka memakai tarif biasa
+     persen = besar potongan · mulai, sampai = tahun-bulan-tanggal
+     Bila mode pemilik terpasang (isi.url di atas), yang dipakai adalah pengaturan di halaman pemilik. */
+  keringananBPU: {
+    aturan: 'PP Nomor 50 Tahun 2025',
+    tautan: 'https://peraturan.bpk.go.id/Download/402226/PP%20Nomor%2050%20Tahun%202025.pdf',
+    transportasi: { dihitung: true, persen: 50, mulai: '2026-01-01', sampai: '2027-03-31' },   // ojek, sopir, kurir
+    lainnya:      { dihitung: true, persen: 50, mulai: '2026-04-01', sampai: '2026-12-31' }    // pekerjaan selain transportasi
   },
 
   /* Kanal resmi (transaksi & data pribadi hanya di kanal ini) */
